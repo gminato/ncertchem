@@ -14,6 +14,7 @@ import {
   type SpontaneityVerdict,
 } from '@/lib/chem/spontaneity'
 import styles from './gibbs-explorer.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const T_MIN = 100
 const T_MAX = 1200
@@ -45,7 +46,7 @@ const superscript = (n: number) => String(n).replace(/[0-9-]/g, (c) => SUPERSCRI
  */
 function kParts(log10K: number): { mantissa: string; exponent: number } {
   let exponent = Math.floor(log10K)
-  let mantissa = Math.pow(10, log10K - exponent)
+  let mantissa = SMath.pow(10, log10K - exponent)
   if (mantissa >= 9.995) {
     mantissa = 1
     exponent += 1
@@ -89,7 +90,7 @@ function diamondToGraphite(): { deltaGKJ: number; deltaHKJ: number } {
  */
 function kText(log10K: number): string {
   if (log10K >= -2 && log10K < 3) {
-    const k = Math.pow(10, log10K)
+    const k = SMath.pow(10, log10K)
     return `K ≈ ${k < 10 ? k.toPrecision(3) : k.toFixed(1)}`
   }
   const { mantissa, exponent } = kParts(log10K)

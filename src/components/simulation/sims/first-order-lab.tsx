@@ -29,6 +29,7 @@ import {
   type PlotMode,
 } from './first-order-lab-model'
 import styles from './first-order-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const MODE_OPTIONS = [
   { value: 'conc', label: '[R] vs t' },
@@ -129,7 +130,7 @@ export function FirstOrderLab() {
                   <PlotLine through={{ x: t, y: c.R }} slope={firstOrderTangentSlope(R0, k, t)} tone="product" dashed />
                 </>
               )}
-              {mode === 'ln' && <PlotLine through={{ x: 0, y: Math.log(R0) }} slope={-k} tone="reactant" width={3} />}
+              {mode === 'ln' && <PlotLine through={{ x: 0, y: SMath.log(R0) }} slope={-k} tone="reactant" width={3} />}
               {mode === 'log' && <PlotLine through={{ x: 0, y: 0 }} slope={k / 2.303} tone="product" width={3} />}
               <PlotPoint at={{ x: t, y: cursorY }} tone={mode === 'log' ? 'product' : 'reactant'} label={mode === 'conc' ? `[R] = ${formatSig(c.R, 3)}` : undefined} side={t > 80 ? 'nw' : 'ne'} />
             </PlotFrame>

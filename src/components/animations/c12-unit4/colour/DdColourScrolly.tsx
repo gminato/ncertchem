@@ -11,6 +11,7 @@ import {
   type SpectralKey,
 } from '@/components/vocab/dblock'
 import { colourStepState, type ColourStep } from './colour-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface DdColourScrollyProps {
   /** 0-based Step index from Scrolly. */
@@ -101,7 +102,7 @@ function LadderScene({ s }: { s: Extract<ColourStep, { kind: 'ladder' }> }) {
   const waveEnd = 140
   let wave = `M 20 ${waveY}`
   for (let x = 20; x <= waveEnd; x += 4) {
-    const y = waveY + 9 * Math.sin(((x - 20) / 14) * Math.PI)
+    const y = waveY + 9 * SMath.sin(((x - 20) / 14) * Math.PI)
     wave += ` L ${x} ${y.toFixed(1)}`
   }
   return (

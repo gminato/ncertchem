@@ -1,4 +1,5 @@
 import { firstOrderConc, firstOrderK, firstOrderKFromPressure, firstOrderRate } from '@/lib/chem/kinetics'
+import { SMath } from '@/lib/stable-math'
 
 /** Values shared by the Prose and the Simulation (see SCRATCH/u3/reports/P6.md). */
 export const DEFAULT_R0 = 0.2
@@ -68,13 +69,13 @@ export interface VesselCounts {
  * gas total is A + 2·(decomposed), which tracks pₜ/pᵢ = 2 − e^(−kt) to within rounding.
  */
 export function vesselCounts(k: number, t: number): VesselCounts {
-  const reactant = Math.round(VESSEL_A0 * Math.exp(-k * t))
+  const reactant = Math.round(VESSEL_A0 * SMath.exp(-k * t))
   return { reactant, productEach: VESSEL_A0 - reactant }
 }
 
 /** The y window for one plot mode, so the curve always fills the frame. */
 export function plotDomain(mode: PlotMode, R0: number, k: number): { yMin: number; yMax: number } {
   if (mode === 'conc') return { yMin: 0, yMax: R0 * 1.1 }
-  if (mode === 'ln') return { yMin: Math.log(R0) - k * T_MAX - 0.25, yMax: Math.log(R0) + 0.25 }
+  if (mode === 'ln') return { yMin: SMath.log(R0) - k * T_MAX - 0.25, yMax: SMath.log(R0) + 0.25 }
   return { yMin: 0, yMax: Math.max(0.2, (k * T_MAX) / 2.303 + 0.1) }
 }

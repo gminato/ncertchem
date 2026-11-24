@@ -19,6 +19,7 @@ import {
   NITROETHANE,
   SUBSTRATE_SMILES,
 } from './nusub-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface NucleophileSwapProps {
   /** 0-based Step index from Scrolly. */
@@ -47,12 +48,12 @@ function atomAt(g: Graph, scale: number, cx: number, cy: number, i: number): Poi
 }
 
 function Arrow({ x1, y1, x2, y2, dashed = false }: { x1: number; y1: number; x2: number; y2: number; dashed?: boolean }) {
-  const a = Math.atan2(y2 - y1, x2 - x1)
+  const a = SMath.atan2(y2 - y1, x2 - x1)
   const head = 9
-  const bx = x2 - head * Math.cos(a)
-  const by = y2 - head * Math.sin(a)
-  const px = -Math.sin(a) * (head / 2)
-  const py = Math.cos(a) * (head / 2)
+  const bx = x2 - head * SMath.cos(a)
+  const by = y2 - head * SMath.sin(a)
+  const px = -SMath.sin(a) * (head / 2)
+  const py = SMath.cos(a) * (head / 2)
   return (
     <g>
       <line

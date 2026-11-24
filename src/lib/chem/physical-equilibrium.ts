@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Helpers for the physical equilibria of NCERT Class 11 Unit 6, Section 6.1: the vapour pressure of
  * water against temperature, the boiling point against pressure, Henry's law for gases dissolving in
@@ -37,7 +39,7 @@ export function waterVapourPressureMmHg(celsius: number): number {
   if (!Number.isFinite(celsius) || celsius < ANTOINE_MIN_C || celsius > ANTOINE_MAX_C) {
     throw new RangeError(`Temperature must be between ${ANTOINE_MIN_C} and ${ANTOINE_MAX_C} °C (received ${celsius})`)
   }
-  return 10 ** (ANTOINE_A - ANTOINE_B / (ANTOINE_C + celsius))
+  return SMath.pow(10, (ANTOINE_A - ANTOINE_B / (ANTOINE_C + celsius)))
 }
 
 /**
@@ -59,7 +61,7 @@ export function waterVapourPressureBar(celsius: number): number {
  */
 export function boilingTemperatureC(pressureBar: number): number {
   assertPositive('pressure', pressureBar)
-  const logP = Math.log10(pressureBar * MMHG_PER_BAR)
+  const logP = SMath.log10(pressureBar * MMHG_PER_BAR)
   const celsius = ANTOINE_B / (ANTOINE_A - logP) - ANTOINE_C
   if (celsius < ANTOINE_MIN_C || celsius > ANTOINE_MAX_C) {
     throw new RangeError(`Boiling point ${celsius.toFixed(1)} °C is outside the valid 1 to 100 °C range`)

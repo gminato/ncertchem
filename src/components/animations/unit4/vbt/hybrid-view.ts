@@ -1,5 +1,6 @@
 import { moleculeGeometry } from '@/lib/chem/hybrid-explorer'
 import type { GeometryShape } from './vbt-steps'
+import { SMath } from '@/lib/stable-math'
 
 /** Bond length in SVG units: the scene's bond length times this scale. */
 export const SHAPE_SCALE = 76
@@ -40,9 +41,9 @@ const rad = (deg: number) => (deg * Math.PI) / 180
 export function projectShape(shape: GeometryShape, anchor: { x: number; y: number }): ProjectedAtom[] {
   const g = moleculeGeometry(shape)
   const { yaw, pitch, roll } = VIEWS[shape]
-  const [cy, sy] = [Math.cos(rad(yaw)), Math.sin(rad(yaw))]
-  const [cp, sp] = [Math.cos(rad(pitch)), Math.sin(rad(pitch))]
-  const [cr, sr] = [Math.cos(rad(roll)), Math.sin(rad(roll))]
+  const [cy, sy] = [SMath.cos(rad(yaw)), SMath.sin(rad(yaw))]
+  const [cp, sp] = [SMath.cos(rad(pitch)), SMath.sin(rad(pitch))]
+  const [cr, sr] = [SMath.cos(rad(roll)), SMath.sin(rad(roll))]
 
   const place = ([x, y, z]: readonly number[]) => {
     const x1 = x * cy + z * sy

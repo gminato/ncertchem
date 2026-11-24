@@ -3,6 +3,7 @@
 import React, { forwardRef, useId, type ReactNode, type SVGAttributes } from 'react'
 import { Molecule, type MoleculeStyle } from '../Molecule'
 import { TONE_VAR, type PlotTone } from './Plot'
+import { SMath } from '@/lib/stable-math'
 
 export type ParticleTone = PlotTone
 
@@ -75,10 +76,10 @@ export const CollisionFlash = forwardRef<SVGGElement, CollisionFlashProps>(funct
     const inner = size * (effective ? 0.36 : 0.42)
     const outer = effective ? (i % 2 === 0 ? size : size * 0.7) : size * 0.8
     return {
-      x1: x + Math.cos(a) * inner,
-      y1: y + Math.sin(a) * inner,
-      x2: x + Math.cos(a) * outer,
-      y2: y + Math.sin(a) * outer,
+      x1: x + SMath.cos(a) * inner,
+      y1: y + SMath.sin(a) * inner,
+      x2: x + SMath.cos(a) * outer,
+      y2: y + SMath.sin(a) * outer,
     }
   })
   return (

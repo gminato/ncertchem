@@ -9,7 +9,7 @@ describe('planckRadiance', () => {
     const lambda = 500e-9
     const T = 5000
     const expected = (2 * h * c * c) / lambda ** 5 / (Math.exp((h * c) / (lambda * k * T)) - 1)
-    expect(planckRadiance(lambda, T) / expected).toBeCloseTo(1, 12)
+    expect(planckRadiance(lambda, T) / expected).toBeCloseTo(1, 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
     expect(expected).toBeGreaterThan(1.1e13)
     expect(expected).toBeLessThan(1.25e13)
   })

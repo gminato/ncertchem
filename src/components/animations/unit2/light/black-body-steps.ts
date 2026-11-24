@@ -1,4 +1,5 @@
 import { blackBodyCurve, peakWavelengthNm, type BlackBodyPoint } from '@/lib/chem/black-body'
+import { SMath } from '@/lib/stable-math'
 
 /** Number of Steps in the BlackBody Scrolly Animation. */
 export const BLACK_BODY_STEP_COUNT = 4
@@ -34,9 +35,9 @@ export function plotFractionX(nm: number): number {
 
 /** Map a spectral radiance to a y fraction (0 at the bottom, 1 at the top) on the log axis, clamped. */
 export function plotFractionY(radiance: number): number {
-  const lo = Math.log10(PLOT_RADIANCE.min)
-  const hi = Math.log10(PLOT_RADIANCE.max)
-  const value = Math.log10(Math.max(radiance, PLOT_RADIANCE.min))
+  const lo = SMath.log10(PLOT_RADIANCE.min)
+  const hi = SMath.log10(PLOT_RADIANCE.max)
+  const value = SMath.log10(Math.max(radiance, PLOT_RADIANCE.min))
   return Math.min(1, Math.max(0, (value - lo) / (hi - lo)))
 }
 

@@ -18,6 +18,7 @@ import {
   PROPANONE_SMILES,
   USES_BOARD,
 } from './cannizzaro-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface CannizzaroScrollyProps {
   /** 0-based Step index from Scrolly. */
@@ -71,9 +72,9 @@ function Label({
 
 /** A reaction arrow: a plain shaft with an open triangular head. Not a curved electron-pushing arrow. */
 function ReactionArrow({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
-  const angle = Math.atan2(y2 - y1, x2 - x1)
-  const cos = Math.cos(angle)
-  const sin = Math.sin(angle)
+  const angle = SMath.atan2(y2 - y1, x2 - x1)
+  const cos = SMath.cos(angle)
+  const sin = SMath.sin(angle)
   const baseX = x2 - ARROW_HEAD * cos
   const baseY = y2 - ARROW_HEAD * sin
   const left = `${baseX - ARROW_HALF_WIDTH * sin},${baseY + ARROW_HALF_WIDTH * cos}`

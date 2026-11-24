@@ -11,6 +11,7 @@ import {
   volumePerMoleCm3,
 } from '@/lib/chem/variation-conductivity'
 import { lambda0Electrolyte } from '@/lib/chem/conductance'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * Pure data for the dilution-conductivity Scrolly. Every number comes from the variation-of-conductivity lib,
@@ -60,8 +61,8 @@ function superscript(n: number): string {
 /** Scientific notation with Unicode superscript exponent, e.g. 1.45 × 10⁻⁴. */
 export function sciNotation(x: number, decimals = 2): string {
   if (x === 0) return '0'
-  const exp = Math.floor(Math.log10(Math.abs(x)))
-  const mant = (x / 10 ** exp).toFixed(decimals)
+  const exp = Math.floor(SMath.log10(Math.abs(x)))
+  const mant = (x / SMath.pow(10, exp)).toFixed(decimals)
   return `${mant} × 10${superscript(exp)}`
 }
 

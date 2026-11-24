@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react'
 import { ION_COLOUR_TOKEN, SERIES_TONE, type IonColourKey } from './tones'
+import { SMath } from '@/lib/stable-math'
 
 /** Length of every metal–oxygen bond in the drawing, in SVG units. */
 export const OXO_BOND = 40
@@ -47,7 +48,7 @@ export const OXOANION_KINDS = ['cro4', 'cr2o7', 'mno4', 'mno4-2'] as const
 /** Point at `deg` (0 = right, 90 = up, as on a graph) from (cx, cy), one bond length away, in SVG coordinates. */
 function at(cx: number, cy: number, deg: number): { x: number; y: number } {
   const r = (deg * Math.PI) / 180
-  return { x: cx + OXO_BOND * Math.cos(r), y: cy - OXO_BOND * Math.sin(r) }
+  return { x: cx + OXO_BOND * SMath.cos(r), y: cy - OXO_BOND * SMath.sin(r) }
 }
 
 /** Four bonds of a tetrahedral centre, drawn as the usual 2D picture: two in the plane, one wedge (towards the reader), one dash (away). */

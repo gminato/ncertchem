@@ -17,6 +17,7 @@ import {
 } from '@/lib/chem/vsepr-morph'
 import type { PoseTarget } from './usePoseTween'
 import { fitScale, viewHints } from './vsepr-layout'
+import { SMath } from '@/lib/stable-math'
 
 const norm = (v: readonly number[]): V3 => {
   const l = Math.hypot(v[0], v[1], v[2])
@@ -85,7 +86,7 @@ function shapeCaption(bondPairs: number): string {
  * another bond. Deterministic: the grid is fixed and the first best view wins ties.
  */
 /** Views this close to a coordinate axis are not used (cos 20°): on an axis, the shapes read flat. */
-const AXIS_LIMIT = Math.cos((20 * Math.PI) / 180)
+const AXIS_LIMIT = SMath.cos((20 * Math.PI) / 180)
 
 export function bestView(domains: readonly Domain[], arc?: readonly [number, number]): V3 {
   let best: V3 = [1, 0.5, 0.8]
@@ -95,7 +96,7 @@ export function bestView(domains: readonly Domain[], arc?: readonly [number, num
     if (theta < 0.25 || theta > Math.PI - 0.25) continue
     for (let j = 0; j < 36; j++) {
       const phi = (j / 36) * 2 * Math.PI
-      const view: V3 = [Math.sin(theta) * Math.cos(phi), Math.cos(theta), Math.sin(theta) * Math.sin(phi)]
+      const view: V3 = [SMath.sin(theta) * SMath.cos(phi), SMath.cos(theta), SMath.sin(theta) * SMath.sin(phi)]
       // Looking down a coordinate axis stacks the pairs into an X or a cross, so such views are skipped.
       if (Math.max(Math.abs(view[0]), Math.abs(view[1]), Math.abs(view[2])) > AXIS_LIMIT) continue
       const { right, up } = viewHints(view)

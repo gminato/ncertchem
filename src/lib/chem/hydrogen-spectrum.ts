@@ -8,6 +8,7 @@ import {
 } from './bohr'
 import { frequencyFromWavelength } from './radiation'
 import { EV_JOULES } from './constants'
+import { SMath } from '@/lib/stable-math'
 
 /** Highest principal quantum number the hydrogen simulation draws. */
 export const SIM_LEVEL_MAX = 6
@@ -91,12 +92,12 @@ export function spectrumAxisFraction(nm: number): number {
   const vis = AXIS_ZONES.visible
   const ir = AXIS_ZONES.infrared
   if (clamped <= VISIBLE_MIN_NM) {
-    return (uv * Math.log(clamped / AXIS_MIN_NM)) / Math.log(VISIBLE_MIN_NM / AXIS_MIN_NM)
+    return (uv * SMath.log(clamped / AXIS_MIN_NM)) / SMath.log(VISIBLE_MIN_NM / AXIS_MIN_NM)
   }
   if (clamped <= VISIBLE_MAX_NM) {
     return uv + (vis * (clamped - VISIBLE_MIN_NM)) / (VISIBLE_MAX_NM - VISIBLE_MIN_NM)
   }
-  return uv + vis + (ir * Math.log(clamped / VISIBLE_MAX_NM)) / Math.log(AXIS_MAX_NM / VISIBLE_MAX_NM)
+  return uv + vis + (ir * SMath.log(clamped / VISIBLE_MAX_NM)) / SMath.log(AXIS_MAX_NM / VISIBLE_MAX_NM)
 }
 
 /** Tick marks on the strip: a few wavelengths in each zone. */

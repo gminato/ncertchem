@@ -7,6 +7,7 @@
 import { waterVapourPressureMmHg } from '@/lib/chem/physical-equilibrium'
 import { sealedFraction } from '@/lib/chem/sealed-container'
 import { rateState, type RateConfig } from '@/components/equilibrium/geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Temperature of the sealed-box Scrolly, °C. */
 export const PHYSICAL_T_C = 25
@@ -45,7 +46,7 @@ export interface PhysicalStep {
  */
 export function progressForFraction(f: number): number {
   const c = Math.min(1, Math.max(0, f))
-  return 1 - Math.cbrt(1 - c)
+  return 1 - SMath.cbrt(1 - c)
 }
 
 /** The five Steps: water in a sealed box, the box opened, then sugar in a sealed saturated solution. */

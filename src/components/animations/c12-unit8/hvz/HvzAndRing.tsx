@@ -6,6 +6,7 @@ import { ROLE_TONE } from '@/components/vocab/organic6'
 import { parseSmiles } from '@/lib/chem/molecule-parse'
 import { unit8Name } from '@/lib/chem/ncert-c12-unit8-data'
 import { HVZ_MOLECULES, HVZ_STEP_STATES, type HvzMoleculeKey } from './hvz-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface HvzAndRingProps {
   /** 0-based Step index from Scrolly. */
@@ -28,7 +29,7 @@ const Y = 200
 /** Vertex of a benzene ring: position 1 is the top, positions run clockwise (as BenzeneRing draws them). */
 function ringPoint(cx: number, cy: number, position: number) {
   const a = ((-90 + (position - 1) * 60) * Math.PI) / 180
-  return { x: cx + RING_R * Math.cos(a), y: cy + RING_R * Math.sin(a) }
+  return { x: cx + RING_R * SMath.cos(a), y: cy + RING_R * SMath.sin(a) }
 }
 
 function Caption({ y, children, muted = false }: { y: number; children: ReactNode; muted?: boolean }) {
@@ -130,7 +131,7 @@ function StepRingNitration() {
   const cx = 130
   const cy = 220
   const meta = ringPoint(cx, cy, 3)
-  const outward = { x: cx + (RING_R + 26) * Math.cos(Math.PI / 6), y: cy + (RING_R + 26) * Math.sin(Math.PI / 6) }
+  const outward = { x: cx + (RING_R + 26) * SMath.cos(Math.PI / 6), y: cy + (RING_R + 26) * SMath.sin(Math.PI / 6) }
   return (
     <g>
       <BenzeneRing variant="hexagon" substituents={[{ position: 1, label: 'COOH' }]} x={cx} y={cy} />
@@ -174,10 +175,10 @@ function StepFriedelCrafts() {
   const cy = 290
   const top = ringPoint(cx, cy, 1)
   const c = { x: top.x, y: top.y - RING_R }
-  const oxo = { x: c.x - Math.cos(Math.PI / 6) * RING_R, y: c.y - RING_R / 2 }
-  const oh = { x: c.x + Math.cos(Math.PI / 6) * RING_R, y: c.y - RING_R / 2 }
+  const oxo = { x: c.x - SMath.cos(Math.PI / 6) * RING_R, y: c.y - RING_R / 2 }
+  const oh = { x: c.x + SMath.cos(Math.PI / 6) * RING_R, y: c.y - RING_R / 2 }
   const al = { x: 78, y: 40 }
-  const start = lonePairAnchor(oxo, Math.atan2(al.y - oxo.y, al.x - oxo.x), 16)
+  const start = lonePairAnchor(oxo, SMath.atan2(al.y - oxo.y, al.x - oxo.x), 16)
   const carbonylUp = segment(c, oxo, 0, RING_R - 12, 3.5)
   const carbonylDown = segment(c, oxo, 0, RING_R - 12, -3.5)
   const hydroxyl = segment(c, oh, 0, RING_R - 18, 0)

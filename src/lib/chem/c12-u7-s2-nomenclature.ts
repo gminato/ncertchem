@@ -6,6 +6,7 @@ import {
   type NcertCompoundName,
 } from './ncert-c12-unit7-data'
 import { molecularFormula, parseSmiles } from './molecule-parse'
+import { SMath } from '@/lib/stable-math'
 
 export type AtomRole = 'parent' | 'functional' | 'branch'
 
@@ -97,7 +98,7 @@ const SIN30 = 0.5
 function polygonVertices(sides: number, cx: number, cy: number, radius = 1, startDeg = -90): { x: number; y: number }[] {
   return Array.from({ length: sides }, (_, k) => {
     const rad = ((startDeg + (k * 360) / sides) * Math.PI) / 180
-    return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) }
+    return { x: cx + radius * SMath.cos(rad), y: cy + radius * SMath.sin(rad) }
   })
 }
 
@@ -632,8 +633,8 @@ export function getAlcoholNomenclature(id: AlcoholPresetId): NomenclatureEntry {
             { id: 'o1', x: 0, y: -1.75, label: 'OH', role: 'functional' as const },
             {
               id: 'me',
-              x: verts[1].x + 0.9 * Math.cos(c2Dir),
-              y: verts[1].y + 0.9 * Math.sin(c2Dir),
+              x: verts[1].x + 0.9 * SMath.cos(c2Dir),
+              y: verts[1].y + 0.9 * SMath.sin(c2Dir),
               label: 'CH₃',
               role: 'branch' as const,
             },
@@ -736,8 +737,8 @@ export function getPhenolNomenclature(substituent: PhenolSubstituent, position: 
           { id: 'oh1', x: vTop.x, y: vTop.y - 0.9, label: 'OH', role: 'functional' },
           {
             id: 'me',
-            x: vSub.x + 0.9 * Math.cos(subRad),
-            y: vSub.y + 0.9 * Math.sin(subRad),
+            x: vSub.x + 0.9 * SMath.cos(subRad),
+            y: vSub.y + 0.9 * SMath.sin(subRad),
             label: 'CH₃',
             role: 'branch',
           },
@@ -782,8 +783,8 @@ export function getPhenolNomenclature(substituent: PhenolSubstituent, position: 
         { id: 'oh1', x: vTop.x, y: vTop.y - 0.9, label: 'OH', role: 'functional' },
         {
           id: 'oh2',
-          x: vSub.x + 0.9 * Math.cos(subRad),
-          y: vSub.y + 0.9 * Math.sin(subRad),
+          x: vSub.x + 0.9 * SMath.cos(subRad),
+          y: vSub.y + 0.9 * SMath.sin(subRad),
           label: 'OH',
           role: 'functional',
         },

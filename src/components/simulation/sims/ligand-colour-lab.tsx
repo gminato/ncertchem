@@ -13,6 +13,7 @@ import {
 } from '@/lib/chem/ligand-colour-lab'
 import type { SimulationProps } from '../registry'
 import styles from './ligand-colour-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const VIEW_W = 600
 const VIEW_H = 380
@@ -145,10 +146,10 @@ function WheelDiagram({
       {WHEEL_SECTORS.map((sector, i) => {
         const a0 = rad(-90 + stepDeg * i)
         const a1 = rad(-90 + stepDeg * (i + 1))
-        const x0 = radius * Math.cos(a0)
-        const y0 = radius * Math.sin(a0)
-        const x1 = radius * Math.cos(a1)
-        const y1 = radius * Math.sin(a1)
+        const x0 = radius * SMath.cos(a0)
+        const y0 = radius * SMath.sin(a0)
+        const x1 = radius * SMath.cos(a1)
+        const y1 = radius * SMath.sin(a1)
         const d = `M0 0 L${x0.toFixed(1)} ${y0.toFixed(1)} A${radius} ${radius} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`
         const isAbs = !disabled && absorbed === sector.key
         const isSeen = !disabled && seen === sector.key
@@ -166,8 +167,8 @@ function WheelDiagram({
       })}
       {WHEEL_SECTORS.map((sector, i) => {
         const ang = sectorAngle(i)
-        const c = Math.cos(rad(ang))
-        const s = Math.sin(rad(ang))
+        const c = SMath.cos(rad(ang))
+        const s = SMath.sin(rad(ang))
         const anchor = Math.abs(c) < 0.2 ? 'middle' : c > 0 ? 'start' : 'end'
         const isMarked = !disabled && (absorbed === sector.key || seen === sector.key)
         return (
@@ -186,10 +187,10 @@ function WheelDiagram({
       })}
       {!disabled && absorbed && seen && (
         <line
-          x1={(0.58 * radius * Math.cos(rad(sectorAngle(wheelSectorIndex(absorbed))))).toFixed(1)}
-          y1={(0.58 * radius * Math.sin(rad(sectorAngle(wheelSectorIndex(absorbed))))).toFixed(1)}
-          x2={(0.58 * radius * Math.cos(rad(sectorAngle(wheelSectorIndex(seen))))).toFixed(1)}
-          y2={(0.58 * radius * Math.sin(rad(sectorAngle(wheelSectorIndex(seen))))).toFixed(1)}
+          x1={(0.58 * radius * SMath.cos(rad(sectorAngle(wheelSectorIndex(absorbed))))).toFixed(1)}
+          y1={(0.58 * radius * SMath.sin(rad(sectorAngle(wheelSectorIndex(absorbed))))).toFixed(1)}
+          x2={(0.58 * radius * SMath.cos(rad(sectorAngle(wheelSectorIndex(seen))))).toFixed(1)}
+          y2={(0.58 * radius * SMath.sin(rad(sectorAngle(wheelSectorIndex(seen))))).toFixed(1)}
           stroke={FG}
           strokeWidth={2.4}
           strokeLinecap="round"

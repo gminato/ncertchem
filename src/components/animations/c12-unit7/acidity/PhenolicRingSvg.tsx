@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { CurvedArrow } from '@/components/organic'
+import { SMath } from '@/lib/stable-math'
 
 export interface ResonanceFormSpec {
   /** Ring double-bond edges (0 = C1-C2, 1 = C2-C3, 2 = C3-C4, 3 = C4-C5, 4 = C5-C6, 5 = C6-C1). */
@@ -131,7 +132,7 @@ const DEG = Math.PI / 180
 /** Upright benzene vertex `k` (0 = C1 top, 1 = C2 ortho-R, 2 = C3 meta-R, 3 = C4 para, 4 = C5 meta-L, 5 = C6 ortho-L). */
 export function ringVertex(cx: number, cy: number, r: number, k: number): { x: number; y: number } {
   const th = (-90 + 60 * k) * DEG
-  return { x: cx + r * Math.cos(th), y: cy + r * Math.sin(th) }
+  return { x: cx + r * SMath.cos(th), y: cy + r * SMath.sin(th) }
 }
 
 function innerDoubleSegment(
@@ -177,8 +178,8 @@ export function LonePairDots({
   spread?: number
   fill?: string
 }) {
-  const ux = Math.cos(angleRad)
-  const uy = Math.sin(angleRad)
+  const ux = SMath.cos(angleRad)
+  const uy = SMath.sin(angleRad)
   return (
     <g fill={fill}>
       <circle cx={px - ux * spread} cy={py - uy * spread} r={dotRadius} />
@@ -259,10 +260,10 @@ export function UprightPhenolicContributor({
   const chargedVertex = form.ringChargeAt !== null ? verts[form.ringChargeAt] : null
   const outTh = form.ringChargeAt !== null ? (-90 + 60 * form.ringChargeAt) * DEG : 0
   const lpPos = chargedVertex
-    ? { x: chargedVertex.x + Math.cos(outTh) * 10, y: chargedVertex.y + Math.sin(outTh) * 10 }
+    ? { x: chargedVertex.x + SMath.cos(outTh) * 10, y: chargedVertex.y + SMath.sin(outTh) * 10 }
     : null
   const badgePos = chargedVertex
-    ? { x: chargedVertex.x + Math.cos(outTh) * 23, y: chargedVertex.y + Math.sin(outTh) * 23 }
+    ? { x: chargedVertex.x + SMath.cos(outTh) * 23, y: chargedVertex.y + SMath.sin(outTh) * 23 }
     : null
 
   const c1OAnchor = { x: cx, y: (c1.y + ox.y) / 2 }
@@ -483,10 +484,10 @@ export function SubstitutedPhenoxideHybrid({
   const subAngle = substituent ? (-90 + 60 * subIdx) * DEG : 0
   const subBondLen = r * 0.42
   const subEnd = subVert
-    ? { x: subVert.x + Math.cos(subAngle) * subBondLen, y: subVert.y + Math.sin(subAngle) * subBondLen }
+    ? { x: subVert.x + SMath.cos(subAngle) * subBondLen, y: subVert.y + SMath.sin(subAngle) * subBondLen }
     : null
   const subText = subVert
-    ? { x: subVert.x + Math.cos(subAngle) * (subBondLen + 9), y: subVert.y + Math.sin(subAngle) * (subBondLen + 11) }
+    ? { x: subVert.x + SMath.cos(subAngle) * (subBondLen + 9), y: subVert.y + SMath.sin(subAngle) * (subBondLen + 11) }
     : null
 
   return (
@@ -529,8 +530,8 @@ export function SubstitutedPhenoxideHybrid({
         const v = verts[idx]
         const th = (-90 + 60 * idx) * DEG
         const isOccupied = subIdx === idx
-        const bx = isOccupied ? (idx === 3 ? v.x + 20 : v.x + 17) : v.x + Math.cos(th) * 18
-        const by = isOccupied ? (idx === 3 ? v.y + 7 : v.y + 16) : v.y + Math.sin(th) * 18
+        const bx = isOccupied ? (idx === 3 ? v.x + 20 : v.x + 17) : v.x + SMath.cos(th) * 18
+        const by = isOccupied ? (idx === 3 ? v.y + 7 : v.y + 16) : v.y + SMath.sin(th) * 18
         return (
           <text
             key={`delta-${idx}`}
@@ -575,7 +576,7 @@ export function SubstitutedPhenoxideHybrid({
           <text
             x={subText.x}
             y={subText.y}
-            textAnchor={Math.cos(subAngle) > 0.35 ? 'start' : Math.cos(subAngle) < -0.35 ? 'end' : 'middle'}
+            textAnchor={SMath.cos(subAngle) > 0.35 ? 'start' : SMath.cos(subAngle) < -0.35 ? 'end' : 'middle'}
             dominantBaseline="central"
             fontSize={16}
             fontWeight={700}

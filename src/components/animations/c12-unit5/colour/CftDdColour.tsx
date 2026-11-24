@@ -3,6 +3,7 @@
 import { useId } from 'react'
 import { WHEEL_SECTORS, wheelSectorIndex, type WheelSectorKey } from '@/lib/chem/ligand-colour-lab'
 import { SEVEN_SPECTRAL_BANDS, cftDdStepState } from './cft-dd-colour-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface CftDdColourProps {
   /** 0-based Step index from Scrolly. */
@@ -45,10 +46,10 @@ function CompactWheel({
       {WHEEL_SECTORS.map((sector, i) => {
         const a0 = rad(-90 + stepDeg * i)
         const a1 = rad(-90 + stepDeg * (i + 1))
-        const x0 = radius * Math.cos(a0)
-        const y0 = radius * Math.sin(a0)
-        const x1 = radius * Math.cos(a1)
-        const y1 = radius * Math.sin(a1)
+        const x0 = radius * SMath.cos(a0)
+        const y0 = radius * SMath.sin(a0)
+        const x1 = radius * SMath.cos(a1)
+        const y1 = radius * SMath.sin(a1)
         const d = `M0 0 L${x0.toFixed(1)} ${y0.toFixed(1)} A${radius} ${radius} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`
         const isAbs = sector.key === absorbed
         const isSeen = sector.key === seen
@@ -66,8 +67,8 @@ function CompactWheel({
       })}
       {WHEEL_SECTORS.map((sector, i) => {
         const ang = sectorAngle(i)
-        const c = Math.cos(rad(ang))
-        const s = Math.sin(rad(ang))
+        const c = SMath.cos(rad(ang))
+        const s = SMath.sin(rad(ang))
         const anchor = Math.abs(c) < 0.2 ? 'middle' : c > 0 ? 'start' : 'end'
         const isMarked = sector.key === absorbed || sector.key === seen
         return (
@@ -85,10 +86,10 @@ function CompactWheel({
         )
       })}
       <line
-        x1={(0.58 * radius * Math.cos(rad(sectorAngle(iAbs)))).toFixed(1)}
-        y1={(0.58 * radius * Math.sin(rad(sectorAngle(iAbs)))).toFixed(1)}
-        x2={(0.58 * radius * Math.cos(rad(sectorAngle(iSeen)))).toFixed(1)}
-        y2={(0.58 * radius * Math.sin(rad(sectorAngle(iSeen)))).toFixed(1)}
+        x1={(0.58 * radius * SMath.cos(rad(sectorAngle(iAbs)))).toFixed(1)}
+        y1={(0.58 * radius * SMath.sin(rad(sectorAngle(iAbs)))).toFixed(1)}
+        x2={(0.58 * radius * SMath.cos(rad(sectorAngle(iSeen)))).toFixed(1)}
+        y2={(0.58 * radius * SMath.sin(rad(sectorAngle(iSeen)))).toFixed(1)}
         stroke={FG}
         strokeWidth={2.5}
         strokeLinecap="round"
@@ -145,7 +146,7 @@ export function CftDdColour({ step, reducedMotion }: CftDdColourProps) {
   for (let i = 1; i <= 24; i++) {
     const t = i / 24
     const px = 202 + t * 104
-    const py = 260 - t * 42 + Math.sin(t * Math.PI * 6) * 5.5
+    const py = 260 - t * 42 + SMath.sin(t * Math.PI * 6) * 5.5
     photonPath += ` L ${px.toFixed(1)} ${py.toFixed(1)}`
   }
 
@@ -208,8 +209,8 @@ export function CftDdColour({ step, reducedMotion }: CftDdColourProps) {
         </text>
         {ligandAngles.map((deg, idx) => {
           const rad = (deg * Math.PI) / 180
-          const lx = cxBeaker + ligandR * Math.cos(rad)
-          const ly = cyBeaker + ligandR * Math.sin(rad)
+          const lx = cxBeaker + ligandR * SMath.cos(rad)
+          const ly = cyBeaker + ligandR * SMath.sin(rad)
           return (
             <g
               key={idx}

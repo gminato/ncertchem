@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react'
 import { CurvedArrow } from './CurvedArrow'
+import { SMath } from '@/lib/stable-math'
 
 export type IntermediateKind = 'carbocation' | 'carbanion' | 'radical' | 'hyperconjugation'
 
@@ -32,7 +33,7 @@ const LOBE_STYLE = {
 } as const
 
 function at(c: { x: number; y: number }, th: number, r: number) {
-  return { x: c.x + r * Math.cos(th), y: c.y + r * Math.sin(th) }
+  return { x: c.x + r * SMath.cos(th), y: c.y + r * SMath.sin(th) }
 }
 
 function Bond({ from, to, width = 2.6 }: { from: { x: number; y: number }; to: { x: number; y: number }; width?: number }) {

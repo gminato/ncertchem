@@ -13,6 +13,7 @@ import {
   type ShapeScene,
 } from '@/lib/chem/carbon-shapes'
 import { SHAPE_STEP_COUNT, degreeText, hybridLabel, piTurnDegrees, shapeStep, type ShapeStepKind } from './carbon-shapes-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface CarbonShapesProps {
   step: number
@@ -85,7 +86,7 @@ const PI_LOBE_OFFSET = 44
 
 function PiOverlap({ turn, label }: { turn: number; label: string }) {
   const turned = turn >= 45
-  const c = Math.cos((turn * Math.PI) / 180)
+  const c = SMath.cos((turn * Math.PI) / 180)
   const overlap = Math.max(0, Math.min(1, c))
   const dy = PI_LOBE_OFFSET * c
   const mid = (PI_C1.x + PI_C2.x) / 2

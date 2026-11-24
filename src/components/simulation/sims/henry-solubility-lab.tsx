@@ -14,6 +14,7 @@ import {
 } from '@/lib/chem/henry-law'
 import type { HenryGas } from '@/lib/chem/henry-law'
 import styles from './henry-solubility-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const GAS_OPTIONS: readonly { value: HenryGas; label: string }[] = [
   { value: 'O2', label: 'O₂' },
@@ -83,15 +84,15 @@ function HtmlGasFormula({ gas }: { gas: HenryGas }) {
 
 function formatSciPlain(value: number): string {
   if (value === 0) return '0'
-  const exp = Math.floor(Math.log10(value))
-  const mantissa = value / 10 ** exp
+  const exp = Math.floor(SMath.log10(value))
+  const mantissa = value / SMath.pow(10, exp)
   return `${mantissa.toFixed(2)} times 10 to the power ${exp}`
 }
 
 function formatSciHtml(value: number): ReactNode {
   if (value === 0) return '0'
-  const exp = Math.floor(Math.log10(value))
-  const mantissa = value / 10 ** exp
+  const exp = Math.floor(SMath.log10(value))
+  const mantissa = value / SMath.pow(10, exp)
   return (
     <>
       {mantissa.toFixed(2)} × 10<sup>{exp}</sup>
@@ -391,8 +392,8 @@ export function HenrySolubilityLab({ reducedMotion }: SimulationProps) {
 
           {/* Living gas molecules drifting gently in headspace */}
           {HEADSPACE_SLOTS.slice(0, headspaceCount).map(([nx, ny], idx) => {
-            const dx = reducedMotion ? 0 : Math.sin(t * motionSpeed + idx * 1.8) * 4.5
-            const dy = reducedMotion ? 0 : Math.cos(t * motionSpeed * 1.15 + idx * 2.1) * Math.min(4, headspaceH * 0.14)
+            const dx = reducedMotion ? 0 : SMath.sin(t * motionSpeed + idx * 1.8) * 4.5
+            const dy = reducedMotion ? 0 : SMath.cos(t * motionSpeed * 1.15 + idx * 2.1) * Math.min(4, headspaceH * 0.14)
             const cx = Math.max(CYL_LEFT + 11, Math.min(CYL_RIGHT - 11, CYL_LEFT + 14 + nx * (CYL_W - 28) + dx))
             const cy = Math.max(
               headspaceTop + 6,
@@ -408,8 +409,8 @@ export function HenrySolubilityLab({ reducedMotion }: SimulationProps) {
 
           {/* Dissolved gas spheres drifting gently in water */}
           {LIQUID_SLOTS.slice(0, dissolvedCount).map(([nx, ny], idx) => {
-            const dx = reducedMotion ? 0 : Math.sin(t * 1.1 + idx * 2.3) * 3.8
-            const dy = reducedMotion ? 0 : Math.cos(t * 0.95 + idx * 1.7) * 3.0
+            const dx = reducedMotion ? 0 : SMath.sin(t * 1.1 + idx * 2.3) * 3.8
+            const dy = reducedMotion ? 0 : SMath.cos(t * 0.95 + idx * 1.7) * 3.0
             const cx = CYL_LEFT + 14 + nx * (CYL_W - 28) + dx
             const cy = LIQUID_Y + 14 + ny * (CYL_BOTTOM - LIQUID_Y - 28) + dy
             return (
@@ -424,7 +425,7 @@ export function HenrySolubilityLab({ reducedMotion }: SimulationProps) {
           {tempK > meta.referenceTempK &&
             [0.15, 0.55, 0.85].map((phase, bi) => {
               const u = reducedMotion ? 0.35 + bi * 0.22 : (t * 0.5 + phase) % 1
-              const bx = CYL_LEFT + 34 + bi * 38 + (reducedMotion ? 0 : Math.sin(t * 2.8 + bi) * 2.5)
+              const bx = CYL_LEFT + 34 + bi * 38 + (reducedMotion ? 0 : SMath.sin(t * 2.8 + bi) * 2.5)
               const by = CYL_BOTTOM - 16 - u * (CYL_BOTTOM - LIQUID_Y - 12)
               return (
                 <circle
@@ -435,7 +436,7 @@ export function HenrySolubilityLab({ reducedMotion }: SimulationProps) {
                   fill="none"
                   stroke="var(--heat)"
                   strokeWidth={1.4}
-                  opacity={0.25 + 0.7 * Math.sin(u * Math.PI)}
+                  opacity={0.25 + 0.7 * SMath.sin(u * Math.PI)}
                 />
               )
             })}

@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Pure 2D/3D geometry helpers for coordination complex SVG drawings
  * (square planar, tetrahedral, octahedral, and chelate arcs).
@@ -19,10 +21,10 @@ export interface Point2 {
 export function rotate3D(p: Vec3, yawDeg: number, pitchDeg: number): Vec3 {
   const ry = (yawDeg * Math.PI) / 180
   const rx = (pitchDeg * Math.PI) / 180
-  const cy = Math.cos(ry)
-  const sy = Math.sin(ry)
-  const cx = Math.cos(rx)
-  const sx = Math.sin(rx)
+  const cy = SMath.cos(ry)
+  const sy = SMath.sin(ry)
+  const cx = SMath.cos(rx)
+  const sx = SMath.sin(rx)
 
   const x1 = p.x * cy + p.z * sy
   const z1 = -p.x * sy + p.z * cy

@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 type Electrophile = 'NO2' | 'Br'
 
@@ -16,7 +17,7 @@ const deg = (d: number) => (d * Math.PI) / 180
 
 /** Vertex k of the ring; vertex 0 is the sp³ carbon. Screen y grows downward. */
 function vertex(k: number): Pt {
-  return { x: R * Math.cos(deg(60 * k)), y: R * Math.sin(deg(60 * k)) }
+  return { x: R * SMath.cos(deg(60 * k)), y: R * SMath.sin(deg(60 * k)) }
 }
 
 function electrophileLabel(e: Electrophile): string {
@@ -26,8 +27,8 @@ function electrophileLabel(e: Electrophile): string {
 /** Positions of the sp³ carbon and of its H and E bond ends, in the drawing's frame (origin at the ring centre). */
 export function areniumAnchors(electrophile: Electrophile = 'NO2') {
   const C0 = vertex(0)
-  const H = { x: C0.x + BOND * Math.cos(deg(-SPLAY)), y: C0.y + BOND * Math.sin(deg(-SPLAY)) }
-  const E = { x: C0.x + BOND * Math.cos(deg(SPLAY)), y: C0.y + BOND * Math.sin(deg(SPLAY)) }
+  const H = { x: C0.x + BOND * SMath.cos(deg(-SPLAY)), y: C0.y + BOND * SMath.sin(deg(-SPLAY)) }
+  const E = { x: C0.x + BOND * SMath.cos(deg(SPLAY)), y: C0.y + BOND * SMath.sin(deg(SPLAY)) }
   return { C0, H, E, electrophile, ringRadius: R }
 }
 
@@ -54,8 +55,8 @@ const CONTRIB_SPACING = 352
  */
 function Horseshoe() {
   const r = 0.6 * R
-  const a = { x: r * Math.cos(deg(60)), y: r * Math.sin(deg(60)) }
-  const b = { x: r * Math.cos(deg(300)), y: r * Math.sin(deg(300)) }
+  const a = { x: r * SMath.cos(deg(60)), y: r * SMath.sin(deg(60)) }
+  const b = { x: r * SMath.cos(deg(300)), y: r * SMath.sin(deg(300)) }
   return (
     <path
       d={`M${a.x.toFixed(2)},${a.y.toFixed(2)} A${r} ${r} 0 1 1 ${b.x.toFixed(2)},${b.y.toFixed(2)}`}

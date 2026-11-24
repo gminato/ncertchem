@@ -9,10 +9,11 @@
  * one equilibrium stage, and the Fenske relation applied at each instant of the batch.
  */
 import { fractionalDistillation, theoreticalPlates, type Antoine } from './purification'
+import { SMath } from '@/lib/stable-math'
 
 /** Vapour pressure in mmHg of a pure liquid at a temperature in °C (Antoine equation). */
 export function vapourPressureMmHg(liquid: Antoine, tC: number): number {
-  return 10 ** (liquid.A - liquid.B / (liquid.C + tC))
+  return SMath.pow(10, (liquid.A - liquid.B / (liquid.C + tC)))
 }
 
 /** Lowest and highest mole fraction used in the models, to keep the logarithms finite. */
@@ -62,7 +63,7 @@ export function fenskeTopComposition(alpha: number, plates: number, x: number): 
   if (!(alpha > 0)) throw new RangeError('Relative volatility must be positive')
   if (!Number.isInteger(plates) || plates < 1) throw new RangeError('Plates must be a positive integer')
   if (!(x > 0 && x < 1)) throw new RangeError('Mole fraction must be strictly between 0 and 1')
-  const r = alpha ** plates * (x / (1 - x))
+  const r = SMath.pow(alpha, plates) * (x / (1 - x))
   return r / (1 + r)
 }
 
@@ -113,7 +114,7 @@ export function batchDistillation(
   if (!(endRemaining > 0 && endRemaining < 1)) throw new RangeError('End fraction must be between 0 and 1')
   if (!(stepLog > 0)) throw new RangeError('Step must be positive')
 
-  const shrink = Math.exp(-stepLog)
+  const shrink = SMath.exp(-stepLog)
   const dropFraction = 1 - shrink
   let charge = 1
   let x = x0

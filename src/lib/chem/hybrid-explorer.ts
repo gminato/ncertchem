@@ -12,6 +12,7 @@ import { hybridisationFor, hybridisedOrbitals, stericNumber, type Hybridisation,
 import { orbitalDiagram } from './quantum'
 import { elementBySymbol, valenceElectrons } from './periodic-data'
 import { vseprPositions, type Vec3 } from './vsepr'
+import { SMath } from '@/lib/stable-math'
 
 /** A box of one orbital, holding 0, 1 or 2 electrons. */
 export type BoxFill = 0 | 1 | 2
@@ -252,8 +253,8 @@ export function moleculeGeometry(id: string): MoleculeGeometry {
     const ch = 1.1
     // Each H sits at θ from the C–C axis, so H–C–H = 2θ = 117.6° and H–C–C = 180° − θ = 121.2°.
     const theta = (58.8 * Math.PI) / 180
-    const hx = ch * Math.cos(theta)
-    const hy = ch * Math.sin(theta)
+    const hx = ch * SMath.cos(theta)
+    const hy = ch * SMath.sin(theta)
     return {
       atoms: [
         { id: 'C1', element: 'C', position: [-cc, 0, 0] },

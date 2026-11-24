@@ -6,6 +6,7 @@
  */
 
 import { FARADAY, GAS_CONSTANT_J, NERNST_SLOPE_298 } from './ncert-c12-unit2-tables'
+import { SMath } from '@/lib/stable-math'
 
 /** Coefficient of log₁₀ in the Nernst equation for n electrons: 0.059/n at 298 K, or RT ln10/(nF). */
 export function nernstLog10Slope(n: number, tempK?: number): number {
@@ -32,11 +33,11 @@ export function reactionQuotient(products: readonly QuotientTerm[], reactants: r
   let q = 1
   for (const t of products) {
     requirePositive(t.value, 'Product activity')
-    q *= t.value ** t.power
+    q *= SMath.pow(t.value, t.power)
   }
   for (const t of reactants) {
     requirePositive(t.value, 'Reactant activity')
-    q /= t.value ** t.power
+    q /= SMath.pow(t.value, t.power)
   }
   return q
 }
@@ -47,13 +48,13 @@ export function reactionQuotient(products: readonly QuotientTerm[], reactants: r
  */
 export function electrodePotential(e0: number, n: number, cationMolPerL: number, tempK?: number): number {
   requirePositive(cationMolPerL, 'Cation concentration')
-  return e0 + nernstLog10Slope(n, tempK) * Math.log10(cationMolPerL)
+  return e0 + nernstLog10Slope(n, tempK) * SMath.log10(cationMolPerL)
 }
 
 /** Cell EMF for reaction quotient Q: E = E°cell − (RT/nF) ln Q (Eq. 2.9). */
 export function cellPotential(e0Cell: number, n: number, q: number, tempK?: number): number {
   requirePositive(q, 'Reaction quotient')
-  return e0Cell - nernstLog10Slope(n, tempK) * Math.log10(q)
+  return e0Cell - nernstLog10Slope(n, tempK) * SMath.log10(q)
 }
 
 /**

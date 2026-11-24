@@ -1,4 +1,5 @@
 import { fractionAboveEa, formatSci, kJPerMolToJPerMol, mulberry32 } from '@/lib/chem/kinetics'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * Deterministic scene maths for Section 3.5 (Collision Theory). Every number shown to the
@@ -53,7 +54,7 @@ export function particleHomes(seed: number, n: number, b: Bounds, minDist: numbe
 export function drift(home: Point, i: number, t: number, amp = 12): Point {
   const wx = 0.7 + ((i * 37) % 11) * 0.09
   const wy = 0.6 + ((i * 53) % 13) * 0.08
-  return { x: home.x + amp * Math.sin(wx * t + i), y: home.y + amp * Math.cos(wy * t + 2 * i) }
+  return { x: home.x + amp * SMath.sin(wx * t + i), y: home.y + amp * SMath.cos(wy * t + 2 * i) }
 }
 
 /** Index pairs of the closest homes, nearest first, each particle used at most once. */
@@ -79,10 +80,10 @@ export function closestPairs(points: readonly Point[], count: number): Array<[nu
 
 /** Flash brightness in [0.3, 1]; each flash has its own phase. */
 export function flashOpacity(k: number, t: number): number {
-  return 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(1.3 * t + k * 1.7))
+  return 0.3 + 0.7 * (0.5 + 0.5 * SMath.sin(1.3 * t + k * 1.7))
 }
 
 /** Approach phase in [0, 1]: 1 at contact (t = 0), 0 when the ion is furthest away. */
 export function approachPhase(t: number): number {
-  return 0.5 + 0.5 * Math.cos(0.9 * t)
+  return 0.5 + 0.5 * SMath.cos(0.9 * t)
 }

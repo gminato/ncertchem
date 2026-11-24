@@ -1,4 +1,5 @@
 import { NCERT_HENRY_CONSTANTS } from './ncert-c12-unit1-tables'
+import { SMath } from '@/lib/stable-math'
 
 /** Supported gases in the Henry's law calculations and interactive lab. */
 export type HenryGas = 'O2' | 'N2' | 'CO2' | 'He'
@@ -54,12 +55,12 @@ const VAN_T_HOFF_SLOPE_K: Record<HenryGas, { refTempK: number; refKhKbar: number
   O2: {
     refTempK: 293,
     refKhKbar: KH_O2_293,
-    slopeK: Math.log(KH_O2_303 / KH_O2_293) / (1 / 293 - 1 / 303),
+    slopeK: SMath.log(KH_O2_303 / KH_O2_293) / (1 / 293 - 1 / 303),
   },
   N2: {
     refTempK: 293,
     refKhKbar: KH_N2_293,
-    slopeK: Math.log(KH_N2_303 / KH_N2_293) / (1 / 293 - 1 / 303),
+    slopeK: SMath.log(KH_N2_303 / KH_N2_293) / (1 / 293 - 1 / 303),
   },
   CO2: {
     refTempK: 298,
@@ -168,7 +169,7 @@ export function interpolatedKhKbar(gas: HenryGas, tempK: number): number {
   if (tempK === refTempK) {
     return refKhKbar
   }
-  return refKhKbar * Math.exp(slopeK * (1 / refTempK - 1 / tempK))
+  return refKhKbar * SMath.exp(slopeK * (1 / refTempK - 1 / tempK))
 }
 
 /**

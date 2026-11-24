@@ -19,6 +19,7 @@ import {
 } from '@/lib/chem/kp-kc'
 import { R_BAR_L_PER_MOL_K, type Reaction } from '@/lib/chem/equilibrium'
 import styles from './kp-kc-converter.module.css'
+import { SMath } from '@/lib/stable-math'
 
 // ---------------------------------------------------------------------------
 // Presets: the equations the Learner is most likely to type, with an initial constant for each.
@@ -54,8 +55,8 @@ export function texNumber(value: number): string {
   if (value === 0) return '0'
   const magnitude = Math.abs(value)
   if (magnitude >= 0.01 && magnitude < 1000) return value.toPrecision(3)
-  const exp = Math.floor(Math.log10(magnitude))
-  const mantissa = (value / 10 ** exp).toPrecision(3)
+  const exp = Math.floor(SMath.log10(magnitude))
+  const mantissa = (value / SMath.pow(10, exp)).toPrecision(3)
   return `${mantissa} \\times 10^{${exp}}`
 }
 

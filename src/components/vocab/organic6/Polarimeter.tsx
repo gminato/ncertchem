@@ -1,4 +1,5 @@
 import type { ReactNode, SVGAttributes } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 /** Drawing box for a polarimeter. */
 export const POLARIMETER_SIZE = { width: 560, height: 300 } as const
@@ -27,8 +28,8 @@ const FILL: Record<NonNullable<PolarimeterProps['fillTone']>, string> = {
 function arcPath(cx: number, cy: number, R: number, deg: number): string {
   const a0 = -Math.PI / 2
   const a1 = a0 + (deg * Math.PI) / 180
-  const p0 = { x: cx + R * Math.cos(a0), y: cy + R * Math.sin(a0) }
-  const p1 = { x: cx + R * Math.cos(a1), y: cy + R * Math.sin(a1) }
+  const p0 = { x: cx + R * SMath.cos(a0), y: cy + R * SMath.sin(a0) }
+  const p1 = { x: cx + R * SMath.cos(a1), y: cy + R * SMath.sin(a1) }
   const large = Math.abs(deg) > 180 ? 1 : 0
   const sweep = deg >= 0 ? 1 : 0
   return `M${p0.x.toFixed(2)} ${p0.y.toFixed(2)} A${R} ${R} 0 ${large} ${sweep} ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`

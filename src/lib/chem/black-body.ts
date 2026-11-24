@@ -1,4 +1,5 @@
 import { PLANCK, SPEED_OF_LIGHT } from './constants'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * Boltzmann constant k in J K⁻¹ (exact SI value). NCERT Class 11, Unit 2 does not
@@ -25,9 +26,9 @@ export function planckRadiance(wavelengthM: number, temperatureK: number): numbe
   if (!Number.isFinite(temperatureK) || temperatureK <= 0) {
     throw new RangeError(`Temperature must be a positive finite number (received ${temperatureK})`)
   }
-  const prefactor = (2 * PLANCK * SPEED_OF_LIGHT * SPEED_OF_LIGHT) / Math.pow(wavelengthM, 5)
+  const prefactor = (2 * PLANCK * SPEED_OF_LIGHT * SPEED_OF_LIGHT) / SMath.pow(wavelengthM, 5)
   const exponent = (PLANCK * SPEED_OF_LIGHT) / (wavelengthM * BOLTZMANN * temperatureK)
-  return prefactor / Math.expm1(exponent)
+  return prefactor / SMath.expm1(exponent)
 }
 
 /** One point of a black-body curve. */
@@ -75,14 +76,14 @@ export function peakWavelengthNm(temperatureK: number): number {
   if (!Number.isFinite(temperatureK) || temperatureK <= 0) {
     throw new RangeError(`Temperature must be a positive finite number (received ${temperatureK})`)
   }
-  const lo = Math.log10(10)
-  const hi = Math.log10(1e6)
+  const lo = SMath.log10(10)
+  const hi = SMath.log10(1e6)
   let bestLog = lo
   let bestValue = -Infinity
   const coarse = 2000
   for (let i = 0; i <= coarse; i++) {
     const logNm = lo + ((hi - lo) * i) / coarse
-    const value = planckRadiance(Math.pow(10, logNm) * 1e-9, temperatureK)
+    const value = planckRadiance(SMath.pow(10, logNm) * 1e-9, temperatureK)
     if (value > bestValue) {
       bestValue = value
       bestLog = logNm
@@ -96,7 +97,7 @@ export function peakWavelengthNm(temperatureK: number): number {
     let localValue = -Infinity
     for (let i = 0; i <= 20; i++) {
       const logNm = from + ((to - from) * i) / 20
-      const value = planckRadiance(Math.pow(10, logNm) * 1e-9, temperatureK)
+      const value = planckRadiance(SMath.pow(10, logNm) * 1e-9, temperatureK)
       if (value > localValue) {
         localValue = value
         localBest = logNm
@@ -107,5 +108,5 @@ export function peakWavelengthNm(temperatureK: number): number {
     to = localBest + width
     bestLog = localBest
   }
-  return Math.pow(10, bestLog)
+  return SMath.pow(10, bestLog)
 }

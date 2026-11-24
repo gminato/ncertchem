@@ -6,6 +6,7 @@ import type { MolGraph } from '@/lib/chem/molecule-graph'
 import { neighbours } from '@/lib/chem/molecule-parse'
 import { isAromaticRingCarbon } from '@/lib/chem/haloalkanes'
 import type { OxyClassification } from '@/lib/chem/c12-u7-s1-classification'
+import { SMath } from '@/lib/stable-math'
 
 export interface OxyDiagramProps {
   graph: MolGraph
@@ -322,7 +323,7 @@ export function OxyDiagram({
       const bx = isSpacer ? pt.x - (dx / len) * 0.28 * scale : pt.x + (dx / len) * 0.18 * scale
       const by = isSpacer ? pt.y - (dy / len) * 0.28 * scale : pt.y + (dy / len) * 0.18 * scale
       if (isSpacer) {
-        badgeAnglesByAtom.set(nbIdx, [Math.atan2(by - pt.y, bx - pt.x)])
+        badgeAnglesByAtom.set(nbIdx, [SMath.atan2(by - pt.y, bx - pt.x)])
       }
       overlays.push(
         <g key={`cnb-${nbIdx}`}>
@@ -349,7 +350,7 @@ export function OxyDiagram({
     const p = frame.points[sp]
     const extra = badgeAnglesByAtom.get(sp) ?? []
     const th = freeAngle(frame.points, frame.adj, sp, extra)
-    const labelPos = { x: p.x + Math.cos(th) * 0.48 * scale, y: p.y + Math.sin(th) * 0.48 * scale }
+    const labelPos = { x: p.x + SMath.cos(th) * 0.48 * scale, y: p.y + SMath.sin(th) * 0.48 * scale }
     underlays.push(
       <circle
         key={`sp-ring-${sp}`}
@@ -457,20 +458,20 @@ export function OxyDiagram({
     if (nbs.length === 2) {
       const p1 = frame.points[nbs[0].atom]
       const p2 = frame.points[nbs[1].atom]
-      const a1 = Math.atan2(p1.y - pc.y, p1.x - pc.x)
-      const a2 = Math.atan2(p2.y - pc.y, p2.x - pc.x)
+      const a1 = SMath.atan2(p1.y - pc.y, p1.x - pc.x)
+      const a2 = SMath.atan2(p2.y - pc.y, p2.x - pc.x)
       let diff = a2 - a1
       while (diff > Math.PI) diff -= 2 * Math.PI
       while (diff < -Math.PI) diff += 2 * Math.PI
       const r = 0.44 * scale
-      const sx = pc.x + r * Math.cos(a1)
-      const sy = pc.y + r * Math.sin(a1)
-      const ex = pc.x + r * Math.cos(a1 + diff)
-      const ey = pc.y + r * Math.sin(a1 + diff)
+      const sx = pc.x + r * SMath.cos(a1)
+      const sy = pc.y + r * SMath.sin(a1)
+      const ex = pc.x + r * SMath.cos(a1 + diff)
+      const ey = pc.y + r * SMath.sin(a1 + diff)
       const sweep = diff >= 0 ? 1 : 0
       const midA = a1 + diff / 2
-      const tx = pc.x + (r + 17) * Math.cos(midA)
-      const ty = pc.y + (r + 17) * Math.sin(midA)
+      const tx = pc.x + (r + 17) * SMath.cos(midA)
+      const ty = pc.y + (r + 17) * SMath.sin(midA)
       overlays.push(
         <g key="planar-120">
           <path

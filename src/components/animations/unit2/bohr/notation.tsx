@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 /** Replaces the ASCII hyphen-minus in a number with the true minus sign, U+2212. */
 export function trueMinus(text: string): string {
@@ -53,7 +54,7 @@ export function Scientific({
 
 /** Splits a positive or negative value into a rounded mantissa and an integer exponent. */
 export function splitScientific(value: number, digits = 1): { mantissa: string; exp: number } {
-  const exp = Math.floor(Math.log10(Math.abs(value)))
-  const mantissa = (value / 10 ** exp).toFixed(digits)
+  const exp = Math.floor(SMath.log10(Math.abs(value)))
+  const mantissa = (value / SMath.pow(10, exp)).toFixed(digits)
   return { mantissa, exp }
 }

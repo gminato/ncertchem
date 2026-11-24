@@ -17,6 +17,7 @@ import {
   type PickerProduct,
 } from '@/lib/chem/nucleophile-picker'
 import styles from './nucleophile-picker.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const VIEW_W = 560
 const VIEW_H = 330
@@ -87,7 +88,7 @@ function attackDot(
   scale: number
 ): ReactNode {
   const p = points[index]
-  const bonds = adj[index].map((q) => Math.atan2(points[q].y - p.y, points[q].x - p.x))
+  const bonds = adj[index].map((q) => SMath.atan2(points[q].y - p.y, points[q].x - p.x))
   const charge = freeAngle(points, adj, index)
   const separation = (a: number, b: number) => {
     const d = Math.abs(a - b) % (2 * Math.PI)
@@ -106,8 +107,8 @@ function attackDot(
   return (
     <circle
       key="attack"
-      cx={p.x + Math.cos(best) * 0.5 * scale}
-      cy={p.y + Math.sin(best) * 0.5 * scale}
+      cx={p.x + SMath.cos(best) * 0.5 * scale}
+      cy={p.y + SMath.sin(best) * 0.5 * scale}
       r={0.14 * scale}
       fill={tone}
     />

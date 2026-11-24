@@ -2,6 +2,7 @@
 
 import { PI_TONE, SIGMA_TONE } from './carbonyl-geometry'
 import { synergicStepState } from './synergic-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface CarbonylSynergicBondingProps {
   /** 0-based Step index from Scrolly. */
@@ -37,8 +38,8 @@ function ElectronPair({
   color: string
 }) {
   const rad = (angleDeg * Math.PI) / 180
-  const px = -Math.sin(rad) * 5.5
-  const py = Math.cos(rad) * 5.5
+  const px = -SMath.sin(rad) * 5.5
+  const py = SMath.cos(rad) * 5.5
   return (
     <g>
       <circle cx={x + px} cy={y + py} r={3.6} fill={color} />

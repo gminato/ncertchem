@@ -8,6 +8,7 @@ import {
   preExponentialFrom,
   rateRatioForRise,
 } from '@/lib/chem/kinetics'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * Step targets for the Arrhenius Scrolly. Every number comes from the kinetics lib.
@@ -57,7 +58,7 @@ export const LN_DOMAIN = { xMin: 3.1, xMax: 3.4, yMin: -9, yMax: -6 }
 
 export function lnKAt(T: number): number {
   const k = T === T_REF ? K_REF : kAtT2(K_REF, T_REF, T, EA)
-  return Math.log(k)
+  return SMath.log(k)
 }
 
 /** Plot x (10⁻³ K⁻¹) and y (ln k) for a temperature, from the lib. */

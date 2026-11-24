@@ -1,6 +1,7 @@
 import React, { forwardRef, useId, useMemo } from 'react'
 import { scatterField, type Point } from './geometry'
 import styles from './thermo.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export type BoundaryKind = 'open' | 'closed' | 'isolated'
 export type FlowDirection = 'in' | 'out'
@@ -54,7 +55,7 @@ function wavePath(x0: number, x1: number, y: number, amp: number): string {
   let i = 0
   for (let x = x0; dir > 0 ? x <= x1 : x >= x1; x += dir * step, i++) {
     const phase = (2 * Math.PI * (x - x0)) / (WAVE_PERIOD * dir)
-    pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${(y + amp * Math.sin(phase)).toFixed(2)}`)
+    pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${(y + amp * SMath.sin(phase)).toFixed(2)}`)
   }
   return pts.join(' ')
 }

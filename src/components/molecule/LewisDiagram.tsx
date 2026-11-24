@@ -3,6 +3,7 @@ import { atomColor } from '../vocab/atom'
 import { Label } from '../vocab/Label'
 import { polygonPath } from './geometry'
 import { layoutLewis, type LewisAtomSpec, type LewisBondSpec } from './lewis-geometry'
+import { SMath } from '@/lib/stable-math'
 
 export interface LewisAtom extends LewisAtomSpec {
   /** Lone pairs, drawn as two dots each. */
@@ -78,7 +79,7 @@ function unitVector(dx: number, dy: number): { x: number; y: number; len: number
 
 function polar(cx: number, cy: number, deg: number, r: number): { x: number; y: number } {
   const rad = (deg * Math.PI) / 180
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
+  return { x: cx + r * SMath.cos(rad), y: cy + r * SMath.sin(rad) }
 }
 
 /** Half the drawn width or height of a symbol, estimated from the font size. */
@@ -162,7 +163,7 @@ export const LewisDiagram = forwardRef<SVGGElement, LewisDiagramProps>(function 
     const ring = ringOf(atom)
     layout.lonePairAngles.forEach((angle, i) => {
       const centre = polar(atom.x, atom.y, angle, ring)
-      const perp = { x: -Math.sin((angle * Math.PI) / 180), y: Math.cos((angle * Math.PI) / 180) }
+      const perp = { x: -SMath.sin((angle * Math.PI) / 180), y: SMath.cos((angle * Math.PI) / 180) }
       const origin = atom.pairOrigins?.[i] ?? null
       const first = { x: centre.x - perp.x * halfGap, y: centre.y - perp.y * halfGap }
       const second = { x: centre.x + perp.x * halfGap, y: centre.y + perp.y * halfGap }

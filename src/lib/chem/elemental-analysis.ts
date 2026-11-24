@@ -24,6 +24,7 @@ import {
   percentPhosphorusMgPyrophosphate,
   percentSulphur,
 } from './quantitative-analysis'
+import { SMath } from '@/lib/stable-math'
 
 /** Conditions of the Dumas nitrometer and the titration, chosen by the simulation. */
 export const ANALYSIS_CONDITIONS = {
@@ -52,7 +53,7 @@ const identity: Measure = (v) => v
 
 /** Rounds to `dp` decimal places. */
 function round(value: number, dp: number): number {
-  const f = 10 ** dp
+  const f = SMath.pow(10, dp)
   return Math.round(value * f) / f
 }
 

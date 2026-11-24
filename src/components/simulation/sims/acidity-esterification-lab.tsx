@@ -27,6 +27,7 @@ import {
 } from '@/lib/chem/c12-u7-s7-acidity-esterification'
 import { NCERT_TABLE_7_3 } from '@/lib/chem/ncert-c12-unit7-data'
 import styles from './acidity-esterification-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type LabMode = 'acidity' | 'esterification'
 
@@ -559,7 +560,7 @@ function EsterEquilibriumGaugeSvg({
   const gaugeLeft = 46
   const gaugeRight = 414
   const markerX = gaugeLeft + out.equilibriumPosition * (gaugeRight - gaugeLeft)
-  const pulse = time > 0 ? Math.sin(time * 2.5) * 4 : 0
+  const pulse = time > 0 ? SMath.sin(time * 2.5) * 4 : 0
 
   return (
     <svg

@@ -3,6 +3,7 @@
 import { Label, LabelSub, LabelSup } from '@/components/vocab'
 import { drawingFrame } from '@/components/organic'
 import type { MolGraph } from '@/lib/chem/molecule-graph'
+import { SMath } from '@/lib/stable-math'
 
 /** One run of a formula: plain text, a subscript or a superscript. */
 export type FormulaPiece = string | { sub: string } | { sup: string }
@@ -43,7 +44,7 @@ export function fitScale(g: MolGraph, max: number, width: number, height: number
  */
 export function clearDirection(points: readonly { x: number; y: number }[], adj: readonly number[][], a: number): { x: number; y: number } {
   if (adj[a].length === 0) return { x: 0, y: -1 }
-  const bondAngles = adj[a].map((n) => Math.atan2(points[n].y - points[a].y, points[n].x - points[a].x))
+  const bondAngles = adj[a].map((n) => SMath.atan2(points[n].y - points[a].y, points[n].x - points[a].x))
   let best = { x: 0, y: -1 }
   let bestScore = -1
   for (let k = 0; k < 36; k++) {
@@ -56,7 +57,7 @@ export function clearDirection(points: readonly { x: number; y: number }[], adj:
     }
     if (score > bestScore + 1e-9) {
       bestScore = score
-      best = { x: Math.cos(t), y: Math.sin(t) }
+      best = { x: SMath.cos(t), y: SMath.sin(t) }
     }
   }
   return best

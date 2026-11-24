@@ -32,6 +32,7 @@ import {
   type BohrSnapshot,
 } from './bohr-steps'
 import styles from './BohrEmission.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface BohrEmissionProps {
   step: number
@@ -104,8 +105,8 @@ const DELTA_E_LABEL = emissionDeltaEvLabel()
 
 /** Photon path: from the emission point on the n = 2 orbit to the strip. */
 const EMISSION_ORIGIN = {
-  x: ATOM.cx + orbitR(2) * Math.cos(EMISSION_ANGLE),
-  y: ATOM.cy + orbitR(2) * Math.sin(EMISSION_ANGLE),
+  x: ATOM.cx + orbitR(2) * SMath.cos(EMISSION_ANGLE),
+  y: ATOM.cy + orbitR(2) * SMath.sin(EMISSION_ANGLE),
 }
 const PHOTON_DEST = { x: LINE_X, y: STRIP.y }
 const PHOTON_DIST = Math.hypot(PHOTON_DEST.x - EMISSION_ORIGIN.x, PHOTON_DEST.y - EMISSION_ORIGIN.y)
@@ -282,8 +283,8 @@ export function BohrEmission({ step, reducedMotion, announce = true }: BohrEmiss
 
   // Derived geometry from the live state.
   const electronR = interpolateByLevel(view.level, orbitR)
-  const electronX = ATOM.cx + electronR * Math.cos(view.angle)
-  const electronY = ATOM.cy + electronR * Math.sin(view.angle)
+  const electronX = ATOM.cx + electronR * SMath.cos(view.angle)
+  const electronY = ATOM.cy + electronR * SMath.sin(view.angle)
 
   const dotEv = interpolateByLevel(view.level, orbitEnergyEv)
   const dotY = ladderY(dotEv, ladderBounds)
@@ -299,7 +300,7 @@ export function BohrEmission({ step, reducedMotion, announce = true }: BohrEmiss
 
   const activeLevel = Math.round(view.level)
   const pulseRadius = view.pulse * (ATOM.rMax + 30)
-  const pulseAlpha = Math.sin(Math.PI * Math.min(1, Math.max(0, view.pulse))) * 0.8
+  const pulseAlpha = SMath.sin(Math.PI * Math.min(1, Math.max(0, view.pulse))) * 0.8
 
   const ladderArrowUp = { y1: LADDER.bottom, y2: LADDER.top }
   const ladderArrowDown = { y1: ladderRungY(3), y2: ladderRungY(2) }

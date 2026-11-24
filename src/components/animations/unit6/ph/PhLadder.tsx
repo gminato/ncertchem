@@ -6,6 +6,7 @@ import { useTweenedNumber } from '../../unit5/gibbs/useTweenedNumber'
 import { PhAxis } from './PhAxis'
 import { KwSeesaw } from './KwSeesaw'
 import { phScaleSteps } from './ph-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface PhLadderProps {
   step: number
@@ -75,7 +76,7 @@ export function PhLadder({ step, reducedMotion }: PhLadderProps) {
         pOH={pOH}
         hPlus={target.hPlus}
         oh={target.oh}
-        kwValue={10 ** -pKw}
+        kwValue={SMath.pow(10, -pKw)}
         temperatureK={target.temperatureK}
       />
 

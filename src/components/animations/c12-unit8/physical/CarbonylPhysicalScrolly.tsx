@@ -30,6 +30,7 @@ import {
   showsLadder,
   graphOf,
 } from './carbonyl-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface CarbonylPhysicalScrollyProps {
   /** 0-based Step index from Scrolly. */
@@ -130,17 +131,17 @@ function Ladder({ beat }: { beat: CarbonylBeat }) {
 
 /** A water molecule: O at `at`, with one H pointing at `toward` (a hydrogen bond) and one at 104.5 degrees. */
 function waterHydrogens(at: Point, toward: Point) {
-  const a = Math.atan2(toward.y - at.y, toward.x - at.x)
-  const h1 = { x: at.x + WATER_L * Math.cos(a), y: at.y + WATER_L * Math.sin(a) }
+  const a = SMath.atan2(toward.y - at.y, toward.x - at.x)
+  const h1 = { x: at.x + WATER_L * SMath.cos(a), y: at.y + WATER_L * SMath.sin(a) }
   const b = a + WATER_ANGLE
-  const h2 = { x: at.x + WATER_L * Math.cos(b), y: at.y + WATER_L * Math.sin(b) }
+  const h2 = { x: at.x + WATER_L * SMath.cos(b), y: at.y + WATER_L * SMath.sin(b) }
   return { h1, h2, a }
 }
 
 function Water({ at, toward }: { at: Point; toward: Point }) {
   const { h1, h2, a } = waterHydrogens(at, toward)
-  const bondStart = { x: h1.x + Math.cos(a) * 10, y: h1.y + Math.sin(a) * 10 }
-  const bondEnd = { x: toward.x - Math.cos(a) * 14, y: toward.y - Math.sin(a) * 14 }
+  const bondStart = { x: h1.x + SMath.cos(a) * 10, y: h1.y + SMath.sin(a) * 10 }
+  const bondEnd = { x: toward.x - SMath.cos(a) * 14, y: toward.y - SMath.sin(a) * 14 }
   return (
     <g>
       <line x1={at.x} y1={at.y} x2={h1.x} y2={h1.y} stroke={INK} strokeWidth={2} />
@@ -174,7 +175,7 @@ function AcetoneWithWaters({ p }: { p: Placed }) {
   const o = atomAt(p, ACETONE_O)
   const unit = (deg: number): Point => {
     const r = (deg * Math.PI) / 180
-    return { x: Math.cos(r), y: Math.sin(r) }
+    return { x: SMath.cos(r), y: SMath.sin(r) }
   }
   const d1 = unit(210)
   const d2 = unit(330)

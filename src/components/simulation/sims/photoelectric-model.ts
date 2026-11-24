@@ -7,6 +7,7 @@ import {
   thresholdWavelengthNm,
   type PhotoelectronResult,
 } from '@/lib/chem/photoelectric'
+import { SMath } from '@/lib/stable-math'
 
 /** The six metals of NCERT Table 2.2, in the table's order. Every value comes from WORK_FUNCTIONS_EV. */
 export const METALS: readonly string[] = Object.keys(WORK_FUNCTIONS_EV)
@@ -213,8 +214,8 @@ export function stepEmitter(
         state.electrons.push({
           x: g.plateX - 6,
           y: g.plateTop + 8 + random() * (g.plateBottom - g.plateTop - 16),
-          vx: -input.electronSpeed * Math.cos(spread),
-          vy: input.electronSpeed * Math.sin(spread),
+          vx: -input.electronSpeed * SMath.cos(spread),
+          vy: input.electronSpeed * SMath.sin(spread),
         })
       }
     } else {

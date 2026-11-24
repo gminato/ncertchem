@@ -9,6 +9,7 @@ import {
   jPerMolToKJPerMol,
   kJPerMolToJPerMol,
 } from './kinetics'
+import { SMath } from '@/lib/stable-math'
 
 /** Pre-exponential factor used for BOTH directions (s⁻¹). Its value cancels in K; it only sets the scale of k. */
 export const LAB_PRE_EXPONENTIAL = 1.0e13
@@ -91,7 +92,7 @@ export function cosinePath(knots: ReadonlyArray<readonly [number, number]>, perS
     const [x1, e1] = knots[s + 1]
     for (let i = 0; i < perSegment; i++) {
       const u = i / perSegment
-      const ease = (1 - Math.cos(Math.PI * u)) / 2
+      const ease = (1 - SMath.cos(Math.PI * u)) / 2
       out.push([x0 + (x1 - x0) * u, e0 + (e1 - e0) * ease])
     }
   }

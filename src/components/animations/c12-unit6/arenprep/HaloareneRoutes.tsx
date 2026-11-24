@@ -17,6 +17,7 @@ import {
   TOLUENE_PARA,
   namedMolecule,
 } from './arenprep-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface HaloareneRoutesProps {
   step: number
@@ -297,7 +298,7 @@ function FluorineCrossed() {
   for (let k = 0; k < 24; k++) {
     const r = k % 2 === 0 ? 92 : 74
     const a = (k / 24) * Math.PI * 2
-    burst.push(`${(140 + Math.cos(a) * r).toFixed(1)},${(190 + Math.sin(a) * r).toFixed(1)}`)
+    burst.push(`${(140 + SMath.cos(a) * r).toFixed(1)},${(190 + SMath.sin(a) * r).toFixed(1)}`)
   }
   return (
     <g>

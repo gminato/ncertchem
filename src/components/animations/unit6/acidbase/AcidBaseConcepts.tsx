@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import { Tex } from '../qk/Tex'
 import { acidBaseTarget, ACID_BASE_STEP_COUNT, type AcidBaseTarget } from './acid-base-steps'
 import styles from './AcidBaseConcepts.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface AcidBaseConceptsProps {
   step: number
@@ -98,7 +99,7 @@ export function AcidBaseConcepts({ step, reducedMotion }: AcidBaseConceptsProps)
 
   const v = reducedMotion ? acidBaseTarget(index) : view
   const dotX = lerp(236, 344, v.proton)
-  const dotY = 120 - 46 * Math.sin(Math.PI * v.proton)
+  const dotY = 120 - 46 * SMath.sin(Math.PI * v.proton)
   const c1 = lerp(150, 210, v.adduct)
   const c2 = lerp(430, 410, v.adduct)
   const mid = lerp(290, 310, v.adduct)

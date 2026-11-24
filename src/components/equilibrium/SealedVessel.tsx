@@ -1,6 +1,7 @@
 import React, { forwardRef, useId } from 'react'
 import { latticeField, type Point } from '../thermo/geometry'
 import { particleLayout } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Drawing size in SVG units. Parents use it as the viewBox. */
 export const SEALED_VESSEL_SIZE = { width: 360, height: 286 } as const
@@ -47,7 +48,7 @@ export interface SealedVesselProps extends Omit<React.SVGAttributes<SVGGElement>
 function dialPoint(fraction: number, r: number): Point {
   const deg = -135 + Math.min(1, Math.max(0, fraction)) * 270
   const rad = (deg * Math.PI) / 180
-  return { x: GAUGE.cx + r * Math.sin(rad), y: GAUGE.cy - r * Math.cos(rad) }
+  return { x: GAUGE.cx + r * SMath.sin(rad), y: GAUGE.cy - r * SMath.cos(rad) }
 }
 
 function arcPath(from: number, to: number, r: number): string {

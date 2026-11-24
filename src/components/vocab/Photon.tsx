@@ -1,5 +1,6 @@
 import React, { forwardRef, useMemo } from 'react'
 import { wavelengthToCss, wavelengthToRgb } from '@/lib/chem/wavelength-color'
+import { SMath } from '@/lib/stable-math'
 
 export interface PhotonProps extends React.SVGAttributes<SVGGElement> {
   wavelengthNm: number
@@ -23,7 +24,7 @@ export interface PhotonProps extends React.SVGAttributes<SVGGElement> {
 export function mapWavelengthToVisualPeriod(nm: number): number {
   const clamped = Math.max(100, Math.min(2200, nm))
   const t = (clamped - 100) / 2100
-  return 10 + 32 * Math.pow(t, 0.6)
+  return 10 + 32 * SMath.pow(t, 0.6)
 }
 
 /**
@@ -38,24 +39,24 @@ function buildWavePacketPath(
   visualLambda: number
 ): string {
   const sampleCount = Math.max(60, Math.round(length * 0.8))
-  const cosA = Math.cos(angleRad)
-  const sinA = Math.sin(angleRad)
+  const cosA = SMath.cos(angleRad)
+  const sinA = SMath.sin(angleRad)
 
   // Gaussian envelope parameter: 2.6 sigma at boundaries
   const sigma = length / 5.2
-  const gEnd = Math.exp(-Math.pow(length / (2 * sigma), 2) / 2)
+  const gEnd = SMath.exp(-SMath.pow(length / (2 * sigma), 2) / 2)
 
   const points: string[] = []
 
   for (let i = 0; i <= sampleCount; i++) {
     const s = (i / sampleCount) * length
     const u = (s - length / 2) / sigma
-    const gRaw = Math.exp(-(u * u) / 2)
+    const gRaw = SMath.exp(-(u * u) / 2)
     // Normalize envelope so it decays smoothly to exactly 0 at ends
     const envelope = Math.max(0, (gRaw - gEnd) / (1 - gEnd))
 
     // Centered sine wave oscillation
-    const oscillation = Math.sin((2 * Math.PI * (s - length / 2)) / visualLambda)
+    const oscillation = SMath.sin((2 * Math.PI * (s - length / 2)) / visualLambda)
     const displacement = amplitude * envelope * oscillation
 
     // Coordinate rotation from packet local frame to canvas
@@ -96,7 +97,7 @@ export const Photon = forwardRef<SVGGElement, PhotonProps>(function Photon(
       const dx = x2 - x1
       const dy = y2 - y1
       const dist = Math.sqrt(dx * dx + dy * dy)
-      const rad = Math.atan2(dy, dx)
+      const rad = SMath.atan2(dy, dx)
       return { startX: x1, startY: y1, packetLength: dist, angleRad: rad }
     }
     return {

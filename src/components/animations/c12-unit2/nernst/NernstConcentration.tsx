@@ -29,6 +29,7 @@ import {
   placeIons,
   type Rect,
 } from './nernst-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface NernstConcentrationProps {
   step: number
@@ -39,7 +40,7 @@ const SVG_H = 560
 
 /** Ions drawn for a log10 concentration: `max` at 1 mol L⁻¹, falling as the square root of the concentration (schematic). */
 export function ionCountFor(logC: number, max = 14): number {
-  return Math.max(1, Math.round(max * 10 ** (logC / 2)))
+  return Math.max(1, Math.round(max * SMath.pow(10, (logC / 2))))
 }
 
 /** Superscript exponent for 10^k, with the minus sign as U+2212. */
@@ -234,7 +235,7 @@ export function NernstConcentration({ step, reducedMotion }: NernstConcentration
   if (id === 'one-electrode' || id === 'log-scale') {
     scene = <SingleHalfCell step={state.index} logCu={logCu} />
   } else if (id === 'daniell-ratio') {
-    const Q = 10 ** (logZn - logCu)
+    const Q = SMath.pow(10, (logZn - logCu))
     scene = (
       <g>
         <TwoHalfCells

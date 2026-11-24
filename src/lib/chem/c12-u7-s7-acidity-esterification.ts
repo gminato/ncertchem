@@ -11,6 +11,7 @@ import {
   NCERT_TABLE_7_3,
   NCERT_UNIT7_ORDERS,
 } from './ncert-c12-unit7-data'
+import { SMath } from '@/lib/stable-math'
 
 export type AcidityCompoundId =
   | 'p-nitrophenol'
@@ -321,14 +322,14 @@ function toSup(s: string): string {
 
 function formatAcidityFactor(delta: number, isEqual: boolean): string {
   if (isEqual) return '1× (equal pKₐ)'
-  const raw = Math.pow(10, delta)
+  const raw = SMath.pow(10, delta)
   const deltaStr = delta.toFixed(1)
   if (delta >= 5.85 && delta <= 5.95) {
     return `10${toSup(deltaStr)} (≈ 7.9 × 10⁵, roughly 10⁶×)`
   }
   if (raw >= 1e4) {
-    const exp = Math.floor(Math.log10(raw))
-    const mantissa = (raw / Math.pow(10, exp)).toFixed(1)
+    const exp = Math.floor(SMath.log10(raw))
+    const mantissa = (raw / SMath.pow(10, exp)).toFixed(1)
     return `10${toSup(deltaStr)} (≈ ${mantissa} × 10${toSup(String(exp))}×)`
   }
   if (raw >= 100) {
@@ -348,7 +349,7 @@ export function compareAcidity(idA: AcidityCompoundId, idB: AcidityCompoundId): 
 
   if (a.pKa !== null && b.pKa !== null) {
     const deltaPka = Number(Math.abs(a.pKa - b.pKa).toFixed(1))
-    const relativeFactor = Math.pow(10, deltaPka)
+    const relativeFactor = SMath.pow(10, deltaPka)
     const factorDisplay = formatAcidityFactor(deltaPka, stronger === 'equal')
     const orderVerdict =
       stronger === 'equal'

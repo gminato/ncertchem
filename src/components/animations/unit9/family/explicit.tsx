@@ -2,6 +2,7 @@
 
 import { stereoPath } from '@/components/organic'
 import { Label } from '@/components/vocab'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * Full structural formulas with every hydrogen drawn, for the smallest hydrocarbons (methane, ethane, ethene,
@@ -32,7 +33,7 @@ const DEG = Math.PI / 180
 
 /** A point at `angle` degrees from `c`, with y pointing down the page (so 90° is up). */
 function polar(c: { x: number; y: number }, angle: number, length = 1): { x: number; y: number } {
-  return { x: c.x + length * Math.cos(angle * DEG), y: c.y - length * Math.sin(angle * DEG) }
+  return { x: c.x + length * SMath.cos(angle * DEG), y: c.y - length * SMath.sin(angle * DEG) }
 }
 
 const C0 = { x: -0.5, y: 0 }

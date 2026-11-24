@@ -12,6 +12,7 @@ import {
   clampDeviationStep,
   getDeviationStep,
 } from './deviations-steps';
+import { SMath } from '@/lib/stable-math'
 
 export interface RaoultDeviationsProps {
   step: number;
@@ -181,8 +182,8 @@ function buildSpringPath(x1: number, x2: number, y: number, coils = 5, amp = 5):
   for (let i = 0; i <= steps; i++) {
     const f = i / steps;
     const x = x1 + f * len;
-    const envelope = Math.sin(Math.PI * f);
-    const dy = Math.sin(f * coils * 2 * Math.PI) * amp * envelope;
+    const envelope = SMath.sin(Math.PI * f);
+    const dy = SMath.sin(f * coils * 2 * Math.PI) * amp * envelope;
     parts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(y + dy).toFixed(1)}`);
   }
   return parts.join(' ');
@@ -252,7 +253,7 @@ export function RaoultDeviations({
   const baseSep = 48 + Math.max(-13, Math.min(24, w * 16));
   const vibAmp = isPositive ? 4.2 : isNegative ? 1.4 : 2.2;
   const vibFreq = isPositive ? 3.8 : isNegative ? 5.2 : 2.3;
-  const osc = reducedMotion ? 0 : Math.sin(t * vibFreq) * vibAmp;
+  const osc = reducedMotion ? 0 : SMath.sin(t * vibFreq) * vibAmp;
   const sep = baseSep + osc;
   const molAX = molCenterX - sep;
   const molBX = molCenterX + sep;
@@ -266,8 +267,8 @@ export function RaoultDeviations({
   const showAz = azReveal > 0.04 && azeotrope !== null;
   const azX = azeotrope ? xPx(azeotrope.x2) : PLOT.left;
   const azY = azeotrope ? yPx(azeotrope.pTotal) : PLOT.top;
-  const azPulseR = reducedMotion ? 12 : 11 + 4.5 * Math.sin(t * 3.1);
-  const azPulseOpacity = reducedMotion ? 0.24 : 0.2 + 0.14 * Math.cos(t * 3.1);
+  const azPulseR = reducedMotion ? 12 : 11 + 4.5 * SMath.sin(t * 3.1);
+  const azPulseOpacity = reducedMotion ? 0.24 : 0.2 + 0.14 * SMath.cos(t * 3.1);
   const isMinBoiling = azeotrope?.type === 'minimum-boiling';
 
   return (
@@ -691,7 +692,7 @@ export function RaoultDeviations({
               const arrowLen = 16 + escapeStrength * 14;
               const phase = reducedMotion ? 0.45 : (t * 0.75 + idx * 0.5) % 1;
               const riseY = molY - 26 - phase * 26;
-              const riseOpacity = Math.sin(phase * Math.PI) * 0.75;
+              const riseOpacity = SMath.sin(phase * Math.PI) * 0.75;
               return (
                 <g key={side}>
                   <line
@@ -730,7 +731,7 @@ export function RaoultDeviations({
               y2={molY}
               stroke="var(--coolant)"
               strokeWidth={8}
-              strokeOpacity={0.22 + (reducedMotion ? 0 : 0.1 * Math.sin(t * 3.5))}
+              strokeOpacity={0.22 + (reducedMotion ? 0 : 0.1 * SMath.sin(t * 3.5))}
               strokeLinecap="round"
             />
             <line

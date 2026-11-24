@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Layout table for Molecule. Each entry is a set of atoms with their
  * projected 2D positions (SVG units, centred on the molecule's centroid), a
@@ -41,10 +43,10 @@ const VIEW_ROT_Y = 0.5
 const VIEW_ROT_X = -0.28
 
 function projectAndCentre(atoms: AtomSpec[], bonds: BondSpec[]): MoleculeLayout {
-  const cosY = Math.cos(VIEW_ROT_Y)
-  const sinY = Math.sin(VIEW_ROT_Y)
-  const cosX = Math.cos(VIEW_ROT_X)
-  const sinX = Math.sin(VIEW_ROT_X)
+  const cosY = SMath.cos(VIEW_ROT_Y)
+  const sinY = SMath.sin(VIEW_ROT_Y)
+  const cosX = SMath.cos(VIEW_ROT_X)
+  const sinX = SMath.sin(VIEW_ROT_X)
 
   const projected = atoms.map(([element, [x, y, z]]) => {
     const x1 = x * cosY + z * sinY
@@ -78,12 +80,12 @@ function projectAndCentre(atoms: AtomSpec[], bonds: BondSpec[]): MoleculeLayout 
 const TETRA = 1 / Math.sqrt(3)
 /** NH3: the three N-H bonds make a 107 degree angle, so each is 68 degrees from the lone-pair axis. */
 const NH3_BETA = (68 * Math.PI) / 180
-const NH3_SIN = Math.sin(NH3_BETA)
-const NH3_COS = Math.cos(NH3_BETA)
+const NH3_SIN = SMath.sin(NH3_BETA)
+const NH3_COS = SMath.cos(NH3_BETA)
 const nh3Hydrogen = (phiDeg: number): Vec3 => {
   const phi = (phiDeg * Math.PI) / 180
   // The lone pair points up (negative y in SVG), so the hydrogens point down.
-  return [NH3_SIN * Math.cos(phi), NH3_COS, NH3_SIN * Math.sin(phi)]
+  return [NH3_SIN * SMath.cos(phi), NH3_COS, NH3_SIN * SMath.sin(phi)]
 }
 
 /** Half of the H-O-H angle in water (104.5 degrees in total). */
@@ -148,8 +150,8 @@ export const MOLECULE_LAYOUTS: Record<string, MoleculeLayout> = {
   H2O: projectAndCentre(
     [
       ['O', [0, 0, 0]],
-      ['H', [-Math.sin(WATER_HALF_ANGLE), Math.cos(WATER_HALF_ANGLE), 0]],
-      ['H', [Math.sin(WATER_HALF_ANGLE), Math.cos(WATER_HALF_ANGLE), 0]],
+      ['H', [-SMath.sin(WATER_HALF_ANGLE), SMath.cos(WATER_HALF_ANGLE), 0]],
+      ['H', [SMath.sin(WATER_HALF_ANGLE), SMath.cos(WATER_HALF_ANGLE), 0]],
     ],
     [
       [0, 1, 1],

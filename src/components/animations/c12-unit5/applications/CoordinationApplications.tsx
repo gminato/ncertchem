@@ -7,6 +7,7 @@ import {
   clampStep,
 } from './applications-steps'
 import type { ApplicationField } from '@/lib/chem/ncert-c12-unit5-s9-tables'
+import { SMath } from '@/lib/stable-math'
 
 export interface CoordinationApplicationsProps {
   /** 0-based Step index from Scrolly. */
@@ -365,8 +366,8 @@ function LivingSystemsStep() {
             <circle cx={cx} cy={cy} r={34} fill="none" stroke={c.ring} strokeWidth={3} opacity={0.6} />
             {[0, 90, 180, 270].map((deg) => {
               const rad = (deg * Math.PI) / 180
-              const nx = cx + 34 * Math.cos(rad)
-              const ny = cy + 34 * Math.sin(rad)
+              const nx = cx + 34 * SMath.cos(rad)
+              const ny = cy + 34 * SMath.sin(rad)
               return (
                 <g key={deg}>
                   <line x1={cx} y1={cy} x2={nx} y2={ny} stroke={MUTED} strokeWidth={1.6} strokeDasharray="3 3" />

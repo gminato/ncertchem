@@ -19,6 +19,7 @@ import {
   type Bounds,
   type Frame,
 } from './frame'
+import { SMath } from '@/lib/stable-math'
 
 export interface SkeletalMark {
   atom: number
@@ -207,7 +208,7 @@ export const SkeletalFormula = forwardRef<SVGGElement, SkeletalFormulaProps>(fun
       })}
       {innerCircles &&
         rings.map((ring, ri) => {
-          const apothem = 1 / (2 * Math.tan(Math.PI / ring.length))
+          const apothem = 1 / (2 * SMath.tan(Math.PI / ring.length))
           return (
             <circle
               key={`ic-${ri}`}
@@ -269,8 +270,8 @@ export const SkeletalFormula = forwardRef<SVGGElement, SkeletalFormulaProps>(fun
               return [-1, 1].map((s) => (
                 <circle
                   key={`lp-${k}-${s}`}
-                  cx={c.x + Math.cos(perp) * off * s}
-                  cy={c.y + Math.sin(perp) * off * s}
+                  cx={c.x + SMath.cos(perp) * off * s}
+                  cy={c.y + SMath.sin(perp) * off * s}
                   r={2.4}
                   fill="var(--fg)"
                 />

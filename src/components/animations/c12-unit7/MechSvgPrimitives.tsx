@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 export const SCROLLY_W = 560
 export const SCROLLY_H = 472
@@ -156,8 +157,8 @@ export function LonePairDots({
   color?: string
 }) {
   const perp = ((angleDeg + 90) * Math.PI) / 180
-  const dx = Math.cos(perp) * spread
-  const dy = Math.sin(perp) * spread
+  const dx = SMath.cos(perp) * spread
+  const dy = SMath.sin(perp) * spread
   return (
     <g fill={color}>
       <circle cx={cx + dx} cy={cy + dy} r={2.8} />

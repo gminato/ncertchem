@@ -4,6 +4,7 @@
  */
 
 import { FARADAY, GAS_CONSTANT_J, T_REFERENCE_K } from './ncert-c12-unit2-tables'
+import { SMath } from '@/lib/stable-math'
 
 /** One half-cell for notation: the electrode phase and the solution species, e.g. 'Zn(s)' and 'Zn²⁺(aq)'. */
 export interface CellHalf {
@@ -77,14 +78,14 @@ export function log10KFromE(n: number, e0Cell: number, tempK?: number): number {
 
 /** Equilibrium constant K = 10^(log₁₀K) from E°cell. See log10KFromE for the 298 K convention. */
 export function equilibriumConstantFromE(n: number, e0Cell: number, tempK?: number): number {
-  return 10 ** log10KFromE(n, e0Cell, tempK)
+  return SMath.pow(10, log10KFromE(n, e0Cell, tempK))
 }
 
 /** ΔrG° = −RT ln K, in J mol⁻¹. Temperature defaults to 298 K. */
 export function standardGibbsFromK(k: number, tempK: number = T_REFERENCE_K): number {
   if (!(k > 0) || !Number.isFinite(k)) throw new RangeError(`K must be positive, got ${k}`)
   requirePositiveTemperature(tempK)
-  return -GAS_CONSTANT_J * tempK * Math.log(k)
+  return -GAS_CONSTANT_J * tempK * SMath.log(k)
 }
 
 function requirePositiveInteger(n: number): void {

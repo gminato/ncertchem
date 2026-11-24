@@ -6,6 +6,7 @@ import { RateBars } from '@/components/equilibrium'
 import { Sub, Sup, useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
 import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
 import { HENRY_STEPS, clampHenryStep } from './henry-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface HenryLawPistonProps {
   step: number
@@ -72,7 +73,7 @@ function dialPoint(cx: number, cy: number, r: number, fraction: number) {
   const clamped = Math.min(1, Math.max(0, fraction))
   const deg = -135 + clamped * 270
   const rad = (deg * Math.PI) / 180
-  return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) }
+  return { x: cx + r * SMath.sin(rad), y: cy - r * SMath.cos(rad) }
 }
 
 function dialArc(cx: number, cy: number, r: number, from: number, to: number): string {
@@ -214,8 +215,8 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
           {DISSOLVED_SLOTS.slice(0, 8).map(([nx, ny], i) => {
             const baseX = 192 + nx * 196
             const baseY = 142 + ny * 98
-            const dx = reducedMotion ? 0 : Math.sin(t * 1.3 + i * 1.9) * 5
-            const dy = reducedMotion ? 0 : Math.cos(t * 1.1 + i * 2.3) * 4
+            const dx = reducedMotion ? 0 : SMath.sin(t * 1.3 + i * 1.9) * 5
+            const dy = reducedMotion ? 0 : SMath.cos(t * 1.1 + i * 2.3) * 4
             return (
               <ShadedSphere
                 key={`ion-${i}`}
@@ -232,8 +233,8 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
             const u = reducedMotion ? (idx === 0 ? 0.42 : 0.78) : (t * 0.42 + phase) % 1
             const upY = 256 - u * 74
             const downY = 182 + u * 74
-            const fadeUp = Math.sin(u * Math.PI)
-            const fadeDown = Math.sin(u * Math.PI)
+            const fadeUp = SMath.sin(u * Math.PI)
+            const fadeDown = SMath.sin(u * Math.PI)
             return (
               <g key={`cross-${idx}`}>
                 <ShadedSphere cx={238} cy={upY} r={5.5} fill="var(--fwd)" opacity={0.3 + 0.7 * fadeUp} />
@@ -472,8 +473,8 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
             const speed = isWarm ? 2.5 : current.mode === 'gas-high-p' ? 2.0 : 1.4
             const ampX = 5.5
             const ampY = Math.min(5, headspaceH * 0.14)
-            const dx = reducedMotion ? 0 : Math.sin(t * speed + i * 1.7) * ampX
-            const dy = reducedMotion ? 0 : Math.cos(t * speed * 1.15 + i * 2.1) * ampY
+            const dx = reducedMotion ? 0 : SMath.sin(t * speed + i * 1.7) * ampX
+            const dy = reducedMotion ? 0 : SMath.cos(t * speed * 1.15 + i * 2.1) * ampY
             const cx = Math.max(CYL_LEFT + 12, Math.min(CYL_RIGHT - 12, CYL_LEFT + 14 + nx * (CYL_W - 28) + dx))
             const cy = Math.max(
               headspaceTop + 6,
@@ -484,8 +485,8 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
 
           {/* Dissolved gas spheres drifting gently in the liquid */}
           {DISSOLVED_SLOTS.slice(0, dissolvedToShow).map(([nx, ny], i) => {
-            const dx = reducedMotion ? 0 : Math.sin(t * 1.2 + i * 2.2) * 4.5
-            const dy = reducedMotion ? 0 : Math.cos(t * 1.0 + i * 1.6) * 3.5
+            const dx = reducedMotion ? 0 : SMath.sin(t * 1.2 + i * 2.2) * 4.5
+            const dy = reducedMotion ? 0 : SMath.cos(t * 1.0 + i * 1.6) * 3.5
             const cx = CYL_LEFT + 16 + nx * (CYL_W - 32) + dx
             const cy = LIQUID_Y + 18 + ny * (CYL_BOTTOM - LIQUID_Y - 34) + dy
             return <ShadedSphere key={`sol-${i}`} cx={cx} cy={cy} r={5} fill="var(--ox)" />
@@ -500,7 +501,7 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
                 const u = reducedMotion ? (idx * 0.3 + 0.35) % 1 : (t * rate + phase) % 1
                 const enterY = LIQUID_Y - 22 + u * 44
                 const leaveY = LIQUID_Y + 22 - u * 44
-                const op = 0.25 + 0.75 * Math.sin(u * Math.PI)
+                const op = 0.25 + 0.75 * SMath.sin(u * Math.PI)
                 return (
                   <g key={`xchg-${idx}`}>
                     <ShadedSphere cx={106} cy={enterY} r={4.5} fill="var(--fwd)" opacity={op} />
@@ -532,9 +533,9 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
               {/* Warming: gas bubbles visibly rising out of warm liquid! */}
               {[0, 0.28, 0.56, 0.82].map((phase, idx) => {
                 const u = reducedMotion ? (0.2 + idx * 0.22) % 1 : (t * 0.52 + phase) % 1
-                const bx = CYL_LEFT + 34 + idx * 34 + (reducedMotion ? 0 : Math.sin(t * 3 + idx) * 3)
+                const bx = CYL_LEFT + 34 + idx * 34 + (reducedMotion ? 0 : SMath.sin(t * 3 + idx) * 3)
                 const by = CYL_BOTTOM - 22 - u * (CYL_BOTTOM - LIQUID_Y - 6)
-                const op = 0.25 + 0.75 * Math.sin(u * Math.PI)
+                const op = 0.25 + 0.75 * SMath.sin(u * Math.PI)
                 return (
                   <circle
                     key={`bub-${idx}`}
@@ -566,10 +567,10 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
                   rx={42}
                   ry={8}
                   fill="var(--heat)"
-                  opacity={reducedMotion ? 0.2 : 0.16 + 0.08 * Math.sin(t * 5.2)}
+                  opacity={reducedMotion ? 0.2 : 0.16 + 0.08 * SMath.sin(t * 5.2)}
                 />
                 {[-22, 0, 22].map((fx, fi) => {
-                  const flicker = reducedMotion ? 0 : Math.sin(t * 7 + fi * 2.1) * 2.5
+                  const flicker = reducedMotion ? 0 : SMath.sin(t * 7 + fi * 2.1) * 2.5
                   return (
                     <g key={`fl-${fi}`} transform={`translate(${fx}, 0)`}>
                       <path
@@ -1048,7 +1049,7 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
           </text>
 
           {/* Popped fizzing cap tilted slightly above bottle */}
-          <g transform={`translate(128, ${92 - (reducedMotion ? 0 : Math.sin(t * 2.4) * 3)}) rotate(-12)`}>
+          <g transform={`translate(128, ${92 - (reducedMotion ? 0 : SMath.sin(t * 2.4) * 3)}) rotate(-12)`}>
             <rect x={-18} y={-8} width={36} height={11} rx={3} fill="var(--accent)" stroke="var(--atom-rim)" strokeWidth={1.2} />
           </g>
 
@@ -1102,7 +1103,7 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
             ].map((bub, bi) => {
               const u = reducedMotion ? (0.15 + bi * 0.14) % 1 : (t * 0.48 + bub.phase) % 1
               const by = 392 - u * 184
-              const bx = bub.x + (reducedMotion ? 0 : Math.sin(t * 3 + bi) * 2.5)
+              const bx = bub.x + (reducedMotion ? 0 : SMath.sin(t * 3 + bi) * 2.5)
               return (
                 <circle
                   key={`cb-${bi}`}
@@ -1110,7 +1111,7 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
                   cy={by}
                   r={3.8}
                   fill="var(--spot-3)"
-                  opacity={0.35 + 0.65 * Math.sin(u * Math.PI)}
+                  opacity={0.35 + 0.65 * SMath.sin(u * Math.PI)}
                 />
               )
             })}
@@ -1223,7 +1224,7 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
           <circle
             cx={328}
             cy={292}
-            r={reducedMotion ? 7 : 6.5 + Math.sin(t * 3) * 1.4}
+            r={reducedMotion ? 7 : 6.5 + SMath.sin(t * 3) * 1.4}
             fill="var(--accent)"
             stroke="var(--surface)"
             strokeWidth={2}

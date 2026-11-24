@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Pure colour mapping for heatmaps. Interpolation happens in OKLab, which is
  * close to perceptually uniform, so equal steps in the data look like equal
@@ -46,11 +48,11 @@ export function rgbToHex([r, g, b]: Rgb): string {
 
 function srgbToLinear(c: number): number {
   const v = c / 255
-  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+  return v <= 0.04045 ? v / 12.92 : SMath.pow((v + 0.055) / 1.055, 2.4)
 }
 
 function linearToSrgb(v: number): number {
-  const c = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055
+  const c = v <= 0.0031308 ? 12.92 * v : 1.055 * SMath.pow(v, 1 / 2.4) - 0.055
   return Math.min(255, Math.max(0, c * 255))
 }
 
@@ -58,9 +60,9 @@ export type Oklab = readonly [number, number, number]
 
 export function rgbToOklab(rgb: Rgb): Oklab {
   const [r, g, b] = rgb.map(srgbToLinear) as [number, number, number]
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  const l = SMath.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const m = SMath.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const s = SMath.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
   return [
     0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
     1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
@@ -69,9 +71,9 @@ export function rgbToOklab(rgb: Rgb): Oklab {
 }
 
 export function oklabToRgb([L, a, b]: Oklab): Rgb {
-  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3)
-  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3)
-  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3)
+  const l = SMath.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3)
+  const m = SMath.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3)
+  const s = SMath.pow(L - 0.0894841775 * a - 1.291485548 * b, 3)
   const r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
   const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
   const bl = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s

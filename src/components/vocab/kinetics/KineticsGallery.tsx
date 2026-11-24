@@ -3,10 +3,11 @@
 import React from 'react'
 import styles from '@/app/vocab/vocab.module.css'
 import { CollisionFlash, CatalystSurface, EnergyProfile, MaxwellBoltzmannCurve, Particle, PlotCurve, PlotFrame, PlotLine, PlotPoint, PlotSlopeTriangle, RateMeter, ReactionBox, Stopwatch } from './index'
+import { SMath } from '@/lib/stable-math'
 
 /** The kinetics figures, in the order the Visual Vocabulary shows them. Client-side because the plot frame uses context and function props. */
 export function KineticsGallery() {
-  const r = (t: number) => Math.exp(-0.02 * t)
+  const r = (t: number) => SMath.exp(-0.02 * t)
   const tangentSlope = -0.02 * r(50)
   return (
     <div className={styles.grid}>

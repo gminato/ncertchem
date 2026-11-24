@@ -10,6 +10,7 @@
 
 import { angularRootsCosTheta, nodalPlaneAngles } from '@/lib/chem/orbital-density'
 import type { TriangleMesh } from './orbital-explorer-mesh'
+import { SMath } from '@/lib/stable-math'
 
 export interface NodalSurfaces {
   /** Planes and cones, trimmed to the radius. Drawn as a faint fill, double-sided. */
@@ -59,7 +60,7 @@ function addCone(b: MeshBuilder, c: number, radius: number): void {
   const ring = (k: number, j: number) => {
     const rho = (radius * k) / CONE_RINGS
     const phi = (2 * Math.PI * (j % SECTORS)) / SECTORS
-    return [rho * sinT * Math.cos(phi), rho * sinT * Math.sin(phi), rho * c] as const
+    return [rho * sinT * SMath.cos(phi), rho * sinT * SMath.sin(phi), rho * c] as const
   }
   const index: number[][] = []
   for (let k = 0; k <= CONE_RINGS; k++) {
@@ -86,11 +87,11 @@ function addCone(b: MeshBuilder, c: number, radius: number): void {
 
 /** The full plane through the z-axis at azimuth φ (and φ + π), as a disc of `radius`. */
 function addPlane(b: MeshBuilder, phi: number, radius: number): void {
-  const ux = Math.cos(phi)
-  const uy = Math.sin(phi)
+  const ux = SMath.cos(phi)
+  const uy = SMath.sin(phi)
   const point = (alpha: number) => {
-    const s = Math.cos(alpha)
-    const t = Math.sin(alpha)
+    const s = SMath.cos(alpha)
+    const t = SMath.sin(alpha)
     return [radius * s * ux, radius * s * uy, radius * t] as const
   }
   const centre = b.vertex(0, 0, 0)
@@ -117,9 +118,9 @@ function addSphere(b: MeshBuilder, radius: number): void {
       const phi = (2 * Math.PI * j) / SPHERE_LON
       row.push(
         b.vertex(
-          radius * Math.sin(theta) * Math.cos(phi),
-          radius * Math.sin(theta) * Math.sin(phi),
-          radius * Math.cos(theta)
+          radius * SMath.sin(theta) * SMath.cos(phi),
+          radius * SMath.sin(theta) * SMath.sin(phi),
+          radius * SMath.cos(theta)
         )
       )
     }

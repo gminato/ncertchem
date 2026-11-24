@@ -14,6 +14,7 @@ import {
   type ChooserSubstrate,
 } from '@/lib/chem/zaitsev-chooser'
 import styles from './zaitsev-chooser.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const SUBSTRATE_OPTIONS = CHOOSER_SUBSTRATES.map((smiles) => ({
   value: smiles as ChooserSubstrate,
@@ -45,7 +46,7 @@ interface Point {
 function freeSpot(frame: Frame, index: number, reach: number): Point {
   const p = frame.points[index]
   const angles = frame.adj[index]
-    .map((j) => Math.atan2(frame.points[j].y - p.y, frame.points[j].x - p.x))
+    .map((j) => SMath.atan2(frame.points[j].y - p.y, frame.points[j].x - p.x))
     .sort((a, b) => a - b)
   if (angles.length === 0) return { x: p.x, y: p.y - reach }
   let best = -1
@@ -57,7 +58,7 @@ function freeSpot(frame: Frame, index: number, reach: number): Point {
       mid = a + best / 2
     }
   })
-  return { x: p.x + Math.cos(mid) * reach, y: p.y + Math.sin(mid) * reach + 5 }
+  return { x: p.x + SMath.cos(mid) * reach, y: p.y + SMath.sin(mid) * reach + 5 }
 }
 
 /** The largest scale at which a substrate still fits the shared box. */

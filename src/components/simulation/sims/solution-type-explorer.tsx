@@ -12,6 +12,7 @@ import {
   type PhysicalPhase,
 } from '@/lib/chem/solution-types'
 import styles from './solution-type-explorer.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const FONT = 'var(--font-sans)'
 
@@ -125,8 +126,8 @@ function Diatomic({
   shadeUrl: string
 }) {
   const rad = (angleDeg * Math.PI) / 180
-  const dx = Math.cos(rad) * (r * 0.76)
-  const dy = Math.sin(rad) * (r * 0.76)
+  const dx = SMath.cos(rad) * (r * 0.76)
+  const dy = SMath.sin(rad) * (r * 0.76)
   return (
     <g>
       <ShadedSphere cx={cx - dx} cy={cy - dy} r={r} fill={fill} shadeUrl={shadeUrl} />
@@ -152,7 +153,7 @@ function HexUnit({
 }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
     const a = ((i * 60 - 30 + angleDeg) * Math.PI) / 180
-    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`
+    return `${(cx + r * SMath.cos(a)).toFixed(1)},${(cy + r * SMath.sin(a)).toFixed(1)}`
   }).join(' ')
   return (
     <g>
@@ -336,7 +337,7 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
         ? 'var(--el-Na)'
         : 'var(--spot-4)'
 
-  const waveOffset = Math.sin(t * 1.4) * 3.5
+  const waveOffset = SMath.sin(t * 1.4) * 3.5
 
   return (
     <div className={styles.sim}>
@@ -412,9 +413,9 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
               <>
                 <rect x={cx0} y={cy0} width={cw} height={ch} fill="var(--vapour)" fillOpacity={0.2} />
                 {gasSolventCoords.map(([px, py, ang], idx) => {
-                  const dx = Math.sin(t * 1.9 + idx * 1.3) * 8.5
-                  const dy = Math.cos(t * 1.6 + idx * 1.7) * 7.5
-                  const rot = ang + Math.sin(t * 1.4 + idx) * 20
+                  const dx = SMath.sin(t * 1.9 + idx * 1.3) * 8.5
+                  const dy = SMath.cos(t * 1.6 + idx * 1.7) * 7.5
+                  const rot = ang + SMath.sin(t * 1.4 + idx) * 20
                   return (
                     <Diatomic
                       key={`gs-${idx}`}
@@ -428,8 +429,8 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                   )
                 })}
                 {gasSoluteCoords.map(([px, py], idx) => {
-                  const dx = Math.cos(t * 1.7 + idx * 2.1) * 8
-                  const dy = Math.sin(t * 1.45 + idx * 1.5) * 7
+                  const dx = SMath.cos(t * 1.7 + idx * 2.1) * 8
+                  const dy = SMath.sin(t * 1.45 + idx * 1.5) * 7
                   const gx = cx0 + px + dx
                   const gy = cy0 + py + dy
 
@@ -452,7 +453,7 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                         key={`gsch-${idx}`}
                         cx={gx}
                         cy={gy}
-                        angleDeg={idx * 35 + Math.sin(t + idx) * 18}
+                        angleDeg={idx * 35 + SMath.sin(t + idx) * 18}
                         shadeUrl={shadeUrl}
                       />
                     )
@@ -487,8 +488,8 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                   strokeWidth={2}
                 />
                 {liquidSolventCoords.map(([px, py], idx) => {
-                  const dx = Math.sin(t * 1.15 + idx * 0.85) * 2.5
-                  const dy = Math.cos(t * 0.95 + idx * 1.15) * 2
+                  const dx = SMath.sin(t * 1.15 + idx * 0.85) * 2.5
+                  const dy = SMath.cos(t * 0.95 + idx * 1.15) * 2
                   return (
                     <ShadedSphere
                       key={`ls-${idx}`}
@@ -503,8 +504,8 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                   )
                 })}
                 {liquidSoluteCoords.map(([px, py], idx) => {
-                  const dx = Math.cos(t * 1.25 + idx * 1.4) * 3.4
-                  const dy = Math.sin(t * 1.05 + idx * 1.6) * 2.8
+                  const dx = SMath.cos(t * 1.25 + idx * 1.4) * 3.4
+                  const dy = SMath.sin(t * 1.05 + idx * 1.6) * 2.8
                   const lx = cx0 + px + dx
                   const ly = cy0 + py + dy
 
@@ -514,7 +515,7 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                         key={`lso2-${idx}`}
                         cx={lx}
                         cy={ly}
-                        angleDeg={idx * 40 + Math.sin(t + idx) * 14}
+                        angleDeg={idx * 40 + SMath.sin(t + idx) * 14}
                         r={4.5}
                         fill="var(--el-O)"
                         shadeUrl={shadeUrl}
@@ -527,7 +528,7 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                         key={`lset-${idx}`}
                         cx={lx}
                         cy={ly}
-                        angleDeg={idx * 30 + Math.sin(t * 0.9 + idx) * 12}
+                        angleDeg={idx * 30 + SMath.sin(t * 0.9 + idx) * 12}
                         shadeUrl={shadeUrl}
                       />
                     )
@@ -538,7 +539,7 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                       cx={lx}
                       cy={ly}
                       r={7.8}
-                      angleDeg={idx * 20 + Math.sin(t * 0.8 + idx) * 10}
+                      angleDeg={idx * 20 + SMath.sin(t * 0.8 + idx) * 10}
                       fill="var(--spot-3)"
                       shadeUrl={shadeUrl}
                     />
@@ -583,8 +584,8 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                         ? 'var(--el-Cu)'
                         : 'var(--spot-2)'
                       : solidSolventFill
-                    const vibX = Math.sin(t * 8 + flatIdx * 2.1) * 0.8
-                    const vibY = Math.cos(t * 7.2 + flatIdx * 1.7) * 0.8
+                    const vibX = SMath.sin(t * 8 + flatIdx * 2.1) * 0.8
+                    const vibY = SMath.cos(t * 7.2 + flatIdx * 1.7) * 0.8
                     return (
                       <ShadedSphere
                         key={`sl-${flatIdx}`}
@@ -607,8 +608,8 @@ export function SolutionTypeExplorer({ reducedMotion }: SimulationProps) {
                       if ((ci + ri) % 2 !== 0) return null
                       const ix = (latticeX[ci] + latticeX[ci + 1]) / 2
                       const iy = (latticeY[ri] + latticeY[ri + 1]) / 2
-                      const vibX = Math.sin(t * 9.5 + ci * 2 + ri) * 1.1
-                      const vibY = Math.cos(t * 8.8 + ri * 3 + ci) * 1.1
+                      const vibX = SMath.sin(t * 9.5 + ci * 2 + ri) * 1.1
+                      const vibY = SMath.cos(t * 8.8 + ri * 3 + ci) * 1.1
                       return (
                         <ShadedSphere
                           key={`ih-${ci}-${ri}`}

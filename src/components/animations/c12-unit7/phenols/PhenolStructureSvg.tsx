@@ -7,6 +7,7 @@ import type {
   RingPosition,
   RingSubstituentSpec,
 } from '@/lib/chem/c12-u7-s9-phenols'
+import { SMath } from '@/lib/stable-math'
 
 const TONE_FILL: Record<NonNullable<RingSubstituentSpec['tone']>, string> = {
   o: 'var(--atom-o)',
@@ -178,8 +179,8 @@ export function PhenolRing({
         const v = verts[posIndex(sub.position)]
         const deg = benzeneExoAngle(sub.position)
         const rad = (deg * Math.PI) / 180
-        const ux = Math.cos(rad)
-        const uy = Math.sin(rad)
+        const ux = SMath.cos(rad)
+        const uy = SMath.sin(rad)
         const endX = v.x + ux * bondLen
         const endY = v.y + uy * bondLen
         const fill = sub.tone ? TONE_FILL[sub.tone] : 'var(--fg)'
@@ -284,8 +285,8 @@ export function PhenolRing({
         const hasSubHere = spec.substituents.some((s) => s.position === rc.position)
         const rOut = hasSubHere ? R + bondLen + 26 : R + 16
         const angle = hasSubHere ? rad + 0.35 : rad
-        const qx = rOut * Math.cos(angle)
-        const qy = rOut * Math.sin(angle)
+        const qx = rOut * SMath.cos(angle)
+        const qy = rOut * SMath.sin(angle)
         const posCharge = rc.label.includes('+')
         return (
           <text

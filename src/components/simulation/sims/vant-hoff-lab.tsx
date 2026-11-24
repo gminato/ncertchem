@@ -12,6 +12,7 @@ import {
   type VantHoffPreset,
 } from '@/lib/chem/vant-hoff'
 import styles from './vant-hoff-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type LabSoluteId = 'urea' | 'nacl' | 'k2so4' | 'benzoic-acid-benzene'
 
@@ -196,8 +197,8 @@ export function VantHoffLab({ reducedMotion }: SimulationProps) {
             <g>
               {COLUMN_X.map((cx, colIdx) => {
                 const isPaired = colIdx < dimerPairCount
-                const dx = reducedMotion ? 0 : Math.sin(t * 1.2 + colIdx * 1.4) * 3.2
-                const dy = reducedMotion ? 0 : Math.cos(t * 1.0 + colIdx * 1.7) * 3.0
+                const dx = reducedMotion ? 0 : SMath.sin(t * 1.2 + colIdx * 1.4) * 3.2
+                const dy = reducedMotion ? 0 : SMath.cos(t * 1.0 + colIdx * 1.7) * 3.0
                 if (isPaired) {
                   const px = cx + dx
                   const pyTop = 178 + dy
@@ -279,8 +280,8 @@ export function VantHoffLab({ reducedMotion }: SimulationProps) {
                 }
 
                 // Unpaired monomers gently drifting independently
-                const dx2 = reducedMotion ? 0 : Math.cos(t * 1.3 + colIdx * 2.1) * 3.5
-                const dy2 = reducedMotion ? 0 : Math.sin(t * 1.1 + colIdx * 1.3) * 3.0
+                const dx2 = reducedMotion ? 0 : SMath.cos(t * 1.3 + colIdx * 2.1) * 3.5
+                const dy2 = reducedMotion ? 0 : SMath.sin(t * 1.1 + colIdx * 1.3) * 3.0
                 return (
                   <g key={`col-${colIdx}`}>
                     <circle
@@ -331,8 +332,8 @@ export function VantHoffLab({ reducedMotion }: SimulationProps) {
             <g>
               {CELL_CENTRES.map((pt, idx) => {
                 const isDissociated = idx < dissociatedCount
-                const driftX = reducedMotion ? 0 : Math.sin(t * 1.25 + pt.ph) * 3.2
-                const driftY = reducedMotion ? 0 : Math.cos(t * 1.05 + pt.ph * 1.2) * 2.8
+                const driftX = reducedMotion ? 0 : SMath.sin(t * 1.25 + pt.ph) * 3.2
+                const driftY = reducedMotion ? 0 : SMath.cos(t * 1.05 + pt.ph * 1.2) * 2.8
                 const bx = pt.x + driftX
                 const by = pt.y + driftY
 
@@ -368,7 +369,7 @@ export function VantHoffLab({ reducedMotion }: SimulationProps) {
                   const offset = isDissociated ? 14 : 6.5
                   const dySep = isDissociated ? (idx % 2 === 0 ? -9 : 9) : 0
                   const indDrift =
-                    isDissociated && !reducedMotion ? Math.sin(t * 1.9 + pt.ph) * 2.4 : 0
+                    isDissociated && !reducedMotion ? SMath.sin(t * 1.9 + pt.ph) * 2.4 : 0
                   const cx1 = bx - offset - indDrift
                   const cy1 = by + dySep
                   const cx2 = bx + offset + indDrift
@@ -436,7 +437,7 @@ export function VantHoffLab({ reducedMotion }: SimulationProps) {
                 const spreadX = isDissociated ? 15 : 7
                 const spreadY = isDissociated ? 13 : 6
                 const indDrift =
-                  isDissociated && !reducedMotion ? Math.sin(t * 1.8 + pt.ph) * 2.2 : 0
+                  isDissociated && !reducedMotion ? SMath.sin(t * 1.8 + pt.ph) * 2.2 : 0
                 return (
                   <g key={`cell-${idx}`}>
                     {!isDissociated && (

@@ -21,6 +21,7 @@ import {
   type IonId,
 } from '@/lib/chem/kohlrausch-lab-model'
 import styles from './kohlrausch-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 // Plot geometry (SVG user units). The text is 14 units, so it stays 14 px at the design width.
 const VB_W = 560
@@ -40,7 +41,7 @@ const X_TICKS = [0, 0.1, 0.2, 0.3] as const
 const Y_TICKS = [0, 100, 200, 300, 400] as const
 
 /** Concentrations on the weak-acid curve, log-spaced from 1 × 10⁻⁷ to 1.2 × 10⁻³ mol L⁻¹. */
-const CURVE_C = Array.from({ length: 91 }, (_, i) => 10 ** (-7 + (i * (Math.log10(1.2e-3) + 7)) / 90))
+const CURVE_C = Array.from({ length: 91 }, (_, i) => SMath.pow(10, (-7 + (i * (SMath.log10(1.2e-3) + 7)) / 90)))
 
 const IONS = NCERT_LIMITING_ION_CONDUCTIVITY
 
@@ -62,7 +63,7 @@ export function KohlrauschLab(_props: SimulationProps) {
 
   const fit = fitKClPoints(kclCount)
   const ions = aceticAcidIons()
-  const c = 10 ** logC
+  const c = SMath.pow(10, logC)
   const acetic = aceticAcidFromKa(c)
   const readout = readoutFromLambda(c, acetic.lambdaScm2)
 
@@ -216,7 +217,7 @@ export function KohlrauschLab(_props: SimulationProps) {
             max={-3}
             step={0.05}
             onChange={setLogC}
-            format={(v) => `${formatSci(10 ** v)} mol L⁻¹`}
+            format={(v) => `${formatSci(SMath.pow(10, v))} mol L⁻¹`}
           />
         </div>
         <div className={styles.result} aria-live="polite">

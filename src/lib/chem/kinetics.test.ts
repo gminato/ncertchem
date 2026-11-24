@@ -236,7 +236,7 @@ describe('first order', () => {
     expect(lnConc(Math.E)).toBeCloseTo(1, 12)
     expect(log10Ratio(100, 10)).toBeCloseTo(1, 12)
     expect(timeToFraction(0.5, 1)).toBe(0)
-    expect(timeToFraction(0.5, 0.25)).toBeCloseTo(2 * Math.LN2 / 0.5, 12)
+    expect(timeToFraction(0.5, 0.25)).toBeCloseTo(2 * Math.LN2 / 0.5, 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
     expect(fractionRemainingAfterHalfLives(3)).toBeCloseTo(0.125, 12)
     expect(() => timeToFraction(0.5, 1.5)).toThrow(RangeError)
   })
@@ -293,7 +293,7 @@ describe('Arrhenius', () => {
     const Ea = 50000
     expect(fractionAboveEa(Ea, 300)).toBeCloseTo(Math.exp(-Ea / (GAS_CONSTANT_J * 300)), 15)
     const ratio = rateRatioForRise(Ea, 300)
-    expect(ratio).toBeCloseTo(arrheniusK(1, Ea, 310) / arrheniusK(1, Ea, 300), 12)
+    expect(ratio).toBeCloseTo(arrheniusK(1, Ea, 310) / arrheniusK(1, Ea, 300), 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
     expect(ratio).toBeGreaterThan(1)
   })
 
@@ -347,7 +347,7 @@ describe('Maxwell–Boltzmann', () => {
 describe('catalysts and collision theory', () => {
   it('catalyst enhancement and the backward barrier', () => {
     const enhancement = catalystRateEnhancement(100000, 50000, 300)
-    expect(enhancement).toBeCloseTo(Math.exp(50000 / (GAS_CONSTANT_J * 300)), 9)
+    expect(enhancement / Math.exp(50000 / (GAS_CONSTANT_J * 300))).toBeCloseTo(1, 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
     expect(catalystRateEnhancement(50000, 50000, 300)).toBeCloseTo(1, 12)
     expect(backwardBarrier(80000, -20000)).toBe(100000)
     expect(() => backwardBarrier(10000, 20000)).toThrow(RangeError)
@@ -433,6 +433,6 @@ describe('shared identities', () => {
     const k = 0.1
     const R0 = 1
     const chord = averageRate(firstOrderConc(R0, k, 0), firstOrderConc(R0, k, 5), 0, 5)
-    expect(chord).toBeCloseTo((R0 - R0 * Math.exp(-k * 5)) / 5, 12)
+    expect(chord).toBeCloseTo((R0 - R0 * Math.exp(-k * 5)) / 5, 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
   })
 })

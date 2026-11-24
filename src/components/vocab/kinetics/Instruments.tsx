@@ -2,6 +2,7 @@
 
 import React, { forwardRef, type ReactNode, type SVGAttributes } from 'react'
 import { clamp01 } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 export interface StopwatchProps extends Omit<SVGAttributes<SVGGElement>, 'children'> {
   x?: number
@@ -26,12 +27,12 @@ export const Stopwatch = forwardRef<SVGGElement, StopwatchProps>(function Stopwa
   const cy = y + size / 2 + 12
   const s = Math.max(0, seconds)
   const angle = ((s % 60) / 60) * TAU - Math.PI / 2
-  const handEnd = { x: cx + Math.cos(angle) * r * 0.82, y: cy + Math.sin(angle) * r * 0.82 }
+  const handEnd = { x: cx + SMath.cos(angle) * r * 0.82, y: cy + SMath.sin(angle) * r * 0.82 }
   const ticks = Array.from({ length: 60 }, (_, i) => {
     const a = (i / 60) * TAU - Math.PI / 2
     const major = i % 5 === 0
     const r1 = r * (major ? 0.8 : 0.9)
-    return { x1: cx + Math.cos(a) * r1, y1: cy + Math.sin(a) * r1, x2: cx + Math.cos(a) * r * 0.97, y2: cy + Math.sin(a) * r * 0.97, major }
+    return { x1: cx + SMath.cos(a) * r1, y1: cy + SMath.sin(a) * r1, x2: cx + SMath.cos(a) * r * 0.97, y2: cy + SMath.sin(a) * r * 0.97, major }
   })
   return (
     <g ref={ref} aria-hidden="true" {...rest}>

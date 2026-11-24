@@ -13,6 +13,7 @@ import {
   type NonElectrolyteSolute,
 } from '@/lib/chem/colligative-thermal'
 import styles from './colligative-thermal-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type SolventId = 'water' | 'ethanol' | 'benzene' | 'cyclohexane'
 type SoluteId = NonElectrolyteSolute['id']
@@ -48,7 +49,7 @@ const THERM_H = 224
 const U_F0 = 0.36
 const U_B0 = 0.72
 const K_LIQ = 2.6
-const V_F0 = Math.exp(K_LIQ * (U_F0 - U_B0))
+const V_F0 = SMath.exp(K_LIQ * (U_F0 - U_B0))
 
 function mapX(u: number): number {
   return PLOT_LEFT + u * PLOT_W
@@ -95,23 +96,23 @@ export function ColligativeThermalLab({ reducedMotion }: SimulationProps) {
   )
 
   // Smoothly tween visual curve displacements while keeping displayed numbers exact
-  const targetDUb = 0.18 * Math.tanh(state.deltaTb / 6)
-  const targetDUf = 0.24 * Math.tanh(state.deltaTf / 12)
+  const targetDUb = 0.18 * SMath.tanh(state.deltaTb / 6)
+  const targetDUf = 0.24 * SMath.tanh(state.deltaTf / 12)
   const dUb = useTweenedNumber(targetDUb, reducedMotion, 0.28)
   const dUf = useTweenedNumber(targetDUf, reducedMotion, 0.28)
 
   // Exact analytical relation connecting the 3 phase curves at the shifted intersections:
   // (1 - alphaVis) = exp(-K_LIQ * dUb) and K_SOLID = K_LIQ * (1 + dUb / dUf)
-  const alphaVis = 1 - Math.exp(-K_LIQ * dUb)
+  const alphaVis = 1 - SMath.exp(-K_LIQ * dUb)
   const ratioUbToUf =
     dUf > 1e-4 ? dUb / dUf : (0.18 / 6 / (0.24 / 12)) * (solvent.kb / solvent.kf)
   const kSolid = K_LIQ * (1 + Math.max(0.08, Math.min(3.5, ratioUbToUf)))
 
   const uF = U_F0 - dUf
   const uB = U_B0 + dUb
-  const pureFn = (u: number) => Math.exp(K_LIQ * (u - U_B0))
+  const pureFn = (u: number) => SMath.exp(K_LIQ * (u - U_B0))
   const solFn = (u: number) => (1 - alphaVis) * pureFn(u)
-  const solidFn = (u: number) => V_F0 * Math.exp(kSolid * (u - U_F0))
+  const solidFn = (u: number) => V_F0 * SMath.exp(kSolid * (u - U_F0))
 
   const xF0 = mapX(U_F0)
   const yF0 = mapY(V_F0)
@@ -121,8 +122,8 @@ export function ColligativeThermalLab({ reducedMotion }: SimulationProps) {
   const yF = mapY(solidFn(uF))
   const xB = mapX(uB)
 
-  const pureCeilingU = U_B0 + Math.log(P_MAX) / K_LIQ
-  const solCeilingU = Math.min(0.97, uB + Math.log(P_MAX) / K_LIQ)
+  const pureCeilingU = U_B0 + SMath.log(P_MAX) / K_LIQ
+  const solCeilingU = Math.min(0.97, uB + SMath.log(P_MAX) / K_LIQ)
 
   const solidPath = samplePath(0.04, U_F0, 28, solidFn)
   const purePath = samplePath(U_F0, pureCeilingU, 40, pureFn)
@@ -138,7 +139,7 @@ export function ColligativeThermalLab({ reducedMotion }: SimulationProps) {
     const lower: string[] = []
     for (let i = 0; i <= samples; i++) {
       const u = U_F0 + ((uEnd - U_F0) * i) / samples
-      const vp = Math.min(P_MAX, Math.exp(K_LIQ * (u - U_B0)))
+      const vp = Math.min(P_MAX, SMath.exp(K_LIQ * (u - U_B0)))
       const vs = Math.min(P_MAX, (1 - alphaVis) * vp)
       upper.push(`${i === 0 ? 'M' : 'L'} ${mapX(u).toFixed(1)} ${mapY(vp).toFixed(1)}`)
       lower.unshift(`L ${mapX(u).toFixed(1)} ${mapY(vs).toFixed(1)}`)

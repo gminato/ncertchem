@@ -3,6 +3,7 @@
 import React, { forwardRef, type ReactNode, type SVGAttributes } from 'react'
 import { fractionAbove, maxwellBoltzmann, thetaFor } from './geometry'
 import { PlotCurve, PlotFrame, PlotLine, PlotShade, TONE_VAR, usePlotScale, type PlotTone } from './Plot'
+import { SMath } from '@/lib/stable-math'
 
 export interface MaxwellBoltzmannCurveProps extends Omit<SVGAttributes<SVGGElement>, 'children'> {
   x: number
@@ -40,7 +41,7 @@ const DEFAULT_TONES: PlotTone[] = ['neutral', 'reactant', 'product']
 
 /** The dimensionless θ of each curve: from the temperatures, or the schematic spread when one is given. */
 function thetasFor(temperatures: number[], Tref: number, thetaRef: number, spread?: number): number[] {
-  if (spread !== undefined) return temperatures.map((_, i) => thetaRef * spread ** i)
+  if (spread !== undefined) return temperatures.map((_, i) => thetaRef * SMath.pow(spread, i))
   return temperatures.map((T) => thetaFor(T, Tref, thetaRef))
 }
 

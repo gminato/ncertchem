@@ -9,6 +9,7 @@ import {
   SplitDoubleArrow,
 } from './cft-svg-helpers'
 import { octahedralStepState } from './cft-octahedral-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface CftOctahedralSplittingProps {
   step: number
@@ -71,8 +72,8 @@ function OctahedralGeometryPanel({
         />
         {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
           const rad = (deg * Math.PI) / 180
-          const px = cx + 76 * Math.cos(rad)
-          const py = cy + 76 * Math.sin(rad)
+          const px = cx + 76 * SMath.cos(rad)
+          const py = cy + 76 * SMath.sin(rad)
           return (
             <g key={deg}>
               <circle cx={px} cy={py} r={8.5} fill={CFT_COLOR.surface} stroke={CFT_COLOR.ligand} strokeWidth={1.5} />

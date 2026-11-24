@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 /** Clamp a Scrolly step index safely to [0, count - 1]. */
 export function clampStep(step: number, count: number): number {
@@ -50,11 +51,11 @@ export function LonePairDots({
   dotR?: number
 }) {
   const rad = (angleDeg * Math.PI) / 180
-  const px = cx + Math.cos(rad) * radius
-  const py = cy + Math.sin(rad) * radius
+  const px = cx + SMath.cos(rad) * radius
+  const py = cy + SMath.sin(rad) * radius
   const perp = rad + Math.PI / 2
-  const dx = Math.cos(perp) * spreadPx
-  const dy = Math.sin(perp) * spreadPx
+  const dx = SMath.cos(perp) * spreadPx
+  const dy = SMath.sin(perp) * spreadPx
   return (
     <g aria-hidden="true">
       <circle cx={px - dx} cy={py - dy} r={dotR} fill="var(--lone-pair-edge)" />

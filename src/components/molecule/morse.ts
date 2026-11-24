@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Morse potential for a diatomic bond: the energy of two atoms as a function of
  * their separation. Zero means the atoms are infinitely far apart. The minimum
@@ -18,7 +20,7 @@ export const H2_MORSE: MorseParams = { re: 74, de: 435.8, a: 0.0194 }
 
 /** Energy (kJ/mol) at separation r (pm). Equals -de at r = re, and 0 as r grows large. */
 export function morseEnergy(r: number, { re, de, a }: MorseParams): number {
-  const x = 1 - Math.exp(-a * (r - re))
+  const x = 1 - SMath.exp(-a * (r - re))
   return de * (x * x - 1)
 }
 

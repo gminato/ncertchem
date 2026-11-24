@@ -1,4 +1,5 @@
 import React, { forwardRef, useMemo } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 export interface NucleusProps extends React.SVGAttributes<SVGGElement> {
   protons: number
@@ -58,22 +59,22 @@ function computeNucleusCluster(
     }
   }
 
-  const clusterRadius = nucleonRadius * Math.pow(total, 0.38) * 0.72
+  const clusterRadius = nucleonRadius * SMath.pow(total, 0.38) * 0.72
   const phi = Math.PI * (3 - Math.sqrt(5)) // Golden angle (~2.39996 rad)
   const nodes: NucleonNode[] = []
 
   // Fixed 3D orientation tilt for aesthetic view
-  const cosPitch = Math.cos(0.4)
-  const sinPitch = Math.sin(0.4)
-  const cosYaw = Math.cos(0.6)
-  const sinYaw = Math.sin(0.6)
+  const cosPitch = SMath.cos(0.4)
+  const sinPitch = SMath.sin(0.4)
+  const cosYaw = SMath.cos(0.6)
+  const sinYaw = SMath.sin(0.6)
 
   for (let i = 0; i < total; i++) {
     const y0 = 1 - (i / (total - 1)) * 2
     const rAtY = Math.sqrt(Math.max(0, 1 - y0 * y0))
     const theta = phi * i
-    const x0 = Math.cos(theta) * rAtY
-    const z0 = Math.sin(theta) * rAtY
+    const x0 = SMath.cos(theta) * rAtY
+    const z0 = SMath.sin(theta) * rAtY
 
     // Rotate 3D coordinates
     const x1 = x0 * cosYaw + z0 * sinYaw
@@ -120,7 +121,7 @@ export const Nucleus = forwardRef<SVGGElement, NucleusProps>(function Nucleus(
   // Halo radius scales smoothly with nucleus size
   const haloRadius = isHeavy
     ? 38
-    : Math.max(nucleonRadius * 2.2, nucleonRadius * Math.pow(total, 0.4) * 1.8)
+    : Math.max(nucleonRadius * 2.2, nucleonRadius * SMath.pow(total, 0.4) * 1.8)
 
   return (
     <g

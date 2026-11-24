@@ -1,4 +1,5 @@
 import { formatSig, zeroOrderConc, zeroOrderK, zeroOrderTimeToZero } from '@/lib/chem/kinetics'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * Deterministic target state for each Scrolly step of Section 3.3.1 (zero-order integrated rate
@@ -66,7 +67,7 @@ export function realConc(t: number): number {
   if (t <= T_BEND) return idealConc(t)
   const rb = idealConc(T_BEND)
   const kPrime = K / rb
-  const tail = rb * Math.exp(-kPrime * (t - T_BEND))
+  const tail = rb * SMath.exp(-kPrime * (t - T_BEND))
   const ideal = idealConc(t)
   const s = Math.min(1, (t - T_BEND) / T_EASE)
   const w = s * s * (3 - 2 * s)

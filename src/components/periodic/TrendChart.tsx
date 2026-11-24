@@ -2,6 +2,7 @@ import React from 'react'
 import { linearScale, niceTicks, placeCallouts, trendPathSegments } from './trend'
 import type { TrendPoint } from './trend'
 import styles from './TrendChart.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface TrendHighlight {
   /** Index into `points`. */
@@ -37,7 +38,7 @@ const MARGIN = { left: 64, right: 24, top: 28, bottom: 58 }
 
 function decimalsFor(step: number): number {
   if (step >= 1) return 0
-  return Math.min(4, Math.ceil(-Math.log10(step)))
+  return Math.min(4, Math.ceil(-SMath.log10(step)))
 }
 
 /**

@@ -14,6 +14,7 @@ import {
   fitDebyeHuckelOnsager,
   lambda0OfIon,
 } from './conductance'
+import { SMath } from '@/lib/stable-math'
 
 export type IonId = LimitingIonRow['id']
 
@@ -144,8 +145,8 @@ function charge(id: IonId): number {
 
 /** Scientific notation with a real superscript minus: 1.0 × 10⁻⁴. */
 export function formatSci(x: number, digits = 2): string {
-  const exp = Math.floor(Math.log10(x))
-  const mantissa = (x / 10 ** exp).toFixed(digits - 1)
+  const exp = Math.floor(SMath.log10(x))
+  const mantissa = (x / SMath.pow(10, exp)).toFixed(digits - 1)
   const sup: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
   const expText = String(exp).split('').map((d) => sup[d]).join('')
   return `${mantissa} × 10${expText}`

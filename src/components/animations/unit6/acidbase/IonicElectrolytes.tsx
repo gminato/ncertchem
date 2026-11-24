@@ -5,6 +5,7 @@ import { strongAcidPH, weakAcid } from '@/lib/chem/acid-base'
 import { NCERT_TABLE_6_6_KA } from '@/lib/chem/ncert-unit6-tables'
 import { Tex } from '../qk/Tex'
 import styles from './AcidBaseConcepts.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface IonicElectrolytesProps {
   step: number
@@ -25,8 +26,8 @@ const REMAINING = ELECTROLYTE_C - WEAK.hConc
 
 /** A number as LaTeX in the form a × 10^{n}, with three significant figures. */
 function sci(value: number): string {
-  const exponent = Math.floor(Math.log10(Math.abs(value)))
-  const mantissa = value / 10 ** exponent
+  const exponent = Math.floor(SMath.log10(Math.abs(value)))
+  const mantissa = value / SMath.pow(10, exponent)
   return `${mantissa.toFixed(2)} \\times 10^{${exponent}}`
 }
 

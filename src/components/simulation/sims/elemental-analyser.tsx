@@ -33,6 +33,7 @@ import {
   type PrecipitateReading,
 } from '@/lib/chem/elemental-analysis'
 import styles from './elemental-analyser.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** Duration of one analysis run, ms. */
 const RUN_MS = 1400
@@ -179,7 +180,7 @@ export function ElementalAnalyser({ reducedMotion }: SimulationProps) {
         return
       }
       const f = Math.min(1, (now - start) / RUN_MS)
-      setProgress(f < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * f) : 1)
+      setProgress(f < 1 ? 0.5 - 0.5 * SMath.cos(Math.PI * f) : 1)
       if (f < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)

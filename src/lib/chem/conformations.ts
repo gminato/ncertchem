@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Conformations of ethane (NCERT Class 11 Unit 9, section 9.2.1): the torsional energy of the C–C bond,
  * the eclipsed and staggered names of a dihedral angle, and 2D positions for a Newman or sawhorse drawing.
@@ -26,7 +28,7 @@ export interface Point2D {
  */
 export function ethaneTorsionalEnergy(dihedralDeg: number): number {
   if (!Number.isFinite(dihedralDeg)) throw new RangeError('The dihedral angle must be a finite number of degrees')
-  return (ETHANE_TORSIONAL_BARRIER_KJ / 2) * (1 + Math.cos((3 * dihedralDeg * Math.PI) / 180))
+  return (ETHANE_TORSIONAL_BARRIER_KJ / 2) * (1 + SMath.cos((3 * dihedralDeg * Math.PI) / 180))
 }
 
 /** Reduces an angle to [0, 120) degrees: the period of the front–back pattern in ethane. */
@@ -57,7 +59,7 @@ export function conformationName(dihedralDeg: number): 'eclipsed' | 'staggered' 
  */
 export function newmanPositions(dihedralDeg: number): { front: Point2D[]; back: Point2D[] } {
   if (!Number.isFinite(dihedralDeg)) throw new RangeError('The dihedral angle must be a finite number of degrees')
-  const at = (deg: number): Point2D => ({ x: Math.cos((deg * Math.PI) / 180), y: Math.sin((deg * Math.PI) / 180) })
+  const at = (deg: number): Point2D => ({ x: SMath.cos((deg * Math.PI) / 180), y: SMath.sin((deg * Math.PI) / 180) })
   const front = [90, 210, 330].map(at)
   const back = [90, 210, 330].map((d) => at(d + dihedralDeg))
   return { front, back }
@@ -75,8 +77,8 @@ export function sawhorsePositions(dihedralDeg: number): { frontCarbon: Point2D; 
   const frontCarbon = { x: 0, y: -0.5 }
   const backCarbon = { x: 0, y: 0.5 }
   const spread = (deg: number, y0: number): Point2D => ({
-    x: 0.8 * Math.cos((deg * Math.PI) / 180),
-    y: y0 + 0.25 * Math.sin((deg * Math.PI) / 180),
+    x: 0.8 * SMath.cos((deg * Math.PI) / 180),
+    y: y0 + 0.25 * SMath.sin((deg * Math.PI) / 180),
   })
   const front = [90, 210, 330].map((d) => spread(d, frontCarbon.y))
   const back = [90, 210, 330].map((d) => spread(d + dihedralDeg, backCarbon.y))
@@ -93,5 +95,5 @@ export function sawhorsePositions(dihedralDeg: number): { frontCarbon: Point2D; 
  */
 export function boltzmannStaggeredFraction(T: number): number {
   if (!Number.isFinite(T) || T <= 0) throw new RangeError('The temperature must be a positive number of kelvin')
-  return 1 / (1 + Math.exp(-ETHANE_TORSIONAL_BARRIER_KJ / (R_KJ * T)))
+  return 1 / (1 + SMath.exp(-ETHANE_TORSIONAL_BARRIER_KJ / (R_KJ * T)))
 }

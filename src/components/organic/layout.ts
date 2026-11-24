@@ -7,6 +7,7 @@
  * Nothing here touches the DOM.
  */
 import type { MolGraph } from '@/lib/chem/molecule-graph'
+import { SMath } from '@/lib/stable-math'
 
 export interface Point {
   x: number
@@ -218,10 +219,10 @@ export function layout2D(g: MolGraph): Point[] {
       // Root: the largest ring, centred on the origin with one vertex on the +x axis.
       const ri = compRings.reduce((best, i) => (rings[i].length > rings[best].length ? i : best), compRings[0])
       const ring = rings[ri]
-      const R = 1 / (2 * Math.sin(Math.PI / ring.length))
+      const R = 1 / (2 * SMath.sin(Math.PI / ring.length))
       ring.forEach((a, j) => {
         const th = (TAU * j) / ring.length
-        place(a, { x: R * Math.cos(th), y: R * Math.sin(th) })
+        place(a, { x: R * SMath.cos(th), y: R * SMath.sin(th) })
       })
       ringDone[ri] = true
       ringCentre[ri] = { x: 0, y: 0 }
@@ -238,7 +239,7 @@ export function layout2D(g: MolGraph): Point[] {
         const prev = pts[path[i - 1]]
         if (path.length === 2) ang = 0
         else if (i > 1 && !linear[path[i - 1]]) ang = -ang
-        place(a, { x: prev.x + Math.cos(ang), y: prev.y + Math.sin(ang) })
+        place(a, { x: prev.x + SMath.cos(ang), y: prev.y + SMath.sin(ang) })
       })
     }
 
@@ -248,7 +249,7 @@ export function layout2D(g: MolGraph): Point[] {
       const k = adj[p].filter((q) => !placed[q]).length
       if (nb.length === 0) return [0]
       if (nb.length === 1) {
-        const back = Math.atan2(nb[0].y - pts[p].y, nb[0].x - pts[p].x)
+        const back = SMath.atan2(nb[0].y - pts[p].y, nb[0].x - pts[p].x)
         if (linear[p] && !rings.some((r) => r.includes(p))) return [back + Math.PI]
         const cands = [back + (2 * Math.PI) / 3, back - (2 * Math.PI) / 3]
         if (k >= 3) cands.push(back + Math.PI)
@@ -260,16 +261,16 @@ export function layout2D(g: MolGraph): Point[] {
       const ringNb = adj[p].filter((q) => placed[q] && rings.some((r) => r.includes(p) && r.includes(q))).map((q) => pts[q])
       if (inRing && ringNb.length === 2 && nb.length + k === 4) {
         const r = sumUnit(pts[p], ringNb)
-        const outward = Math.atan2(-r.y, -r.x)
+        const outward = SMath.atan2(-r.y, -r.x)
         return [outward + GEM_SPLAY, outward - GEM_SPLAY]
       }
       const s = sumUnit(pts[p], nb)
       let out: number
       if (Math.hypot(s.x, s.y) < 1e-6) {
         const first = nb[0]
-        out = Math.atan2(first.y - pts[p].y, first.x - pts[p].x) + Math.PI / 2
+        out = SMath.atan2(first.y - pts[p].y, first.x - pts[p].x) + Math.PI / 2
       } else {
-        out = Math.atan2(-s.y, -s.x)
+        out = SMath.atan2(-s.y, -s.x)
       }
       // The bisector first, then its opposite and the perpendiculars. bestAngle scores each against
       // the existing bonds and clashes, so a branch collinear with a chain bond is never picked.
@@ -283,13 +284,13 @@ export function layout2D(g: MolGraph): Point[] {
       let bestScore = -Infinity
       let bestSin = Infinity
       for (const th of cands) {
-        const c = { x: pts[p].x + Math.cos(th), y: pts[p].y + Math.sin(th) }
+        const c = { x: pts[p].x + SMath.cos(th), y: pts[p].y + SMath.sin(th) }
         let minD = Infinity
         for (const a of comp) {
           if (!placed[a] || a === p) continue
           minD = Math.min(minD, dist(c, pts[a]))
         }
-        const sinAbs = Math.abs(Math.sin(th))
+        const sinAbs = Math.abs(SMath.sin(th))
         const better =
           minD > bestScore + 0.05 || (Math.abs(minD - bestScore) <= 0.05 && sinAbs < bestSin)
         if (better) {
@@ -304,10 +305,10 @@ export function layout2D(g: MolGraph): Point[] {
     const placeRingAnchored = (ri: number, a: number, dirAngle: number) => {
       const ring = rings[ri]
       const m = ring.length
-      const R = 1 / (2 * Math.sin(Math.PI / m))
+      const R = 1 / (2 * SMath.sin(Math.PI / m))
       const C = {
-        x: pts[a].x + R * Math.cos(dirAngle),
-        y: pts[a].y + R * Math.sin(dirAngle),
+        x: pts[a].x + R * SMath.cos(dirAngle),
+        y: pts[a].y + R * SMath.sin(dirAngle),
       }
       const thetaA = dirAngle + Math.PI
       const i0 = ring.indexOf(a)
@@ -315,7 +316,7 @@ export function layout2D(g: MolGraph): Point[] {
         if (placed[b]) return
         const k = (((j - i0) % m) + m) % m
         const th = thetaA + (k * TAU) / m
-        place(b, { x: C.x + R * Math.cos(th), y: C.y + R * Math.sin(th) })
+        place(b, { x: C.x + R * SMath.cos(th), y: C.y + R * SMath.sin(th) })
       })
       ringDone[ri] = true
       ringCentre[ri] = C
@@ -324,8 +325,8 @@ export function layout2D(g: MolGraph): Point[] {
     const placeRingFused = (ri: number, A: number, B: number) => {
       const ring = rings[ri]
       const m = ring.length
-      const R = 1 / (2 * Math.sin(Math.PI / m))
-      const apothem = 1 / (2 * Math.tan(Math.PI / m))
+      const R = 1 / (2 * SMath.sin(Math.PI / m))
+      const apothem = 1 / (2 * SMath.tan(Math.PI / m))
       const mid = { x: (pts[A].x + pts[B].x) / 2, y: (pts[A].y + pts[B].y) / 2 }
       const ex = pts[B].x - pts[A].x
       const ey = pts[B].y - pts[A].y
@@ -348,8 +349,8 @@ export function layout2D(g: MolGraph): Point[] {
         ny = -ny
       }
       const C = { x: mid.x + nx * apothem, y: mid.y + ny * apothem }
-      const thetaA = Math.atan2(pts[A].y - C.y, pts[A].x - C.x)
-      const thetaB = Math.atan2(pts[B].y - C.y, pts[B].x - C.x)
+      const thetaA = SMath.atan2(pts[A].y - C.y, pts[A].x - C.x)
+      const thetaB = SMath.atan2(pts[B].y - C.y, pts[B].x - C.x)
       const b = wrapAngle(thetaB - thetaA)
       const i0 = ring.indexOf(A)
       const eps = ring[(i0 + 1) % m] === B ? 1 : -1
@@ -357,7 +358,7 @@ export function layout2D(g: MolGraph): Point[] {
         if (placed[c]) return
         const k = ((((eps * (j - i0)) % m) + m) % m)
         const th = thetaA + k * b
-        place(c, { x: C.x + R * Math.cos(th), y: C.y + R * Math.sin(th) })
+        place(c, { x: C.x + R * SMath.cos(th), y: C.y + R * SMath.sin(th) })
       })
       ringDone[ri] = true
       ringCentre[ri] = C
@@ -394,7 +395,7 @@ export function layout2D(g: MolGraph): Point[] {
       for (const v of adj[p]) {
         if (placed[v]) continue
         const th = bestAngle(p)
-        place(v, { x: pts[p].x + Math.cos(th), y: pts[p].y + Math.sin(th) })
+        place(v, { x: pts[p].x + SMath.cos(th), y: pts[p].y + SMath.sin(th) })
         const fresh = rings
           .map((_, i) => i)
           .find((i) => !ringDone[i] && rings[i].includes(v) && rings[i].every((a) => a === v || !placed[a]))
@@ -451,9 +452,9 @@ export function outwardAngle(points: readonly Point[], adj: readonly number[][],
   const s = sumUnit(points[a], nb)
   if (Math.hypot(s.x, s.y) < 1e-6) {
     const first = nb[0]
-    return Math.atan2(first.y - points[a].y, first.x - points[a].x) + Math.PI / 2
+    return SMath.atan2(first.y - points[a].y, first.x - points[a].x) + Math.PI / 2
   }
-  return Math.atan2(-s.y, -s.x)
+  return SMath.atan2(-s.y, -s.x)
 }
 
 /**
@@ -467,7 +468,7 @@ export function freeAngle(
   extra: readonly number[] = []
 ): number {
   const taken = [
-    ...adj[a].map((q) => Math.atan2(points[q].y - points[a].y, points[q].x - points[a].x)),
+    ...adj[a].map((q) => SMath.atan2(points[q].y - points[a].y, points[q].x - points[a].x)),
     ...extra,
   ]
   const out = outwardAngle(points, adj, a)

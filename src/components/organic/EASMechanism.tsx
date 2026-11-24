@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react'
 import { AreniumIon, areniumAnchors } from './AreniumIon'
 import { revealFraction, stageOpacity } from './hydrocarbon-geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Size of the nitration mechanism strip, for a parent viewBox. */
 export const EAS_MECHANISM_SIZE = { width: 900, height: 290 } as const
@@ -32,7 +33,7 @@ function onSigma(u: number, v: number): Pt {
 }
 
 function ringVertices(cx: number, cy: number) {
-  return [0, 1, 2, 3, 4, 5].map((k) => ({ x: cx + R * Math.cos(deg(60 * k)), y: cy + R * Math.sin(deg(60 * k)) }))
+  return [0, 1, 2, 3, 4, 5].map((k) => ({ x: cx + R * SMath.cos(deg(60 * k)), y: cy + R * SMath.sin(deg(60 * k)) }))
 }
 
 /** Benzene drawn with its inscribed circle. */
@@ -104,7 +105,7 @@ export const EASMechanism = forwardRef<SVGGElement, EASMechanismProps>(function 
   // Stage 1: benzene's π bond on the right-hand edge (vertices 0 and 5) and the N of NO₂⁺, O=N⁺=O.
   const ring1 = { cx: COL1 - 40, cy: CY }
   const v0 = { x: ring1.cx + R, y: CY }
-  const v5 = { x: ring1.cx + R * Math.cos(deg(300)), y: CY + R * Math.sin(deg(300)) }
+  const v5 = { x: ring1.cx + R * SMath.cos(deg(300)), y: CY + R * SMath.sin(deg(300)) }
   const edgeMid = { x: (v0.x + v5.x) / 2, y: (v0.y + v5.y) / 2 }
   const out = { x: edgeMid.x - ring1.cx, y: edgeMid.y - CY }
   const outLen = Math.hypot(out.x, out.y)

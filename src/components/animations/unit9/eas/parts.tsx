@@ -2,6 +2,7 @@ import React from 'react'
 import { AreniumIon, BENZENE_RING_SIZE, BenzeneRing, SkeletalFormula, skeletalBounds } from '@/components/organic'
 import type { MolGraph } from '@/lib/chem/molecule-graph'
 import type { RowItem } from './row'
+import { SMath } from '@/lib/stable-math'
 
 /* Drawing parts for the electrophilic substitution Scrolly and the workbench. Every size is in drawing units. */
 
@@ -22,14 +23,14 @@ export const SIGMA_CONTRIBUTORS_SIZE = { width: 2 * CONTRIB_SPACING + SIGMA_HYBR
 
 type Pt = { x: number; y: number }
 function vertex(k: number): Pt {
-  return { x: R * Math.cos(deg(60 * k)), y: R * Math.sin(deg(60 * k)) }
+  return { x: R * SMath.cos(deg(60 * k)), y: R * SMath.sin(deg(60 * k)) }
 }
 
 /** The σ-complex with any electrophile label, drawn as the shared AreniumIon draws it. Used where the shared one has no label (CH₃, Cl, SO₃⁻, COCH₃). */
 function Ion({ label, kekule }: { label: string; kekule?: readonly number[] }) {
   const v = [0, 1, 2, 3, 4, 5].map(vertex)
-  const H = { x: v[0].x + BOND * Math.cos(deg(-SPLAY)), y: v[0].y + BOND * Math.sin(deg(-SPLAY)) }
-  const E = { x: v[0].x + BOND * Math.cos(deg(SPLAY)), y: v[0].y + BOND * Math.sin(deg(SPLAY)) }
+  const H = { x: v[0].x + BOND * SMath.cos(deg(-SPLAY)), y: v[0].y + BOND * SMath.sin(deg(-SPLAY)) }
+  const E = { x: v[0].x + BOND * SMath.cos(deg(SPLAY)), y: v[0].y + BOND * SMath.sin(deg(SPLAY)) }
   const dbl = new Set(kekule ?? [])
   const line = (a: Pt, b: Pt, w = 3.6, key?: string) => <line key={key} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={INK} strokeWidth={w} strokeLinecap="round" />
   const sub = (end: Pt, text: string, key: string) => (
@@ -62,8 +63,8 @@ function Ion({ label, kekule }: { label: string; kekule?: readonly number[] }) {
 /** The hybrid σ-complex of a non-nitro electrophile: dashed horseshoe with the + at its centre. */
 export function SigmaHybrid({ label }: { label: string }) {
   const r = 0.6 * R
-  const a = { x: r * Math.cos(deg(60)), y: r * Math.sin(deg(60)) }
-  const b = { x: r * Math.cos(deg(300)), y: r * Math.sin(deg(300)) }
+  const a = { x: r * SMath.cos(deg(60)), y: r * SMath.sin(deg(60)) }
+  const b = { x: r * SMath.cos(deg(300)), y: r * SMath.sin(deg(300)) }
   const cx = (EXTENT.minX + EXTENT.maxX) / 2
   return (
     <g transform={`translate(${-cx}, 0)`}>

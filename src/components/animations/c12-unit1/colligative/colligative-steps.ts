@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 export interface ColligativeStepSpec {
   readonly index: number
   readonly badge: string
@@ -22,7 +24,7 @@ export const ATM_PRESSURE_V = 1.0
 
 /** Clausius-Clapeyron-like visual slope for the liquid vapour-pressure curve. */
 export const LIQUID_CURVE_K =
-  Math.log(ATM_PRESSURE_V / PURE_FREEZING_V) / (PURE_BOILING_U - PURE_FREEZING_U)
+  SMath.log(ATM_PRESSURE_V / PURE_FREEZING_V) / (PURE_BOILING_U - PURE_FREEZING_U)
 
 /** Steeper sublimation slope for the solid solvent vapour-pressure curve (Δ_sub H > Δ_vap H). */
 export const SOLID_CURVE_K = 5.4
@@ -32,7 +34,7 @@ export const MAX_LOWERING_ALPHA = 0.28
 
 /** Pure solvent liquid vapour pressure v(u), passing through (U_f0, V_f0) and (U_b0, 1.0). */
 export function pureVapourPressure(u: number): number {
-  return ATM_PRESSURE_V * Math.exp(LIQUID_CURVE_K * (u - PURE_BOILING_U))
+  return ATM_PRESSURE_V * SMath.exp(LIQUID_CURVE_K * (u - PURE_BOILING_U))
 }
 
 /** Lowered solution vapour pressure v_sol(u) = (1 − α) · v_pure(u). */
@@ -42,19 +44,19 @@ export function solutionVapourPressure(u: number, alpha: number): number {
 
 /** Pure solid solvent vapour pressure v_solid(u), meeting the pure liquid curve at (U_f0, V_f0). */
 export function solidVapourPressure(u: number): number {
-  return PURE_FREEZING_V * Math.exp(SOLID_CURVE_K * (u - PURE_FREEZING_U))
+  return PURE_FREEZING_V * SMath.exp(SOLID_CURVE_K * (u - PURE_FREEZING_U))
 }
 
 /** Exact temperature coordinate u_b where the solution curve reaches 1.013 bar (v = 1.0). */
 export function solveBoilingU(alpha: number): number {
   if (alpha <= 0) return PURE_BOILING_U
-  return PURE_BOILING_U - Math.log(1 - alpha) / LIQUID_CURVE_K
+  return PURE_BOILING_U - SMath.log(1 - alpha) / LIQUID_CURVE_K
 }
 
 /** Exact temperature coordinate u_f where the solution curve meets the solid solvent curve. */
 export function solveFreezingU(alpha: number): number {
   if (alpha <= 0) return PURE_FREEZING_U
-  return PURE_FREEZING_U + Math.log(1 - alpha) / (SOLID_CURVE_K - LIQUID_CURVE_K)
+  return PURE_FREEZING_U + SMath.log(1 - alpha) / (SOLID_CURVE_K - LIQUID_CURVE_K)
 }
 
 export const COLLIGATIVE_STEPS: readonly ColligativeStepSpec[] = [

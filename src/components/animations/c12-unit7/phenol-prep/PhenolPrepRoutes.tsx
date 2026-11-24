@@ -5,6 +5,7 @@ import { useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
 import { useReveal } from '@/components/animations/unit4/vbt/useStepTween'
 import { AromaticRing, StraightArrow, TagPill } from './PhenolChemSvg'
 import { PHENOL_PREP_STEP_COUNT, phenolPrepStepMeta } from './phenol-prep-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface PhenolPrepRoutesProps {
   step: number
@@ -222,7 +223,7 @@ function StepSulphonic({ reveal }: { reveal: number }) {
 
 function StepDiazonium({ reveal, time, reducedMotion }: { reveal: number; time: number; reducedMotion: boolean }) {
   const y = 252
-  const drift = reducedMotion ? 0 : Math.sin(time * 2.2) * 4
+  const drift = reducedMotion ? 0 : SMath.sin(time * 2.2) * 4
   return (
     <Frame
       title="3. From diazonium salts (cold then warm)"

@@ -36,6 +36,7 @@ import {
   type TransitionMode,
 } from './hydrogen-spectrum-model'
 import styles from './hydrogen-spectrum.module.css'
+import { SMath } from '@/lib/stable-math'
 
 // ---------------------------------------------------------------------------
 // Geometry (SVG viewBox 840 × 496)
@@ -84,8 +85,8 @@ interface Frame {
 const keyOf = (upper: number, lower: number) => `${upper}-${lower}`
 
 const sci = (value: number, digits: number) => {
-  const exp = Math.floor(Math.log10(Math.abs(value)))
-  return { mantissa: (value / 10 ** exp).toFixed(digits), exp }
+  const exp = Math.floor(SMath.log10(Math.abs(value)))
+  return { mantissa: (value / SMath.pow(10, exp)).toFixed(digits), exp }
 }
 
 function ScientificNumber({ value, digits, unit }: { value: number; digits: number; unit: string }) {
@@ -232,8 +233,8 @@ export function HydrogenSpectrum({ reducedMotion }: SimulationProps) {
   const inFlight = jump !== null
   const electronLevel = inFlight ? frame.level : rest
   const electronR = orbitRadiusFor(electronLevel, ATOM.rMax)
-  const electronX = ATOM.cx + electronR * Math.cos(angle)
-  const electronY = ATOM.cy + electronR * Math.sin(angle)
+  const electronX = ATOM.cx + electronR * SMath.cos(angle)
+  const electronY = ATOM.cy + electronR * SMath.sin(angle)
 
   const dotX = (LADDER.rungLeft + LADDER.rungRight) / 2
   const dotY = yForEv(levelEvContinuous(electronLevel))
@@ -250,7 +251,7 @@ export function HydrogenSpectrum({ reducedMotion }: SimulationProps) {
   if (flyingJump && flyingReadout && frame.photon >= 0) {
     const a0 = flyingJump.angle
     const r0 = orbitRadiusFor(flyingJump.lower, ATOM.rMax)
-    const S = { x: ATOM.cx + r0 * Math.cos(a0), y: ATOM.cy + r0 * Math.sin(a0) }
+    const S = { x: ATOM.cx + r0 * SMath.cos(a0), y: ATOM.cy + r0 * SMath.sin(a0) }
     const T = { x: STRIP.x + stripX(flyingReadout.wavelengthNm, STRIP.width), y: STRIP.y }
     const dist = Math.hypot(T.x - S.x, T.y - S.y)
     const ux = (T.x - S.x) / dist

@@ -20,6 +20,7 @@ import {
   WIRE_R_THICK,
 } from './conductivity-steps'
 import { ConductivityCell, Galvanometer, GasBubbles, Ion, Wire, type Point } from '@/components/vocab/electrochem'
+import { SMath } from '@/lib/stable-math'
 
 export interface ConductivityMeasurementProps {
   step: number
@@ -115,8 +116,8 @@ function CellScene({ t }: { t: number }) {
       {ions.map((ion, i) => (
         <Ion
           key={i}
-          x={ion.x + 12 * Math.sin(t * 0.9 + ion.ph)}
-          y={ion.y + 8 * Math.cos(t * 0.7 + ion.ph)}
+          x={ion.x + 12 * SMath.sin(t * 0.9 + ion.ph)}
+          y={ion.y + 8 * SMath.cos(t * 0.7 + ion.ph)}
           kind={ion.kind}
           formula={ion.formula}
           charge={ion.charge}
@@ -161,7 +162,7 @@ function AcScene({ t }: { t: number }) {
                 <path
                   d={Array.from({ length: 33 }, (_, i) => {
                     const sx = boxX + boxW / 2 - 40 + i * (80 / 32)
-                    const sy = 82 - 11 * Math.sin((i / 32) * Math.PI * 2)
+                    const sy = 82 - 11 * SMath.sin((i / 32) * Math.PI * 2)
                     return `${i === 0 ? 'M' : 'L'} ${sx.toFixed(1)} ${sy.toFixed(1)}`
                   }).join(' ')}
                   fill="none"
@@ -175,7 +176,7 @@ function AcScene({ t }: { t: number }) {
             <ConductivityCell x={cellX} y={150} width={200} height={160} tint="clear" dimensions={false} />
             {isDc ? (
               <>
-                <Ion x={cellX + 62 + 8 * Math.sin(t * 0.3)} y={215} kind="cation" formula="K" charge="+" fontSize={16} />
+                <Ion x={cellX + 62 + 8 * SMath.sin(t * 0.3)} y={215} kind="cation" formula="K" charge="+" fontSize={16} />
                 <Ion x={cellX + 100} y={262} kind="cation" formula="K" charge="+" fontSize={16} />
                 <Ion x={cellX + 150} y={210} kind="anion" formula="Cl" charge="−" fontSize={16} />
                 <Ion x={cellX + 150} y={265} kind="anion" formula="Cl" charge="−" fontSize={16} />
@@ -186,10 +187,10 @@ function AcScene({ t }: { t: number }) {
               </>
             ) : (
               <>
-                <Ion x={cellX + 100 + 8 * Math.sin(t * 2.2)} y={215 + 6 * Math.cos(t * 2.2)} kind="cation" formula="K" charge="+" fontSize={16} />
-                <Ion x={cellX + 150 - 8 * Math.sin(t * 2.2)} y={240 - 6 * Math.cos(t * 2.2)} kind="anion" formula="Cl" charge="−" fontSize={16} />
-                <Ion x={cellX + 100 - 8 * Math.sin(t * 2.2)} y={270 + 6 * Math.cos(t * 2.2)} kind="anion" formula="Cl" charge="−" fontSize={16} />
-                <Ion x={cellX + 150 + 8 * Math.sin(t * 2.2)} y={265 - 6 * Math.cos(t * 2.2)} kind="cation" formula="K" charge="+" fontSize={16} />
+                <Ion x={cellX + 100 + 8 * SMath.sin(t * 2.2)} y={215 + 6 * SMath.cos(t * 2.2)} kind="cation" formula="K" charge="+" fontSize={16} />
+                <Ion x={cellX + 150 - 8 * SMath.sin(t * 2.2)} y={240 - 6 * SMath.cos(t * 2.2)} kind="anion" formula="Cl" charge="−" fontSize={16} />
+                <Ion x={cellX + 100 - 8 * SMath.sin(t * 2.2)} y={270 + 6 * SMath.cos(t * 2.2)} kind="anion" formula="Cl" charge="−" fontSize={16} />
+                <Ion x={cellX + 150 + 8 * SMath.sin(t * 2.2)} y={265 - 6 * SMath.cos(t * 2.2)} kind="cation" formula="K" charge="+" fontSize={16} />
                 <Txt x={x0 + 135} y={345} size={16} anchor="middle" weight={600}>
                   Composition unchanged
                 </Txt>
@@ -228,7 +229,7 @@ function BridgeScene() {
       <path
         d={Array.from({ length: 17 }, (_, i) => {
           const sx = oscX - 14 + i * (28 / 16)
-          const sy = 230 - 7 * Math.sin((i / 16) * Math.PI * 2)
+          const sy = 230 - 7 * SMath.sin((i / 16) * Math.PI * 2)
           return `${i === 0 ? 'M' : 'L'} ${sx.toFixed(1)} ${sy.toFixed(1)}`
         }).join(' ')}
         fill="none"

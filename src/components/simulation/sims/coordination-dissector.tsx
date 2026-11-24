@@ -10,6 +10,7 @@ import {
   type DissectedComplex,
 } from './coordination-dissector-logic'
 import styles from './coordination-dissector.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type TermKey = 'metal' | 'ligands' | 'sphere' | 'cn' | 'ox' | 'leptic' | 'polyhedron'
 
@@ -107,23 +108,23 @@ function DonorSchematic({ data }: { data: DissectedComplex }) {
           const rDonor = 90
           const rOuter = 124
 
-          const d1x = cx + rDonor * Math.cos(a1)
-          const d1y = cy + rDonor * Math.sin(a1)
-          const d2x = cx + rDonor * Math.cos(a2)
-          const d2y = cy + rDonor * Math.sin(a2)
+          const d1x = cx + rDonor * SMath.cos(a1)
+          const d1y = cy + rDonor * SMath.sin(a1)
+          const d2x = cx + rDonor * SMath.cos(a2)
+          const d2y = cy + rDonor * SMath.sin(a2)
 
-          const midX = cx + rOuter * Math.cos(theta)
-          const midY = cy + rOuter * Math.sin(theta)
+          const midX = cx + rOuter * SMath.cos(theta)
+          const midY = cy + rOuter * SMath.sin(theta)
 
-          const end1x = cx + (metalR + 5) * Math.cos(a1)
-          const end1y = cy + (metalR + 5) * Math.sin(a1)
-          const end2x = cx + (metalR + 5) * Math.cos(a2)
-          const end2y = cy + (metalR + 5) * Math.sin(a2)
+          const end1x = cx + (metalR + 5) * SMath.cos(a1)
+          const end1y = cy + (metalR + 5) * SMath.sin(a1)
+          const end2x = cx + (metalR + 5) * SMath.cos(a2)
+          const end2y = cy + (metalR + 5) * SMath.sin(a2)
 
-          const start1x = cx + (rDonor - 16) * Math.cos(a1)
-          const start1y = cy + (rDonor - 16) * Math.sin(a1)
-          const start2x = cx + (rDonor - 16) * Math.cos(a2)
-          const start2y = cy + (rDonor - 16) * Math.sin(a2)
+          const start1x = cx + (rDonor - 16) * SMath.cos(a1)
+          const start1y = cy + (rDonor - 16) * SMath.sin(a1)
+          const start2x = cx + (rDonor - 16) * SMath.cos(a2)
+          const start2y = cy + (rDonor - 16) * SMath.sin(a2)
 
           return (
             <g key={u.key}>
@@ -166,7 +167,7 @@ function DonorSchematic({ data }: { data: DissectedComplex }) {
               </text>
               <text
                 x={midX}
-                y={midY + (Math.sin(theta) > 0.3 ? 18 : Math.sin(theta) < -0.3 ? -10 : 5)}
+                y={midY + (SMath.sin(theta) > 0.3 ? 18 : SMath.sin(theta) < -0.3 ? -10 : 5)}
                 textAnchor="middle"
                 fontSize={15}
                 fontWeight={600}
@@ -179,12 +180,12 @@ function DonorSchematic({ data }: { data: DissectedComplex }) {
         }
 
         // Unidentate: 1 ligand node + 1 donor arrow
-        const lx = cx + radius * Math.cos(theta)
-        const ly = cy + radius * Math.sin(theta)
-        const sx = cx + (radius - 24) * Math.cos(theta)
-        const sy = cy + (radius - 24) * Math.sin(theta)
-        const ex = cx + (metalR + 5) * Math.cos(theta)
-        const ey = cy + (metalR + 5) * Math.sin(theta)
+        const lx = cx + radius * SMath.cos(theta)
+        const ly = cy + radius * SMath.sin(theta)
+        const sx = cx + (radius - 24) * SMath.cos(theta)
+        const sy = cy + (radius - 24) * SMath.sin(theta)
+        const ex = cx + (metalR + 5) * SMath.cos(theta)
+        const ey = cy + (metalR + 5) * SMath.sin(theta)
 
         return (
           <g key={u.key}>

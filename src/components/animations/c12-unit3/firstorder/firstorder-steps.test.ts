@@ -25,7 +25,7 @@ describe('first order Steps', () => {
 
   it('matches the Prose numbers at 0, 20, 40 and 60 s', () => {
     expect(concAt(0)).toBeCloseTo(0.2, 12)
-    expect(concAt(20) / concAt(0)).toBeCloseTo(Math.exp(-0.5), 12)
+    expect(concAt(20) / concAt(0)).toBeCloseTo(Math.exp(-0.5), 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
     expect(concAt(60)).toBeCloseTo(0.0446, 3)
     expect(lnAt(0)).toBeCloseTo(-1.61, 2)
     expect(lnAt(60) - lnAt(40)).toBeCloseTo(-0.5, 9)

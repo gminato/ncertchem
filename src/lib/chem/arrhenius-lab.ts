@@ -5,6 +5,7 @@ import {
   preExponentialFrom,
   rateRatioForRise,
 } from './kinetics'
+import { SMath } from '@/lib/stable-math'
 
 /** Slider ranges and defaults for the Arrhenius Lab. */
 export const ARRHENIUS_TEMP_MIN_K = 280
@@ -63,7 +64,7 @@ export function deriveArrhenius(tempK: number, eaKj: number): ArrheniusState {
     fraction: fractionAboveEa(eaJ, tempK),
     fractionNext: fractionAboveEa(eaJ, tempK + 10),
     line: lnKLine(A, eaJ),
-    lnK: Math.log(k),
+    lnK: SMath.log(k),
     invT: 1 / tempK,
   }
 }
@@ -77,7 +78,7 @@ export function deriveArrhenius(tempK: number, eaKj: number): ArrheniusState {
 export function drawnTailArea(tempK: number, eaKj: number): number {
   const eaJ = eaKj * 1000
   const ratio = fractionAboveEa(eaJ, tempK) / fractionAboveEa(eaJ, ARRHENIUS_REF_T_K)
-  return Math.max(DRAWN_TAIL_MIN, DRAWN_TAIL_AT_REF * Math.pow(ratio, DRAWN_TAIL_EXPONENT))
+  return Math.max(DRAWN_TAIL_MIN, DRAWN_TAIL_AT_REF * SMath.pow(ratio, DRAWN_TAIL_EXPONENT))
 }
 
 /**

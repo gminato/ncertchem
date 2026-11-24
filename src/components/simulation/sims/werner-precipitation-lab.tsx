@@ -14,6 +14,7 @@ import {
   type WernerPresetId,
 } from '@/lib/chem/werner-precipitation'
 import styles from './werner-precipitation-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const W = 600
 const H = 356
@@ -41,7 +42,7 @@ const ANGLES_DEG = [-90, -30, 30, 90, 150, -150] as const
 
 function siteCoords(cx: number, cy: number, r: number, index: number) {
   const rad = (ANGLES_DEG[index] * Math.PI) / 180
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
+  return { x: cx + r * SMath.cos(rad), y: cy + r * SMath.sin(rad) }
 }
 
 function SiteNode({ x, y, site }: { x: number; y: number; site: OctahedralSite }) {

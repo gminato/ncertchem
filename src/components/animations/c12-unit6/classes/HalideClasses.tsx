@@ -4,6 +4,7 @@ import { SkeletalFormula, along, boundingBox, drawingFrame, freeAngle, layout2D,
 import type { MolGraph } from '@/lib/chem/molecule-graph'
 import { parseSmiles } from '@/lib/chem/molecule-parse'
 import { describeStep, clampStep, FRAME_ATTACH, FRAME_SMILES } from './halide-classes-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface HalideClassesProps {
   /** 0-based Step index from the Scrolly. */
@@ -42,7 +43,7 @@ function fitScale(graph: MolGraph, colW: number, maxH: number): number {
 function BromineOnFrame({ frame, atom, scale }: { frame: Frame; atom: number; scale: number }) {
   const p = frame.points[atom]
   const th = freeAngle(frame.points, frame.adj, atom, [])
-  const q = { x: p.x + scale * Math.cos(th), y: p.y + scale * Math.sin(th) }
+  const q = { x: p.x + scale * SMath.cos(th), y: p.y + scale * SMath.sin(th) }
   const end = along(p, q, 1 - shrinkFor('Br', scale) / scale)
   return (
     <g>
@@ -77,7 +78,7 @@ function fitFrame(attach: readonly number[], colW: number, maxH: number): number
   for (const atom of attach) {
     const p = unit.points[atom]
     const th = freeAngle(unit.points, unit.adj, atom, [])
-    pts.push({ x: p.x + Math.cos(th), y: p.y + Math.sin(th) })
+    pts.push({ x: p.x + SMath.cos(th), y: p.y + SMath.sin(th) })
   }
   const xs = pts.map((p) => p.x)
   const ys = pts.map((p) => p.y)

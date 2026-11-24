@@ -16,6 +16,7 @@ import {
   unknownResistanceFromBridge,
 } from './conductance'
 import { NCERT_CONDUCTIVITY_MATERIALS, NCERT_KCL_CONDUCTIVITY } from './ncert-c12-unit2-tables'
+import { SMath } from '@/lib/stable-math'
 
 /** Source amplitude across the source diagonal, volts. */
 export const BRIDGE_SOURCE_VOLTS = 1
@@ -88,8 +89,8 @@ export function solutionById(id: string): ConductivitySolution {
 /** The coarse setting of the variable resistor, ohms. Index 0 to COARSE_STEPS on a log scale. */
 export function coarseResistance(index: number): number {
   const clamped = Math.min(COARSE_STEPS, Math.max(0, Math.round(index)))
-  const decades = Math.log10(RESISTOR_MAX_OHM / RESISTOR_MIN_OHM)
-  return RESISTOR_MIN_OHM * 10 ** ((clamped / COARSE_STEPS) * decades)
+  const decades = SMath.log10(RESISTOR_MAX_OHM / RESISTOR_MIN_OHM)
+  return RESISTOR_MIN_OHM * SMath.pow(10, ((clamped / COARSE_STEPS) * decades))
 }
 
 /** The variable resistor Rᵥ: the coarse value times (1 + trim × 0.01 %). */
@@ -125,10 +126,10 @@ export interface BridgeSetting {
 /** The coarse index and fine trim that bring Rᵥ closest to the balance value Rₓ / ratio. */
 export function balanceSetting(rx: number, ratio: number): BridgeSetting {
   const target = rx / ratio
-  const decades = Math.log10(RESISTOR_MAX_OHM / RESISTOR_MIN_OHM)
+  const decades = SMath.log10(RESISTOR_MAX_OHM / RESISTOR_MIN_OHM)
   const index = Math.min(
     COARSE_STEPS,
-    Math.max(0, Math.round((Math.log10(target / RESISTOR_MIN_OHM) / decades) * COARSE_STEPS)),
+    Math.max(0, Math.round((SMath.log10(target / RESISTOR_MIN_OHM) / decades) * COARSE_STEPS)),
   )
   const base = coarseResistance(index)
   const trim = Math.min(

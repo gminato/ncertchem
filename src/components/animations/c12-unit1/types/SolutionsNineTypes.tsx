@@ -5,6 +5,7 @@ import { Vessel, VocabDefs } from '@/components/vocab'
 import { Sub, useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
 import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
 import { clampTypesStep, getTypesStepSpec } from './types-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface SolutionsNineTypesProps {
   step: number
@@ -64,8 +65,8 @@ function DiatomicMolecule({
   shadeUrl: string
 }) {
   const rad = (angleDeg * Math.PI) / 180
-  const dx = Math.cos(rad) * (r * 0.78)
-  const dy = Math.sin(rad) * (r * 0.78)
+  const dx = SMath.cos(rad) * (r * 0.78)
+  const dy = SMath.sin(rad) * (r * 0.78)
   return (
     <g>
       <ShadedSphere cx={cx - dx} cy={cy - dy} r={r} fill={fill} shadeUrl={shadeUrl} />
@@ -132,7 +133,7 @@ function HexRingMolecule({
 }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
     const a = ((i * 60 - 30 + angleDeg) * Math.PI) / 180
-    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`
+    return `${(cx + r * SMath.cos(a)).toFixed(1)},${(cy + r * SMath.sin(a)).toFixed(1)}`
   }).join(' ')
   return (
     <g>
@@ -167,7 +168,7 @@ function HomogeneousScene({
 }) {
   const dropPhase1 = (t * 0.75) % 1
   const dropPhase2 = (t * 0.75 + 0.5) % 1
-  const pulse = Math.sin(t * 2.2) * 1.4
+  const pulse = SMath.sin(t * 2.2) * 1.4
 
   return (
     <g>
@@ -189,8 +190,8 @@ function HomogeneousScene({
         ].map(([dx, dy], i) => (
           <ShadedSphere
             key={`sf-${i}`}
-            cx={dx + Math.sin(t * 1.6 + i) * 1.5}
-            cy={dy + Math.cos(t * 1.4 + i) * 1.2}
+            cx={dx + SMath.sin(t * 1.6 + i) * 1.5}
+            cy={dy + SMath.cos(t * 1.4 + i) * 1.2}
             r={5.2}
             fill="var(--liquid-edge)"
             shadeUrl={shadeUrl}
@@ -218,8 +219,8 @@ function HomogeneousScene({
         ].map(([dx, dy], i) => (
           <HexRingMolecule
             key={`suf-${i}`}
-            cx={dx + Math.cos(t * 1.5 + i) * 1.2}
-            cy={dy + Math.sin(t * 1.7 + i) * 1.2}
+            cx={dx + SMath.cos(t * 1.5 + i) * 1.2}
+            cy={dy + SMath.sin(t * 1.7 + i) * 1.2}
             r={5.8}
             angleDeg={i * 22}
             fill="var(--spot-2)"
@@ -310,8 +311,8 @@ function HomogeneousScene({
       {/* Drifting homogeneous particles inside the beaker */}
       <g clipPath={`url(#${uid}-mix-clip)`}>
         {MIXED_SOLVENT.map(([bx, by], i) => {
-          const dx = Math.sin(t * 1.15 + i * 0.9) * 3.2
-          const dy = Math.cos(t * 0.95 + i * 1.1) * 2.4
+          const dx = SMath.sin(t * 1.15 + i * 0.9) * 3.2
+          const dy = SMath.cos(t * 0.95 + i * 1.1) * 2.4
           return (
             <ShadedSphere
               key={`msv-${i}`}
@@ -326,8 +327,8 @@ function HomogeneousScene({
           )
         })}
         {MIXED_SOLUTE.map(([bx, by], i) => {
-          const dx = Math.cos(t * 1.2 + i * 1.4) * 3.4
-          const dy = Math.sin(t * 1.05 + i * 1.2) * 2.8
+          const dx = SMath.cos(t * 1.2 + i * 1.4) * 3.4
+          const dy = SMath.sin(t * 1.05 + i * 1.2) * 2.8
           return (
             <HexRingMolecule
               key={`msu-${i}`}
@@ -514,9 +515,9 @@ function GaseousScene({
               />
 
               {GAS_N2_REL.map(([rx, ry, ang], i) => {
-                const dx = Math.sin(t * 1.85 + i * 1.3 + colIdx) * 7.5
-                const dy = Math.cos(t * 1.55 + i * 1.7 + colIdx) * 6.5
-                const rot = ang + Math.sin(t * 1.4 + i) * 18
+                const dx = SMath.sin(t * 1.85 + i * 1.3 + colIdx) * 7.5
+                const dy = SMath.cos(t * 1.55 + i * 1.7 + colIdx) * 6.5
+                const rot = ang + SMath.sin(t * 1.4 + i) * 18
                 return (
                   <DiatomicMolecule
                     key={`n2-${i}`}
@@ -531,8 +532,8 @@ function GaseousScene({
               })}
 
               {GAS_GUEST_REL.map(([rx, ry], i) => {
-                const dx = Math.cos(t * 1.65 + i * 1.9 + colIdx) * 6.5
-                const dy = Math.sin(t * 1.35 + i * 1.4 + colIdx) * 6
+                const dx = SMath.cos(t * 1.65 + i * 1.9 + colIdx) * 6.5
+                const dy = SMath.sin(t * 1.35 + i * 1.4 + colIdx) * 6
                 const px = cx + rx + dx
                 const py = cy + ry + dy
 
@@ -555,7 +556,7 @@ function GaseousScene({
                       key={`g-${i}`}
                       cx={px}
                       cy={py}
-                      angleDeg={i * 35 + Math.sin(t + i) * 18}
+                      angleDeg={i * 35 + SMath.sin(t + i) * 18}
                       shadeUrl={shadeUrl}
                     />
                   )
@@ -690,8 +691,8 @@ function LiquidScene({
             {/* Dispersed particles inside the liquid volume */}
             <g clipPath={`url(#${clipId})`}>
               {LIQ_WATER_REL.map(([rx, ry], i) => {
-                const dx = Math.sin(t * 1.1 + i * 0.8 + colIdx) * 2.4
-                const dy = Math.cos(t * 0.9 + i * 1.1 + colIdx) * 2
+                const dx = SMath.sin(t * 1.1 + i * 0.8 + colIdx) * 2.4
+                const dy = SMath.cos(t * 0.9 + i * 1.1 + colIdx) * 2
                 return (
                   <ShadedSphere
                     key={`h2o-${i}`}
@@ -707,11 +708,11 @@ function LiquidScene({
               })}
 
               {LIQ_GUEST_REL.map(([rx, ry], i) => {
-                const dx = Math.cos(t * 1.2 + i * 1.3 + colIdx) * 3.2
+                const dx = SMath.cos(t * 1.2 + i * 1.3 + colIdx) * 3.2
                 const dy =
                   col.id === 'gas-liquid'
-                    ? Math.sin(t * 1.4 + i) * 4.5
-                    : Math.sin(t * 1.0 + i * 1.5) * 2.6
+                    ? SMath.sin(t * 1.4 + i) * 4.5
+                    : SMath.sin(t * 1.0 + i * 1.5) * 2.6
                 const px = cx + rx + dx
                 const py = cy + ry + dy
 
@@ -721,7 +722,7 @@ function LiquidScene({
                       key={`lg-${i}`}
                       cx={px}
                       cy={py}
-                      angleDeg={i * 34 + Math.sin(t + i) * 14}
+                      angleDeg={i * 34 + SMath.sin(t + i) * 14}
                       r={4.2}
                       fill="var(--el-O)"
                       shadeUrl={shadeUrl}
@@ -734,7 +735,7 @@ function LiquidScene({
                       key={`lg-${i}`}
                       cx={px}
                       cy={py}
-                      angleDeg={i * 28 + Math.sin(t * 0.8 + i) * 12}
+                      angleDeg={i * 28 + SMath.sin(t * 0.8 + i) * 12}
                       shadeUrl={shadeUrl}
                     />
                   )
@@ -745,7 +746,7 @@ function LiquidScene({
                     cx={px}
                     cy={py}
                     r={7.2}
-                    angleDeg={i * 18 + Math.sin(t * 0.7 + i) * 10}
+                    angleDeg={i * 18 + SMath.sin(t * 0.7 + i) * 10}
                     fill="var(--spot-3)"
                     shadeUrl={shadeUrl}
                   />
@@ -894,8 +895,8 @@ function SolidScene({ t, shadeUrl }: { t: number; shadeUrl: string }) {
                     ? 'var(--el-Cu)'
                     : 'var(--spot-2)'
                   : col.hostFill
-                const vibX = Math.sin(t * 7.5 + flatIdx * 2.1 + colIdx) * 0.65
-                const vibY = Math.cos(t * 6.8 + flatIdx * 1.7 + colIdx) * 0.65
+                const vibX = SMath.sin(t * 7.5 + flatIdx * 2.1 + colIdx) * 0.65
+                const vibY = SMath.cos(t * 6.8 + flatIdx * 1.7 + colIdx) * 0.65
                 const radius = isGuest && col.id === 'liquid-solid' ? 10.6 : 12
 
                 return (
@@ -920,8 +921,8 @@ function SolidScene({ t, shadeUrl }: { t: number; shadeUrl: string }) {
                   if ((ci + ri) % 2 !== 0) return null
                   const ix = (LATTICE_COLS[ci] + LATTICE_COLS[ci + 1]) / 2
                   const iy = (LATTICE_ROWS[ri] + LATTICE_ROWS[ri + 1]) / 2
-                  const vibX = Math.sin(t * 9 + ci * 2 + ri) * 1.1
-                  const vibY = Math.cos(t * 8.4 + ri * 3 + ci) * 1.1
+                  const vibX = SMath.sin(t * 9 + ci * 2 + ri) * 1.1
+                  const vibY = SMath.cos(t * 8.4 + ri * 3 + ci) * 1.1
                   return (
                     <ShadedSphere
                       key={`h-${ci}-${ri}`}

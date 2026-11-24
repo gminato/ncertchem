@@ -11,6 +11,7 @@ import type { MolGraph } from './molecule-graph'
 import { alkaneIsomers, isomerRelation, type IsomerRelation } from './isomers'
 import { iupacName } from './iupac-organic'
 import { molecularFormula, parseSmiles, toCondensed } from './molecule-parse'
+import { SMath } from '@/lib/stable-math'
 
 /** One molecule of a family: its graph, IUPAC name and condensed formula (null for a ring). */
 export interface FamilyMember {
@@ -179,14 +180,14 @@ const cross = (a: [number, number, number], b: [number, number, number]): [numbe
 function methylHydrogens(centre: [number, number, number], dir: [number, number, number]): [number, number, number][] {
   const e1: [number, number, number] = [0, 0, 1]
   const e2 = unit(cross(dir, e1))
-  const cosA = Math.cos((70.5 * Math.PI) / 180) // angle between the C–H and the outward C–C direction
-  const sinA = Math.sin((70.5 * Math.PI) / 180)
+  const cosA = SMath.cos((70.5 * Math.PI) / 180) // angle between the C–H and the outward C–C direction
+  const sinA = SMath.sin((70.5 * Math.PI) / 180)
   return [0, 120, 240].map((deg) => {
     const phi = (deg * Math.PI) / 180
     const h: [number, number, number] = [
-      cosA * dir[0] + sinA * (Math.cos(phi) * e1[0] + Math.sin(phi) * e2[0]),
-      cosA * dir[1] + sinA * (Math.cos(phi) * e1[1] + Math.sin(phi) * e2[1]),
-      cosA * dir[2] + sinA * (Math.cos(phi) * e1[2] + Math.sin(phi) * e2[2]),
+      cosA * dir[0] + sinA * (SMath.cos(phi) * e1[0] + SMath.sin(phi) * e2[0]),
+      cosA * dir[1] + sinA * (SMath.cos(phi) * e1[1] + SMath.sin(phi) * e2[1]),
+      cosA * dir[2] + sinA * (SMath.cos(phi) * e1[2] + SMath.sin(phi) * e2[2]),
     ]
     return add(centre, h, CH_BOND)
   })

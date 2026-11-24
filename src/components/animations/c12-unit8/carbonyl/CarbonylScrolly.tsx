@@ -17,6 +17,7 @@ import {
   FORMALDEHYDE,
   METHYLCYCLOHEXANECARBALDEHYDE,
 } from './carbonyl-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface CarbonylScrollyProps {
   /** 0-based Step index from Scrolly. */
@@ -189,7 +190,7 @@ function PlanarView() {
   const m = methanalCentred(W / 2, PLANE_Y, PLANAR_BOND)
   const r = 30
   const arcStart = { x: m.c.x + r, y: m.c.y }
-  const arcEnd = { x: m.c.x + r * Math.cos((-2 * Math.PI) / 3), y: m.c.y + r * Math.sin((-2 * Math.PI) / 3) }
+  const arcEnd = { x: m.c.x + r * SMath.cos((-2 * Math.PI) / 3), y: m.c.y + r * SMath.sin((-2 * Math.PI) / 3) }
   const label = { x: m.c.x + 31, y: m.c.y - 54 }
   return (
     <g>

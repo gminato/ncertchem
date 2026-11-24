@@ -6,6 +6,7 @@
  */
 
 import { distToSegment, segmentOutside, type Pt, type Seg } from '@/components/organic'
+import { SMath } from '@/lib/stable-math'
 
 const DEG = Math.PI / 180
 
@@ -47,7 +48,7 @@ export interface NewmanLayout {
   labels: Glyph[]
 }
 
-const polar = (r: number, deg: number): Pt => ({ x: r * Math.cos(deg * DEG), y: r * Math.sin(deg * DEG) })
+const polar = (r: number, deg: number): Pt => ({ x: r * SMath.cos(deg * DEG), y: r * SMath.sin(deg * DEG) })
 
 /**
  * The Newman projection at a dihedral: front bonds from the centre, rear bonds from the rim, each bond
@@ -58,7 +59,7 @@ const polar = (r: number, deg: number): Pt => ({ x: r * Math.cos(deg * DEG), y: 
  */
 export function newmanLayout(dihedralDeg: number, front: readonly [string, string, string] = ['H', 'H', 'H'], back: readonly [string, string, string] = ['H', 'H', 'H']): NewmanLayout {
   if (!Number.isFinite(dihedralDeg)) throw new RangeError('The dihedral angle must be a finite number of degrees')
-  const weight = (1 + Math.cos(3 * dihedralDeg * DEG)) / 2
+  const weight = (1 + SMath.cos(3 * dihedralDeg * DEG)) / 2
   const nudge = NEWMAN_UNITS.eclipseNudge * weight
   const origin = { x: 0, y: 0 }
   const frontRaw = NEWMAN_FRONT_DEG.map((a) => ({
@@ -120,8 +121,8 @@ function sawhorse3D(dihedralDeg: number, k: number): { front: Vec3[]; back: Vec3
   return { front, back }
 }
 
-const cosD = (d: number) => Math.cos((d * Math.PI) / 180)
-const sinD = (d: number) => Math.sin((d * Math.PI) / 180)
+const cosD = (d: number) => SMath.cos((d * Math.PI) / 180)
+const sinD = (d: number) => SMath.sin((d * Math.PI) / 180)
 
 /** The oblique projection of a 3D point to screen units, with the Y axis pointing down as in SVG. */
 function project(p: Vec3): Pt {

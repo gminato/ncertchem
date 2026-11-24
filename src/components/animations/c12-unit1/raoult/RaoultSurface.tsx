@@ -4,6 +4,7 @@ import { VocabDefs } from '@/components/vocab'
 import { Sub, Sup, useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
 import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
 import { getRaoultStep, type RaoultStepSpec } from './raoult-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface RaoultSurfaceProps {
   step: number
@@ -84,7 +85,7 @@ function dialPoint(cx: number, cy: number, r: number, fraction: number) {
   const clamped = Math.min(1, Math.max(0, fraction))
   const deg = -135 + clamped * 270
   const rad = (deg * Math.PI) / 180
-  return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) }
+  return { x: cx + r * SMath.sin(rad), y: cy - r * SMath.cos(rad) }
 }
 
 function dialArc(cx: number, cy: number, r: number, from: number, to: number): string {
@@ -219,16 +220,16 @@ function VesselScene({
       {/* Vapour phase particles drifting smoothly with useAmbientTime */}
       {isPure &&
         PURE_VAPOUR_DOTS.map((pt, idx) => {
-          const dx = reducedMotion ? 0 : Math.sin(t * 1.5 + idx * 1.8) * 6
-          const dy = reducedMotion ? 0 : Math.cos(t * 1.2 + idx * 2.1) * 5
+          const dx = reducedMotion ? 0 : SMath.sin(t * 1.5 + idx * 1.8) * 6
+          const dy = reducedMotion ? 0 : SMath.cos(t * 1.2 + idx * 2.1) * 5
           return <ShadedSphere key={`pv-${idx}`} cx={pt.x + dx} cy={pt.y + dy} r={6.5} fill="var(--spot-1)" />
         })}
 
       {isBinary &&
         BINARY_VAPOUR_DOTS.map((pt, idx) => {
           const speed = pt.kind === 'volatile' ? 2.1 : 1.35
-          const dx = reducedMotion ? 0 : Math.sin(t * speed + idx * 1.7) * 6.5
-          const dy = reducedMotion ? 0 : Math.cos(t * speed * 0.9 + idx * 2.3) * 5.5
+          const dx = reducedMotion ? 0 : SMath.sin(t * speed + idx * 1.7) * 6.5
+          const dy = reducedMotion ? 0 : SMath.cos(t * speed * 0.9 + idx * 2.3) * 5.5
           return (
             <ShadedSphere
               key={`bv-${idx}`}
@@ -242,8 +243,8 @@ function VesselScene({
 
       {isNonVol &&
         NONVOL_VAPOUR_DOTS.map((pt, idx) => {
-          const dx = reducedMotion ? 0 : Math.sin(t * 1.35 + idx * 2.0) * 5.5
-          const dy = reducedMotion ? 0 : Math.cos(t * 1.1 + idx * 1.7) * 4.5
+          const dx = reducedMotion ? 0 : SMath.sin(t * 1.35 + idx * 2.0) * 5.5
+          const dy = reducedMotion ? 0 : SMath.cos(t * 1.1 + idx * 1.7) * 4.5
           return <ShadedSphere key={`nv-${idx}`} cx={pt.x + dx} cy={pt.y + dy} r={6.5} fill="var(--spot-1)" />
         })}
 
@@ -268,7 +269,7 @@ function VesselScene({
           ? 0.45
           : (t * (isVolatile ? 0.65 : 0.42) + idx * 0.19) % 1
         const riseY = SURFACE_Y - 4 - u * (isVolatile ? 46 : 32)
-        const riseOp = Math.sin(u * Math.PI)
+        const riseOp = SMath.sin(u * Math.PI)
 
         return (
           <g key={`site-${idx}`}>
@@ -351,8 +352,8 @@ function VesselScene({
                 ? 'var(--spot-2)'
                 : 'var(--spot-4)'
           const r = kind === 'nonvolatile' ? 9.5 : 7.5
-          const dx = reducedMotion ? 0 : Math.sin(t * 0.9 + flat * 1.4) * 2.5
-          const dy = reducedMotion ? 0 : Math.cos(t * 0.8 + flat * 1.9) * 2
+          const dx = reducedMotion ? 0 : SMath.sin(t * 0.9 + flat * 1.4) * 2.5
+          const dy = reducedMotion ? 0 : SMath.cos(t * 0.8 + flat * 1.9) * 2
           return (
             <ShadedSphere
               key={`bulk-${rIdx}-${cIdx}`}
@@ -1040,7 +1041,7 @@ function HenrySpecialCaseScene({
   const gy1 = 76
 
   const endY = 166 // Coincident endpoint at x_i = 1 (p_i = p_i^0 = K_H)
-  const pulse = reducedMotion ? 0 : Math.sin(t * 2.2) * 0.5 + 0.5
+  const pulse = reducedMotion ? 0 : SMath.sin(t * 2.2) * 0.5 + 0.5
 
   return (
     <g>

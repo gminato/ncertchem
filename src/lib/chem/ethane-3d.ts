@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Ethane as a 3D model at a dihedral angle, for the Molecule3D scene of Section 9.2.4.
  *
@@ -29,11 +31,11 @@ export interface EthaneModel {
 }
 
 const DEG = Math.PI / 180
-const cosDeg = (d: number) => Math.cos(d * DEG)
-const sinDeg = (d: number) => Math.sin(d * DEG)
+const cosDeg = (d: number) => SMath.cos(d * DEG)
+const sinDeg = (d: number) => SMath.sin(d * DEG)
 
 /** The angle between bonds at each carbon in this model, arccos(−1/3), about 109.47°: every H–C–H and H–C–C angle. */
-export const TETRAHEDRAL_ANGLE_DEG = (Math.acos(-1 / 3) * 180) / Math.PI
+export const TETRAHEDRAL_ANGLE_DEG = (SMath.acos(-1 / 3) * 180) / Math.PI
 
 /** Azimuths of the front hydrogens about the C–C axis, in degrees. */
 const FRONT_AZIMUTHS_DEG = [90, 210, 330] as const
@@ -112,7 +114,7 @@ export function measuredDihedral(model: EthaneModel, front = 1, back = 4): numbe
   const x = dot(n1, n2)
   const y = dot(m1, n2)
   // IUPAC sign: positive when the front bond turns clockwise, seen from the front carbon, to reach the back bond.
-  return (-Math.atan2(y, x) * 180) / Math.PI
+  return (-SMath.atan2(y, x) * 180) / Math.PI
 }
 
 function add(a: Vec3, b: Vec3): Vec3 {

@@ -4,6 +4,7 @@
  */
 
 import { spacedScatter, type Box, type Point } from '../thermo/geometry'
+import { SMath } from '@/lib/stable-math'
 
 export type { Box, Point }
 
@@ -15,7 +16,7 @@ export function clamp01(v: number): number {
 /** Ease-out cubic: fast start, gentle landing. Maps [0, 1] to [0, 1]. */
 export function easeOutCubic(t: number): number {
   const c = clamp01(t)
-  return 1 - (1 - c) ** 3
+  return 1 - SMath.pow((1 - c), 3)
 }
 
 // ---------------------------------------------------------------------------
@@ -59,8 +60,8 @@ export function formatSci(value: number, digits = 1): string {
   if (value === 0) return '0'
   const sign = value < 0 ? '−' : ''
   const abs = Math.abs(value)
-  const exp = Math.floor(Math.log10(abs))
-  const rounded = Number((abs / 10 ** exp).toFixed(digits))
+  const exp = Math.floor(SMath.log10(abs))
+  const rounded = Number((abs / SMath.pow(10, exp)).toFixed(digits))
   // Rounding can push the mantissa to 10.0; carry it into the exponent.
   const carry = rounded >= 10 ? 1 : 0
   const shownExp = exp + carry
@@ -91,14 +92,14 @@ export function logToPixel(
 ): number {
   const [lo, hi] = domain
   const [a, b] = range
-  const e = Math.log10(Math.max(value, Number.MIN_VALUE))
+  const e = SMath.log10(Math.max(value, Number.MIN_VALUE))
   const t = clamp01((e - lo) / (hi - lo))
   return a + t * (b - a)
 }
 
 /** The exponent (log10) of a positive value, for comparisons on the log axis. */
 export function logOf(value: number): number {
-  return Math.log10(Math.max(value, Number.MIN_VALUE))
+  return SMath.log10(Math.max(value, Number.MIN_VALUE))
 }
 
 export type ZoneKind = 'products' | 'both' | 'reactants'
@@ -324,7 +325,7 @@ export function phColorFromStops(ph: number, stops: readonly string[]): string {
 /** [H⁺] (mol L⁻¹) and [OH⁻] (mol L⁻¹) at 25 °C from a pH. */
 export function ionConcentrations(pH: number, pKw = 14): { hPlus: number; oh: number } {
   // pKw is 14.00 only at 298 K; pass the value for another temperature.
-  return { hPlus: 10 ** -pH, oh: 10 ** (pH - pKw) }
+  return { hPlus: SMath.pow(10, -pH), oh: SMath.pow(10, (pH - pKw)) }
 }
 
 // ---------------------------------------------------------------------------

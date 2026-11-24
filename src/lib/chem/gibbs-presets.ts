@@ -11,6 +11,7 @@ import { NCERT_TABLE_5_1_FUSION_VAPORISATION } from './ncert-unit5-tables'
 import { formationEnthalpyKJ, type ReactionSpec } from './hess'
 import { crossoverTemperature, entropyOfPhaseChange, gibbsEnergyChange, kFromStandardGibbs } from './spontaneity'
 import { R_J_PER_MOL_K } from './pv-work'
+import { SMath } from '@/lib/stable-math'
 
 /** Standard molar entropy, J K⁻¹ mol⁻¹ at 298.15 K, with its provenance. */
 export interface StandardEntropy {
@@ -131,7 +132,7 @@ export function gibbsPresets(): GibbsPreset[] {
 
 /** Equilibrium constant at T from ΔG° in kJ mol⁻¹, for a log₁₀ scale bar. */
 export function log10KFromDeltaG(deltaGKJ: number, temperatureK: number): number {
-  return Math.log10(kFromStandardGibbs(deltaGKJ, temperatureK))
+  return SMath.log10(kFromStandardGibbs(deltaGKJ, temperatureK))
 }
 
 /**

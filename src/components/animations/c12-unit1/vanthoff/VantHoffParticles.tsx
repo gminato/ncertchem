@@ -5,6 +5,7 @@ import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweened
 import { Vessel, VocabDefs } from '@/components/vocab'
 import { NCERT_VANT_HOFF_SALTS } from '@/lib/chem/ncert-c12-unit1-tables'
 import { VANT_HOFF_STEPS, clampVantHoffStep } from './vanthoff-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface VantHoffParticlesProps {
   step: number
@@ -88,7 +89,7 @@ export function VantHoffParticles({ step, reducedMotion }: VantHoffParticlesProp
         : 'var(--accent)'
 
   const tracerU = reducedMotion ? 0.65 : (t * 0.28) % 1
-  const eqPulse = reducedMotion ? 1 : 0.82 + 0.18 * Math.sin(t * 2.6)
+  const eqPulse = reducedMotion ? 1 : 0.82 + 0.18 * SMath.sin(t * 2.6)
 
   return (
     <svg
@@ -132,8 +133,8 @@ export function VantHoffParticles({ step, reducedMotion }: VantHoffParticlesProp
         {cfg.mode === 'association' ? (
           <g>
             {DIMER_CENTRES.map((centre, dIdx) => {
-              const driftX = reducedMotion ? 0 : Math.sin(t * 1.15 + centre.ph) * 4.5
-              const driftY = reducedMotion ? 0 : Math.cos(t * 0.95 + centre.ph * 1.2) * 3.5
+              const driftX = reducedMotion ? 0 : SMath.sin(t * 1.15 + centre.ph) * 4.5
+              const driftY = reducedMotion ? 0 : SMath.cos(t * 0.95 + centre.ph * 1.2) * 3.5
               const cx = centre.x + driftX
               const cy = centre.y + driftY
               const gap = 36 - 16 * dimerProgress
@@ -256,15 +257,15 @@ export function VantHoffParticles({ step, reducedMotion }: VantHoffParticlesProp
         ) : (
           <g>
             {BEAKER_ANCHORS.map((pt, pIdx) => {
-              const driftX = reducedMotion ? 0 : Math.sin(t * 1.3 + pt.ph) * 4.5
-              const driftY = reducedMotion ? 0 : Math.cos(t * 1.05 + pt.ph * 1.2) * 3.8
+              const driftX = reducedMotion ? 0 : SMath.sin(t * 1.3 + pt.ph) * 4.5
+              const driftY = reducedMotion ? 0 : SMath.cos(t * 1.05 + pt.ph * 1.2) * 3.8
               const bx = pt.x + driftX
               const by = pt.y + driftY
 
               if (cfg.mode === 'dissociation' || splitProgress > 0.02) {
                 const sepX = 24 * splitProgress
                 const sepY = (pIdx % 2 === 0 ? -11 : 11) * splitProgress
-                const ionDrift = reducedMotion ? 0 : Math.sin(t * 1.9 + pt.ph) * 2.5 * splitProgress
+                const ionDrift = reducedMotion ? 0 : SMath.sin(t * 1.9 + pt.ph) * 2.5 * splitProgress
                 const kx = bx - sepX - ionDrift
                 const ky = by + sepY
                 const clx = bx + sepX + ionDrift

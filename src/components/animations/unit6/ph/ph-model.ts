@@ -4,6 +4,7 @@
  */
 
 import { kw, strongAcidPH, strongBasePH } from '@/lib/chem/acid-base'
+import { SMath } from '@/lib/stable-math'
 
 /** Kw at 298 K, the reference temperature of NCERT. */
 export const REFERENCE_T_K = 298
@@ -35,14 +36,14 @@ export function kwAt(temperatureK: number): number {
 
 /** Neutral pH of pure water at a temperature: [H₃O⁺] = [OH⁻] = √Kw. */
 export function neutralPH(temperatureK: number): number {
-  return -Math.log10(Math.sqrt(kwAt(temperatureK)))
+  return -SMath.log10(Math.sqrt(kwAt(temperatureK)))
 }
 
 function frameFrom(label: string, temperatureK: number, pHValue: number): PhFrame {
   const kwValue = kwAt(temperatureK)
-  const hPlus = 10 ** -pHValue
+  const hPlus = SMath.pow(10, -pHValue)
   const oh = kwValue / hPlus
-  const pKw = -Math.log10(kwValue)
+  const pKw = -SMath.log10(kwValue)
   return {
     label,
     temperatureK,

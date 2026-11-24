@@ -15,6 +15,7 @@ import { ROLE_TONE } from '@/components/vocab/organic6'
 import type { MolGraph } from '@/lib/chem/molecule-graph'
 import { unit8Name } from '@/lib/chem/ncert-c12-unit8-data'
 import { BUTENAL, CARBANION, ENOLATE, ETHANAL, GRID, GRID_NAMES, HYDROXYBUTANAL, SMILES } from './aldol-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface AldolScrollyProps {
   /** 0-based Step index from Scrolly. */
@@ -66,8 +67,8 @@ function dot(m: Placed, i: number, fill: string, key: string): ReactNode {
 function callout(m: Placed, i: number, lines: ReadonlyArray<readonly [string, string]>, key: string, dist = 46): ReactNode {
   const p = at(m, i)
   const a = outward(m, i)
-  const c = Math.cos(a)
-  const s = Math.sin(a)
+  const c = SMath.cos(a)
+  const s = SMath.sin(a)
   const x = p.x + dist * c
   const y = p.y + dist * s
   const anchor = c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle'
@@ -137,8 +138,8 @@ function Step2() {
   const m = place(ETHANAL, 160, 220, 120)
   const a0 = outward(m, 0)
   const p0 = at(m, 0)
-  const h = { x: p0.x + 44 * Math.cos(a0), y: p0.y + 44 * Math.sin(a0) }
-  const u = { x: Math.cos(a0), y: Math.sin(a0) }
+  const h = { x: p0.x + 44 * SMath.cos(a0), y: p0.y + 44 * SMath.sin(a0) }
+  const u = { x: SMath.cos(a0), y: SMath.sin(a0) }
   const carb = place(CARBANION, 440, 300, 58)
   const enol = place(ENOLATE, 440, 120, 58)
   return (

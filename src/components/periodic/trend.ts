@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Pure maths for TrendChart: nice axis ticks, linear scales, line segments
  * that break at missing values, and callout placement that keeps labels in
@@ -28,7 +30,7 @@ export function niceTicks(min: number, max: number, count = 5): NiceTicks {
     hi += 1
   }
   const raw = (hi - lo) / Math.max(1, count)
-  const magnitude = Math.pow(10, Math.floor(Math.log10(raw)))
+  const magnitude = SMath.pow(10, Math.floor(SMath.log10(raw)))
   const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= raw) as number
   const first = Math.floor(lo / step) * step
   const last = Math.ceil(hi / step) * step

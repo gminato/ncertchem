@@ -13,6 +13,7 @@
  * Everything is deterministic: the only randomness is mulberry32 with a caller-chosen seed.
  */
 import { mulberry32 } from './kinetics'
+import { SMath } from '@/lib/stable-math'
 
 export const KT_UNIT_PX2 = 3600
 const TWO_PI = 2 * Math.PI
@@ -81,7 +82,7 @@ export function thermalUnit(tempK: number): number {
 function gaussian(rng: () => number): number {
   const u = Math.max(rng(), 1e-12)
   const v = rng()
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(TWO_PI * v)
+  return Math.sqrt(-2 * SMath.log(u)) * SMath.cos(TWO_PI * v)
 }
 
 /** Lay out nA + nB particles without overlap (seeded rejection sampling) with Maxwell velocities. */
@@ -191,7 +192,7 @@ export function stepCollisionBox(box: CollisionBox, dt: number, aRT: number, P: 
       const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny
       if (vn < 0) {
         box.total += 1
-        const contactAB = a.species === 'A' ? Math.atan2(ny, nx) : Math.atan2(-ny, -nx)
+        const contactAB = a.species === 'A' ? SMath.atan2(ny, nx) : SMath.atan2(-ny, -nx)
         let effective = false
         if (a.species !== b.species) {
           const A = a.species === 'A' ? a : b

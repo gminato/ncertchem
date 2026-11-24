@@ -3,19 +3,20 @@
 import { Atom, Label, VocabDefs } from '@/components/vocab'
 import { settledBonds, type Pose, type V3 } from '@/lib/chem/vsepr-morph'
 import { ARC_R, PANEL_H, PANEL_W, arcLabelPosition, layoutPose, projector, type Disc, type Lobe } from './vsepr-layout'
+import { SMath } from '@/lib/stable-math'
 
 const dot = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
 /** Points on the arc from u to v (unit vectors) at radius ARC_R, sampled for the drawing. */
 function arcPoints(u: V3, v: V3, segments = 28): V3[] {
   const cos = Math.max(-1, Math.min(1, dot(u, v)))
-  const theta = Math.acos(cos)
-  const sin = Math.sin(theta)
+  const theta = SMath.acos(cos)
+  const sin = SMath.sin(theta)
   const out: V3[] = []
   for (let i = 0; i <= segments; i++) {
     const t = i / segments
-    const a = sin > 1e-9 ? Math.sin((1 - t) * theta) / sin : 1 - t
-    const b = sin > 1e-9 ? Math.sin(t * theta) / sin : t
+    const a = sin > 1e-9 ? SMath.sin((1 - t) * theta) / sin : 1 - t
+    const b = sin > 1e-9 ? SMath.sin(t * theta) / sin : t
     out.push([(u[0] * a + v[0] * b) * ARC_R, (u[1] * a + v[1] * b) * ARC_R, (u[2] * a + v[2] * b) * ARC_R])
   }
   return out

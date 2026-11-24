@@ -6,6 +6,7 @@ import { Molecule3DFallback } from '@/components/molecule'
 import { radicalStep, TERMINATIONS } from './radical-chain-steps'
 import { pentaneModels, type PentaneModel } from './pentane-shapes'
 import styles from './RadicalChain.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface RadicalChainProps {
   step: number
@@ -82,7 +83,7 @@ function ChainDrawing({ marker }: { marker: string }) {
   const cy = 218
   const R = 140
   /** A point on the loop at an angle in degrees (0 is right, 90 is down). */
-  const at = (deg: number) => ({ x: cx + R * Math.cos((deg * Math.PI) / 180), y: cy + R * Math.sin((deg * Math.PI) / 180) })
+  const at = (deg: number) => ({ x: cx + R * SMath.cos((deg * Math.PI) / 180), y: cy + R * SMath.sin((deg * Math.PI) / 180) })
   const OFF = 22 // the arcs stop this far round from each node, clear of the node boxes
   const r1 = at(-90 + OFF)
   const r2 = at(90 - OFF)

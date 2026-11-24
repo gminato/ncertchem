@@ -15,6 +15,7 @@ import {
   estimateAqueousDensity25,
 } from '@/lib/chem/concentration-units';
 import styles from './concentration-converter.module.css';
+import { SMath } from '@/lib/stable-math'
 
 const FONT = 'var(--font-sans)';
 const MONO = 'var(--font-mono)';
@@ -359,8 +360,8 @@ export function ConcentrationConverter({ reducedMotion }: SimulationProps) {
           {/* 3D-shaded solute particles drifting inside flask bulb */}
           {FLASK_SOLUTE_REL.slice(0, visibleDotCount).map(([rx, ry], i) => {
             const speed = 1.0 + ((tempC - 5) / 80) * 1.8;
-            const dx = Math.sin(t * speed + i * 1.3) * 2.2;
-            const dy = Math.cos(t * speed * 0.9 + i * 1.6) * 1.8;
+            const dx = SMath.sin(t * speed + i * 1.3) * 2.2;
+            const dy = SMath.cos(t * speed * 0.9 + i * 1.6) * 1.8;
             return (
               <g key={i}>
                 <circle

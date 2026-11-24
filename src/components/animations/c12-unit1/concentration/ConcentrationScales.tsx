@@ -9,6 +9,7 @@ import {
   clampConcentrationStep,
   getConcentrationStep,
 } from './concentration-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface ConcentrationScalesProps {
   step: number
@@ -141,7 +142,7 @@ export function ConcentrationScales({
   const flaskH = 218
   const refLineY = flaskY + flaskH / 2 - 0.66 * flaskH
   const liveMeniscusY = flaskY + flaskH / 2 - flaskLevel * flaskH
-  const flameFlicker = Math.sin(t * 9) * 2.5
+  const flameFlicker = SMath.sin(t * 9) * 2.5
 
   // Ring geometry for Step 2
   const ringR = 100
@@ -216,8 +217,8 @@ export function ConcentrationScales({
           {DILUTE_DOTS.map(([dx, dy], i) => (
             <ShadedSphere
               key={`dil-${i}`}
-              cx={dx + Math.sin(t * 1.2 + i * 1.4) * 3.2}
-              cy={dy + Math.cos(t * 1.0 + i * 1.1) * 2.6}
+              cx={dx + SMath.sin(t * 1.2 + i * 1.4) * 3.2}
+              cy={dy + SMath.cos(t * 1.0 + i * 1.1) * 2.6}
               r={6.4}
               fill="var(--spot-1)"
               shadeUrl={shadeUrl}
@@ -304,8 +305,8 @@ export function ConcentrationScales({
           {CONC_DOTS.map(([dx, dy], i) => (
             <ShadedSphere
               key={`conc-${i}`}
-              cx={dx + Math.cos(t * 1.15 + i * 0.9) * 2.5}
-              cy={dy + Math.sin(t * 1.05 + i * 1.2) * 2.2}
+              cx={dx + SMath.cos(t * 1.15 + i * 0.9) * 2.5}
+              cy={dy + SMath.sin(t * 1.05 + i * 1.2) * 2.2}
               r={6.2}
               fill="var(--spot-1)"
               shadeUrl={shadeUrl}
@@ -458,8 +459,8 @@ export function ConcentrationScales({
           ].map(([bx, by], i) => (
             <circle
               key={`sw-${i}`}
-              cx={bx + Math.sin(t + i) * 1.5}
-              cy={by + Math.cos(t * 0.9 + i) * 1.2}
+              cx={bx + SMath.sin(t + i) * 1.5}
+              cy={by + SMath.cos(t * 0.9 + i) * 1.2}
               r={4.2}
               fill="var(--liquid-edge)"
               fillOpacity={0.38}
@@ -470,7 +471,7 @@ export function ConcentrationScales({
           <circle
             cx={152}
             cy={352}
-            r={8 + Math.sin(t * 2.8) * 1.8}
+            r={8 + SMath.sin(t * 2.8) * 1.8}
             fill="none"
             stroke="var(--accent)"
             strokeWidth={1.6}
@@ -534,8 +535,8 @@ export function ConcentrationScales({
             ].map(([lx, ly], i) => (
               <ShadedSphere
                 key={`lw-${i}`}
-                cx={lx + Math.sin(t * 1.1 + i) * 2}
-                cy={ly + Math.cos(t * 0.9 + i) * 2}
+                cx={lx + SMath.sin(t * 1.1 + i) * 2}
+                cy={ly + SMath.cos(t * 0.9 + i) * 2}
                 r={9.5}
                 fill="var(--liquid)"
                 fillOpacity={0.7}
@@ -545,7 +546,7 @@ export function ConcentrationScales({
             ))}
             {/* Glowing zoomed O2 diatomic solute */}
             <g
-              transform={`translate(${(326 + Math.sin(t * 1.4) * 3.5).toFixed(1)}, ${(342 + Math.cos(t * 1.2) * 3).toFixed(1)}) rotate(${(-24 + Math.sin(t) * 14).toFixed(1)})`}
+              transform={`translate(${(326 + SMath.sin(t * 1.4) * 3.5).toFixed(1)}, ${(342 + SMath.cos(t * 1.2) * 3).toFixed(1)}) rotate(${(-24 + SMath.sin(t) * 14).toFixed(1)})`}
             >
               <ShadedSphere cx={-8.5} cy={0} r={10.5} fill="var(--spot-1)" shadeUrl={shadeUrl} />
               <ShadedSphere cx={8.5} cy={0} r={10.5} fill="var(--spot-1)" shadeUrl={shadeUrl} />
@@ -646,8 +647,8 @@ export function ConcentrationScales({
             const countInRing = ring === 0 ? 8 : 12
             const rad = ring === 0 ? 28 : 58
             const angle = (idxInRing / countInRing) * Math.PI * 2 + (ring === 0 ? 0.2 : 0) + t * (ring === 0 ? 0.12 : -0.08)
-            const px = 290 + Math.cos(angle) * rad
-            const py = 232 + Math.sin(angle) * rad
+            const px = 290 + SMath.cos(angle) * rad
+            const py = 232 + SMath.sin(angle) * rad
             return (
               <ShadedSphere
                 key={`mf-${i}`}
@@ -819,8 +820,8 @@ export function ConcentrationScales({
           {FLASK_DOTS_REL.map(([rx, ry], i) => (
             <ShadedSphere
               key={`mf3-${i}`}
-              cx={150 + rx + Math.sin(t * 1.3 + i) * 2.4}
-              cy={234 + ry + Math.cos(t * 1.1 + i) * 2}
+              cx={150 + rx + SMath.sin(t * 1.3 + i) * 2.4}
+              cy={234 + ry + SMath.cos(t * 1.1 + i) * 2}
               r={5.8}
               fill="var(--spot-1)"
               shadeUrl={shadeUrl}
@@ -897,8 +898,8 @@ export function ConcentrationScales({
           {BEAKER_DOTS_REL.map(([rx, ry], i) => (
             <ShadedSphere
               key={`mb3-${i}`}
-              cx={430 + rx + Math.cos(t * 1.2 + i) * 2.2}
-              cy={204 + ry + Math.sin(t * 1.0 + i) * 2}
+              cx={430 + rx + SMath.cos(t * 1.2 + i) * 2.2}
+              cy={204 + ry + SMath.sin(t * 1.0 + i) * 2}
               r={5.8}
               fill="var(--spot-1)"
               shadeUrl={shadeUrl}
@@ -1065,8 +1066,8 @@ export function ConcentrationScales({
             return (
               <ShadedSphere
                 key={`hf-${i}`}
-                cx={178 + rx + Math.sin(t * speed + i * 1.3) * (2.2 + heatProgress * 2.6)}
-                cy={flaskY + ry + Math.cos(t * speed * 0.9 + i * 1.7) * (2 + heatProgress * 2.2)}
+                cx={178 + rx + SMath.sin(t * speed + i * 1.3) * (2.2 + heatProgress * 2.6)}
+                cy={flaskY + ry + SMath.cos(t * speed * 0.9 + i * 1.7) * (2 + heatProgress * 2.2)}
                 r={5.8}
                 fill="var(--spot-1)"
                 shadeUrl={shadeUrl}

@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react'
 import { tiltAngle } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Drawing size in SVG units. Parents use it as the viewBox. */
 export const LE_CHATELIER_SIZE = { width: 360, height: 262 } as const
@@ -122,8 +123,8 @@ export const LeChatelierScale = forwardRef<SVGGElement, LeChatelierScaleProps>(f
 
   // World position of a point on the beam at local x (lx) and hang depth (ly).
   const world = (lx: number, ly: number) => ({
-    x: PIVOT.x + lx * Math.cos(rad) - ly * Math.sin(rad),
-    y: PIVOT.y + lx * Math.sin(rad) + ly * Math.cos(rad),
+    x: PIVOT.x + lx * SMath.cos(rad) - ly * SMath.sin(rad),
+    y: PIVOT.y + lx * SMath.sin(rad) + ly * SMath.cos(rad),
   })
   const leftPan = world(-ARM, HANG)
   const rightPan = world(ARM, HANG)

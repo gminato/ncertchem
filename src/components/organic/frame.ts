@@ -12,6 +12,7 @@ import {
   layout2D,
   type Point,
 } from './layout'
+import { SMath } from '@/lib/stable-math'
 
 /** Pixels per bond length in bond-line drawings. */
 export const DEFAULT_SCALE = 54
@@ -122,7 +123,7 @@ export function lonePairCount(element: string, charge: number, bondOrderSum: num
 export function lonePairAngles(points: readonly Point[], adj: readonly number[][], a: number, count: number): number[] {
   if (count <= 0) return []
   const p = points[a]
-  const bonds = adj[a].map((b) => Math.atan2(points[b].y - p.y, points[b].x - p.x)).sort((x, y) => x - y)
+  const bonds = adj[a].map((b) => SMath.atan2(points[b].y - p.y, points[b].x - p.x)).sort((x, y) => x - y)
   const TAU = 2 * Math.PI
   // No bonds: spread the pairs evenly, starting at the top.
   if (bonds.length === 0) return Array.from({ length: count }, (_, i) => -Math.PI / 2 + (i * TAU) / count)
@@ -144,7 +145,7 @@ export function lonePairAngles(points: readonly Point[], adj: readonly number[][
 
 /** The point on a lone pair of atom `a`, a radius out along angle `th`. */
 export function lonePairPoint(p: Point, th: number, radius: number): Point {
-  return { x: p.x + radius * Math.cos(th), y: p.y + radius * Math.sin(th) }
+  return { x: p.x + radius * SMath.cos(th), y: p.y + radius * SMath.sin(th) }
 }
 
 export interface Segment {

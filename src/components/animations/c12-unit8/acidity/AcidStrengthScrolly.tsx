@@ -5,6 +5,7 @@ import { Sub, Sup } from '@/components/animations/c12-unit1/ChemSvg'
 import { CurvedArrow } from '@/components/organic'
 import { ROLE_TONE } from '@/components/vocab/organic6'
 import { ACID_STRENGTH_ALT, RULER_ACIDS, RULER_BANDS, STRIP_FORMULAS, pkaRow, rulerY } from './acid-strength-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface AcidStrengthScrollyProps {
   /** 0-based Step index from Scrolly. */
@@ -211,7 +212,7 @@ const R = 50
 /** Vertex k of a hexagon centred at c, k = 0 at the top, going clockwise. */
 function vertex(c: Pt, k: number): Pt {
   const t = ((-90 + 60 * k) * Math.PI) / 180
-  return { x: c.x + R * Math.cos(t), y: c.y + R * Math.sin(t) }
+  return { x: c.x + R * SMath.cos(t), y: c.y + R * SMath.sin(t) }
 }
 
 /**

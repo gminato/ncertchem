@@ -1,4 +1,5 @@
 import { NCERT_S2_POLYHEDRA } from '@/lib/chem/ncert-c12-unit5-s2-tables'
+import { SMath } from '@/lib/stable-math'
 
 export const POLYHEDRA_STEP_COUNT = 4
 
@@ -181,13 +182,13 @@ export function project3D(
   cy: number,
   scale: number
 ): ProjectedPoint {
-  const cyaw = Math.cos(yawRad)
-  const syaw = Math.sin(yawRad)
+  const cyaw = SMath.cos(yawRad)
+  const syaw = SMath.sin(yawRad)
   const x1 = p.x * cyaw + p.z * syaw
   const z1 = -p.x * syaw + p.z * cyaw
 
-  const cpitch = Math.cos(pitchRad)
-  const spitch = Math.sin(pitchRad)
+  const cpitch = SMath.cos(pitchRad)
+  const spitch = SMath.sin(pitchRad)
   const y2 = p.y * cpitch - z1 * spitch
   const z2 = p.y * spitch + z1 * cpitch
 

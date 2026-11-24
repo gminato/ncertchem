@@ -4,6 +4,7 @@
  * common names follow NCERT's rules for aldehydes (from the acid) and unsubstituted ketones (alkyl groups).
  */
 import { TABLE_8_1_ALDEHYDES, unit8Name } from './ncert-c12-unit8-data'
+import { SMath } from '@/lib/stable-math'
 
 export type ChainLength = 3 | 4 | 5 | 6
 export type SubstituentKind = 'none' | 'methyl' | 'chloro' | 'bromo' | 'methoxy'
@@ -183,7 +184,7 @@ export function locantPosition(
   neighbours: readonly number[],
 ): { x: number; y: number } {
   const p = points[atom]
-  const angles = neighbours.map((j) => Math.atan2(points[j].y - p.y, points[j].x - p.x)).sort((a, b) => a - b)
+  const angles = neighbours.map((j) => SMath.atan2(points[j].y - p.y, points[j].x - p.x)).sort((a, b) => a - b)
   let bisector = -Math.PI / 2
   let widest = -1
   angles.forEach((start, i) => {
@@ -193,5 +194,5 @@ export function locantPosition(
       bisector = start + widest / 2
     }
   })
-  return { x: p.x + LOCANT_OFFSET * Math.cos(bisector), y: p.y + LOCANT_OFFSET * Math.sin(bisector) }
+  return { x: p.x + LOCANT_OFFSET * SMath.cos(bisector), y: p.y + LOCANT_OFFSET * SMath.sin(bisector) }
 }

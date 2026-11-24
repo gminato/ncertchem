@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /** Pure geometry for the organic6 drawings. No React here, so the tests can check the numbers directly. */
 
 export interface Pt {
@@ -39,7 +41,7 @@ export function umbrellaVectors(invert: number): Vec3[] {
   const r = Math.sqrt(1 - a * a)
   return UMBRELLA_ANGLES_DEG.map((deg) => {
     const th = (deg * Math.PI) / 180
-    return { x: a, y: -r * Math.cos(th), z: r * Math.sin(th) }
+    return { x: a, y: -r * SMath.cos(th), z: r * SMath.sin(th) }
   })
 }
 

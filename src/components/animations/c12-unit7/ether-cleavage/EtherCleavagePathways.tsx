@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { CurvedArrow } from '@/components/organic'
 import { CLEAVAGE_STEP_COUNT, getCleavageStep } from './cleavage-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface EtherCleavagePathwaysProps {
   /** 0-based Step index from Scrolly. */
@@ -239,7 +240,7 @@ function ReactionArrow({
 function HorizontalBenzene({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   const pts = [0, 1, 2, 3, 4, 5].map((k) => {
     const th = (k * 60 * Math.PI) / 180
-    return { x: cx + r * Math.cos(th), y: cy + r * Math.sin(th) }
+    return { x: cx + r * SMath.cos(th), y: cy + r * SMath.sin(th) }
   })
   const innerLine = (i: number) => {
     const p = pts[i]

@@ -18,6 +18,7 @@ import {
   type PlatingMetalId,
 } from '@/lib/chem/electroplating'
 import styles from './electroplating-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type Setup = 'single' | 'series'
 
@@ -71,8 +72,8 @@ const SUPER: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '
 /** Scientific notation with superscript exponent, e.g. 3.11 × 10⁻³. */
 function sci(x: number): string {
   if (x === 0) return '0'
-  const e = Math.floor(Math.log10(x))
-  const mantissa = (x / 10 ** e).toPrecision(3)
+  const e = Math.floor(SMath.log10(x))
+  const mantissa = (x / SMath.pow(10, e)).toPrecision(3)
   return `${mantissa} × 10${String(e).split('').map((c) => SUPER[c]).join('')}`
 }
 

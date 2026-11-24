@@ -10,6 +10,7 @@
 
 import { NCERT_STANDARD_POTENTIALS, T_REFERENCE_K } from './ncert-c12-unit2-tables'
 import { cellPotential, nernstLog10Slope, reactionQuotient, type QuotientTerm } from './nernst'
+import { SMath } from '@/lib/stable-math'
 
 export type NernstCellId = 'daniell' | 'cu-ag' | 'zn-she' | 'concentration'
 
@@ -134,7 +135,7 @@ export function nernstCell(id: NernstCellId): NernstCell {
 
 /** Concentration (mol L⁻¹) that a slider reading sets: 10^x, or 10^−pH for the pH slider. */
 export function slotConcentration(slider: NernstSlider, reading: number): number {
-  return slider.kind === 'pH' ? 10 ** -reading : 10 ** reading
+  return slider.kind === 'pH' ? SMath.pow(10, -reading) : SMath.pow(10, reading)
 }
 
 export interface NernstReading {
@@ -168,7 +169,7 @@ export function readNernst(
   return {
     concentrations,
     q,
-    logQ: Math.log10(q),
+    logQ: SMath.log10(q),
     slope: nernstLog10Slope(cell.n, tempK),
     eCell: cellPotential(cell.e0Cell, cell.n, q, tempK),
   }

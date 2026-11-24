@@ -1,5 +1,6 @@
 import React, { forwardRef, useId } from 'react'
 import { SPECTRAL_KEYS, SPECTRAL_TOKEN, type SpectralKey } from './tones'
+import { SMath } from '@/lib/stable-math'
 
 export interface ColourWheelProps extends Omit<React.SVGAttributes<SVGGElement>, 'children'> {
   /** Centre of the wheel, in the parent's coordinates. */
@@ -43,10 +44,10 @@ export const ColourWheel = forwardRef<SVGGElement, ColourWheelProps>(function Co
       {SPECTRAL_KEYS.map((key, i) => {
         const a0 = rad(-90 + 60 * i)
         const a1 = rad(-90 + 60 * (i + 1))
-        const x0 = radius * Math.cos(a0)
-        const y0 = radius * Math.sin(a0)
-        const x1 = radius * Math.cos(a1)
-        const y1 = radius * Math.sin(a1)
+        const x0 = radius * SMath.cos(a0)
+        const y0 = radius * SMath.sin(a0)
+        const x1 = radius * SMath.cos(a1)
+        const y1 = radius * SMath.sin(a1)
         const d = `M0 0 L${x0.toFixed(2)} ${y0.toFixed(2)} A${radius} ${radius} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`
         return (
           <path
@@ -63,8 +64,8 @@ export const ColourWheel = forwardRef<SVGGElement, ColourWheelProps>(function Co
       })}
       {SPECTRAL_KEYS.map((key, i) => {
         const ang = sectorAngle(i)
-        const c = Math.cos(rad(ang))
-        const s = Math.sin(rad(ang))
+        const c = SMath.cos(rad(ang))
+        const s = SMath.sin(rad(ang))
         const tag = absorbed === key ? ' absorbed' : seen === key ? ' seen' : ''
         const anchor = Math.abs(c) < 0.2 ? 'middle' : c > 0 ? 'start' : 'end'
         return (
@@ -83,10 +84,10 @@ export const ColourWheel = forwardRef<SVGGElement, ColourWheelProps>(function Co
       })}
       {absorbed && seen && (
         <line
-          x1={0.62 * radius * Math.cos(rad(sectorAngle(SPECTRAL_KEYS.indexOf(absorbed))))}
-          y1={0.62 * radius * Math.sin(rad(sectorAngle(SPECTRAL_KEYS.indexOf(absorbed))))}
-          x2={0.62 * radius * Math.cos(rad(sectorAngle(SPECTRAL_KEYS.indexOf(seen))))}
-          y2={0.62 * radius * Math.sin(rad(sectorAngle(SPECTRAL_KEYS.indexOf(seen))))}
+          x1={0.62 * radius * SMath.cos(rad(sectorAngle(SPECTRAL_KEYS.indexOf(absorbed))))}
+          y1={0.62 * radius * SMath.sin(rad(sectorAngle(SPECTRAL_KEYS.indexOf(absorbed))))}
+          x2={0.62 * radius * SMath.cos(rad(sectorAngle(SPECTRAL_KEYS.indexOf(seen))))}
+          y2={0.62 * radius * SMath.sin(rad(sectorAngle(SPECTRAL_KEYS.indexOf(seen))))}
           markerEnd={`url(#${markerId})`}
           style={{ stroke: 'var(--fg)', strokeWidth: 2.4, strokeLinecap: 'round' }}
           data-testid="wheel-arrow"

@@ -9,6 +9,7 @@ import {
   TetrahedralComplex,
   type LigandStyle,
 } from './ComplexDiagrams'
+import { SMath } from '@/lib/stable-math'
 
 export interface GeometricalIsomerBuilderProps {
   step: number
@@ -153,7 +154,7 @@ function StepTetrahedral({ reducedMotion }: { reducedMotion: boolean }) {
     const tick = (t: number) => {
       if (start === null) start = t
       const elapsed = (t - start) / 1000
-      setYaw(24 + Math.sin(elapsed * 0.9) * 55)
+      setYaw(24 + SMath.sin(elapsed * 0.9) * 55)
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)

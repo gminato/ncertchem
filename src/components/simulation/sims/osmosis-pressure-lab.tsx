@@ -13,6 +13,7 @@ import {
   osmoticPressureBar,
 } from '@/lib/chem/osmosis'
 import styles from './osmosis-pressure-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type LabMode = 'ro' | 'tonicity'
 
@@ -83,9 +84,9 @@ function buildCrenatedCellPath(
   const samples = lobes * 4
   for (let i = 0; i < samples; i++) {
     const theta = (i / samples) * Math.PI * 2
-    const r = baseR + Math.sin(theta * lobes) * amplitude
-    const x = cx + Math.cos(theta) * r
-    const y = cy + Math.sin(theta) * r
+    const r = baseR + SMath.sin(theta * lobes) * amplitude
+    const x = cx + SMath.cos(theta) * r
+    const y = cy + SMath.sin(theta) * r
     parts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`)
   }
   return `${parts.join(' ')} Z`
@@ -149,8 +150,8 @@ export function OsmosisPressureLab({ reducedMotion }: SimulationProps) {
   const hyperFactor = Math.max(0, Math.min(1, (salinePercent - ISOTONIC_SALINE_MASS_PERCENT) / 1.6))
   const cellCx = 290
   const cellCy = 158
-  const arrowPulse = reducedMotion ? 0 : Math.sin(t * 3.1) * 4
-  const cellBreath = reducedMotion ? 0 : Math.sin(t * 2.2) * 1.8
+  const arrowPulse = reducedMotion ? 0 : SMath.sin(t * 3.1) * 4
+  const cellBreath = reducedMotion ? 0 : SMath.sin(t * 2.2) * 1.8
   const crenatedPath = buildCrenatedCellPath(
     cellCx,
     cellCy,
@@ -471,8 +472,8 @@ export function OsmosisPressureLab({ reducedMotion }: SimulationProps) {
             {SOLUTE_POSITIONS.slice(0, visibleSolutes)
               .filter((pt) => pt.y > rightLiquidTop + 14)
               .map((pt, idx) => {
-                const dx = reducedMotion ? 0 : Math.sin(t * 1.2 + pt.ph) * 3.2
-                const dy = reducedMotion ? 0 : Math.cos(t * 1.0 + pt.ph * 1.2) * 2.6
+                const dx = reducedMotion ? 0 : SMath.sin(t * 1.2 + pt.ph) * 3.2
+                const dy = reducedMotion ? 0 : SMath.cos(t * 1.0 + pt.ph * 1.2) * 2.6
                 const cx = Math.max(308, Math.min(484, pt.x + dx))
                 const cy = Math.max(rightLiquidTop + 13, Math.min(vesselBottom - 12, pt.y + dy))
                 return (
@@ -508,14 +509,14 @@ export function OsmosisPressureLab({ reducedMotion }: SimulationProps) {
               let dotAlpha = 0.9
               if (regime === 'forward-osmosis') {
                 dotX = 250 + u * 72
-                dotAlpha = Math.sin(u * Math.PI)
+                dotAlpha = SMath.sin(u * Math.PI)
               } else if (regime === 'reverse-osmosis') {
                 dotX = 322 - u * 72
-                dotAlpha = Math.sin(u * Math.PI)
+                dotAlpha = SMath.sin(u * Math.PI)
               } else {
                 const dir = pIdx % 2 === 0 ? 1 : -1
                 dotX = dir > 0 ? 256 + u * 60 : 316 - u * 60
-                dotAlpha = Math.sin(u * Math.PI)
+                dotAlpha = SMath.sin(u * Math.PI)
               }
               return (
                 <g key={`lab-pore-${py}`}>
@@ -799,8 +800,8 @@ export function OsmosisPressureLab({ reducedMotion }: SimulationProps) {
 
             {/* Dissolved Na+ and Cl- ions gently drifting in bath */}
             {BATH_ION_POSITIONS.slice(0, visibleBathIons).map((pt, i) => {
-              const dx = reducedMotion ? 0 : Math.sin(t * 1.15 + pt.ph) * 3.2
-              const dy = reducedMotion ? 0 : Math.cos(t * 0.95 + pt.ph * 1.2) * 2.6
+              const dx = reducedMotion ? 0 : SMath.sin(t * 1.15 + pt.ph) * 3.2
+              const dy = reducedMotion ? 0 : SMath.cos(t * 0.95 + pt.ph * 1.2) * 2.6
               return (
                 <g key={`ion-${i}`}>
                   <circle

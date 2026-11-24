@@ -4,6 +4,7 @@ import { Electron, EnergyLevel, Label, Nucleus, VocabDefs } from '@/components/v
 import { nucleons } from '@/lib/chem/atom-structure'
 import { clampIndex } from '../subatomic/notation'
 import styles from '../subatomic/subatomic.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface IsotopeNucleiProps {
   step: number
@@ -50,7 +51,7 @@ function protonFlags(Z: number, A: number): boolean[] {
 function spiralPosition(i: number, spacing: number): { x: number; y: number } {
   const angle = i * 2.39996323
   const radius = spacing * Math.sqrt(i)
-  return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }
+  return { x: radius * SMath.cos(angle), y: radius * SMath.sin(angle) }
 }
 
 /**
@@ -113,7 +114,7 @@ export function IsotopeNuclei({ step }: IsotopeNucleiProps) {
               <g key={`h-${sp.A}`} opacity={active ? 1 : 0.28} style={{ transition: 'opacity 0.4s ease' }}>
                 <EnergyLevel variant="orbit" r={74} x={cx} y={cy} />
                 <Nucleus protons={counts.protons} neutrons={counts.neutrons} x={cx} y={cy} nucleonRadius={15} defsPrefix="iso" />
-                <Electron x={cx + 74 * Math.cos(electronAngle)} y={cy + 74 * Math.sin(electronAngle)} size={12} defsPrefix="iso" />
+                <Electron x={cx + 74 * SMath.cos(electronAngle)} y={cy + 74 * SMath.sin(electronAngle)} size={12} defsPrefix="iso" />
                 <IsotopeSymbol x={cx} y={300} A={sp.A} Z={sp.Z} symbol={sp.symbol} />
                 <Label x={cx} y={336} fontSize={16} textAnchor="middle" fill="var(--fg)">
                   {sp.name}

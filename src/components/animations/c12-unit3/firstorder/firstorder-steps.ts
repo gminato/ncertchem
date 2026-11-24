@@ -5,6 +5,7 @@ import {
   log10Ratio,
   partialPressureA,
 } from '@/lib/chem/kinetics'
+import { SMath } from '@/lib/stable-math'
 
 /** The concentration example (P6 Prose): [R]₀ = 0.200 mol L⁻¹, k = 0.0250 s⁻¹. */
 export const R0 = 0.2
@@ -73,7 +74,7 @@ export function log10At(t: number): number {
 
 /** Partial pressure of A at time t in the gas example. */
 export function pressureAAt(t: number): number {
-  return P_I * Math.exp(-K * t)
+  return P_I * SMath.exp(-K * t)
 }
 
 /** Total pressure at time t, from pₜ = 2pᵢ − p_A (lib partialPressureA is its inverse). */

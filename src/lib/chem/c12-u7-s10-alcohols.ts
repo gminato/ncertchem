@@ -10,6 +10,7 @@ import {
   NCERT_7_5_COMMERCIAL_ALCOHOLS,
   NCERT_COMMERCIAL_ALCOHOL_BP_K,
 } from './ncert-c12-unit7-data'
+import { SMath } from '@/lib/stable-math'
 
 export const COMMERCIAL_BPS = {
   methanolK: NCERT_COMMERCIAL_ALCOHOL_BP_K.methanol,
@@ -106,7 +107,7 @@ export function evaluateMethanolReactor(input: MethanolReactorInput): MethanolRe
     pFactor = 0.97 + 0.03 * ((p - 200) / 100)
   } else if (p < METHANOL_WINDOW.optimalPressureMinAtm) {
     const frac = (p - 50) / (200 - 50) // 0 at 50 atm, 1 at 200 atm
-    pFactor = 0.22 + 0.68 * Math.pow(frac, 1.35)
+    pFactor = 0.22 + 0.68 * SMath.pow(frac, 1.35)
   } else {
     // Above 300 atm: slight drop / mechanical over-compression penalty
     const over = (p - 300) / 50
@@ -121,7 +122,7 @@ export function evaluateMethanolReactor(input: MethanolReactorInput): MethanolRe
     tFactor = 1.0 - 0.02 * dist * dist
   } else if (t < METHANOL_WINDOW.optimalTemperatureMinK) {
     const frac = (t - 350) / (573 - 350)
-    tFactor = 0.08 + 0.78 * Math.pow(frac, 1.8)
+    tFactor = 0.08 + 0.78 * SMath.pow(frac, 1.8)
   } else {
     const over = (t - 673) / (750 - 673)
     tFactor = 0.92 - 0.36 * over

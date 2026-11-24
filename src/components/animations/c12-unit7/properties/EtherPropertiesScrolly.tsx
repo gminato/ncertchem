@@ -12,6 +12,7 @@ import {
   ETHER_PROPERTIES_STEPS,
   PROPERTIES_RECORDS,
 } from './ether-properties-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface EtherPropertiesScrollyProps {
   step: number
@@ -27,10 +28,10 @@ function StepDipoleNoSelfHBond() {
   const oy = 124
   const halfAngleRad = ((ETHER_GEOMETRY.angleDeg / 2) * Math.PI) / 180
   const bondLen = 78
-  const leftCx = ox - Math.sin(halfAngleRad) * bondLen
-  const leftCy = oy + Math.cos(halfAngleRad) * bondLen
-  const rightCx = ox + Math.sin(halfAngleRad) * bondLen
-  const rightCy = oy + Math.cos(halfAngleRad) * bondLen
+  const leftCx = ox - SMath.sin(halfAngleRad) * bondLen
+  const leftCy = oy + SMath.cos(halfAngleRad) * bondLen
+  const rightCx = ox + SMath.sin(halfAngleRad) * bondLen
+  const rightCy = oy + SMath.cos(halfAngleRad) * bondLen
 
   return (
     <g>

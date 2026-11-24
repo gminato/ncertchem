@@ -5,6 +5,7 @@ import {
   ALCOHOL_SOLUBILITY_STEP_COUNT,
   ALCOHOL_SOLUBILITY_STEP_TITLES,
 } from './alcohol-solubility-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface AlcoholWaterSolubilityProps {
   step: number
@@ -37,7 +38,7 @@ function WaterPill({ cx, cy, muted = false }: { cx: number; cy: number; muted?: 
 function BenzeneHex({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
     const angle = (i * Math.PI) / 3
-    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`
+    return `${(cx + r * SMath.cos(angle)).toFixed(1)},${(cy + r * SMath.sin(angle)).toFixed(1)}`
   }).join(' ')
   return (
     <g>

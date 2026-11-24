@@ -10,6 +10,7 @@ import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
 import { ELECTRON_COUNTS, protonRange, protonToElectronRatio, speciesFor, type ElectronCount, type IsoSpecies } from './isoelectronic-model'
 import styles from './isoelectronic.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const ROW_WIDTH = 600
 const ROW_MAX_PX = 56
@@ -29,7 +30,7 @@ function protonPositions(Z: number, nucleusPx: number): { x: number; y: number }
   const pts: { x: number; y: number }[] = []
   for (let i = 0; i < Z; i++) {
     const r = (nucleusPx * 0.72 * Math.sqrt((i + 0.5) / Z))
-    pts.push({ x: FOCUS.cx + r * Math.cos(i * GOLDEN), y: FOCUS.cy + r * Math.sin(i * GOLDEN) })
+    pts.push({ x: FOCUS.cx + r * SMath.cos(i * GOLDEN), y: FOCUS.cy + r * SMath.sin(i * GOLDEN) })
   }
   return pts
 }
@@ -40,7 +41,7 @@ function electronPositions(count: number, cloudPx: number): { x: number; y: numb
     const angle = (i / count) * Math.PI * 2 - Math.PI / 2
     const wobble = 0.82 + 0.18 * (((i * 7) % 5) / 4)
     const r = cloudPx * wobble
-    return { x: FOCUS.cx + r * Math.cos(angle), y: FOCUS.cy + r * Math.sin(angle) }
+    return { x: FOCUS.cx + r * SMath.cos(angle), y: FOCUS.cy + r * SMath.sin(angle) }
   })
 }
 

@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 const SUPERSCRIPT: Record<string, string> = {
   '0': '⁰',
   '1': '¹',
@@ -28,8 +30,8 @@ export function superscript(n: number): string {
  */
 export function sci(value: number, digits: number): string {
   if (value === 0) return '0'
-  const exponent = Math.floor(Math.log10(Math.abs(value)))
-  let mantissa = value / 10 ** exponent
+  const exponent = Math.floor(SMath.log10(Math.abs(value)))
+  let mantissa = value / SMath.pow(10, exponent)
   let fixed = mantissa.toFixed(Math.max(0, digits - 1))
   // Rounding can push the mantissa to 10.
   if (Math.abs(Number(fixed)) >= 10) {

@@ -15,6 +15,7 @@ import {
   raoultNonVolatile,
 } from '@/lib/chem/raoult-law';
 import styles from './raoult-mixture-lab.module.css';
+import { SMath } from '@/lib/stable-math'
 
 type LabMode = 'volatile' | 'non-volatile';
 
@@ -750,8 +751,8 @@ export function RaoultMixtureLab({ reducedMotion }: SimulationProps) {
 
               {/* Living vapour spheres drifting gently */}
               {VAPOUR_DOT_POSITIONS.slice(0, visibleVapourCount).map((pt, i) => {
-                const dx = reducedMotion ? 0 : Math.sin(t * 1.4 + i * 1.9) * 4;
-                const dy = reducedMotion ? 0 : Math.cos(t * 1.2 + i * 2.2) * 3.5;
+                const dx = reducedMotion ? 0 : SMath.sin(t * 1.4 + i * 1.9) * 4;
+                const dy = reducedMotion ? 0 : SMath.cos(t * 1.2 + i * 2.2) * 3.5;
                 return (
                   <g key={`nv-vap-${i}`}>
                     <circle

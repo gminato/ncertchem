@@ -33,6 +33,7 @@ import {
   type ChartDomain,
   type DilutionScene,
 } from './dilution-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface DilutionConductivityProps {
   step: number
@@ -78,7 +79,7 @@ const MOLECULE_COUNT = ACETIC_ONE_IN
 function unitPosition(i: number, cx: number, cy: number, sx: number, sy: number): readonly [number, number] {
   const r = Math.sqrt((i + 0.5) / MOLE_UNITS)
   const theta = i * 2.39996
-  return [cx + sx * r * Math.cos(theta), cy + sy * r * Math.sin(theta)]
+  return [cx + sx * r * SMath.cos(theta), cy + sy * r * SMath.sin(theta)]
 }
 
 function ionCountOpacity(available: number, i: number): number {
@@ -183,8 +184,8 @@ export function DilutionConductivity({ step, reducedMotion }: DilutionConductivi
       <g opacity={cubeO} aria-hidden={cubeO < 0.05}>
         <ConductivityCell x={CELL.x} y={CELL.y} width={CELL.w} height={CELL.h} tint="clear" dimensions={false} />
         {CUBE_IONS.map(([fx, fy], i) => {
-          const dx = reducedMotion ? 0 : 2.5 * Math.sin(t * 1.4 + i * 1.7)
-          const dy = reducedMotion ? 0 : 2.5 * Math.cos(t * 1.1 + i)
+          const dx = reducedMotion ? 0 : 2.5 * SMath.sin(t * 1.4 + i * 1.7)
+          const dy = reducedMotion ? 0 : 2.5 * SMath.cos(t * 1.1 + i)
           return (
             <g key={i} opacity={ionCountOpacity(ionsAvailable, i)}>
               <circle
@@ -237,8 +238,8 @@ export function DilutionConductivity({ step, reducedMotion }: DilutionConductivi
         {unitsA.map(([u, v], i) => (
           <circle
             key={`a${i}`}
-            cx={beakerA.x + u * beakerA.w + (reducedMotion ? 0 : Math.sin(t * 1.2 + i) * 1.5)}
-            cy={beakerA.y + v * beakerA.h + (reducedMotion ? 0 : Math.cos(t * 1.3 + i) * 1.5)}
+            cx={beakerA.x + u * beakerA.w + (reducedMotion ? 0 : SMath.sin(t * 1.2 + i) * 1.5)}
+            cy={beakerA.y + v * beakerA.h + (reducedMotion ? 0 : SMath.cos(t * 1.3 + i) * 1.5)}
             r={4.5}
             fill="var(--ion-cation)"
           />
@@ -246,8 +247,8 @@ export function DilutionConductivity({ step, reducedMotion }: DilutionConductivi
         {unitsB.map(([u, v], i) => (
           <circle
             key={`b${i}`}
-            cx={beakerB.x + u * beakerB.w + (reducedMotion ? 0 : Math.sin(t * 1.2 + i) * 1.5)}
-            cy={beakerB.y + v * beakerB.h + (reducedMotion ? 0 : Math.cos(t * 1.3 + i) * 1.5)}
+            cx={beakerB.x + u * beakerB.w + (reducedMotion ? 0 : SMath.sin(t * 1.2 + i) * 1.5)}
+            cy={beakerB.y + v * beakerB.h + (reducedMotion ? 0 : SMath.cos(t * 1.3 + i) * 1.5)}
             r={4.5}
             fill="var(--ion-cation)"
           />

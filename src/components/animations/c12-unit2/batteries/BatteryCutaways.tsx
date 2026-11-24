@@ -16,6 +16,7 @@ import {
   ncertVoltageOf,
   reactionText,
 } from './battery-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface BatteryCutawaysProps {
   step: number
@@ -58,7 +59,7 @@ function Coating({ x, width, bottom, length, coverage }: { x: number; width: num
 
 /** An Ion that drifts sideways with the ambient clock, so the solution reads as moving. */
 function Drift({ x, y, span, phase, t, formula, charge, kind }: { x: number; y: number; span: number; phase: number; t: number; formula: string; charge: string; kind: 'cation' | 'anion' }) {
-  const dx = span * Math.sin(t * 0.6 + phase)
+  const dx = span * SMath.sin(t * 0.6 + phase)
   return <Ion x={x + dx} y={y} kind={kind} formula={formula} charge={charge} fontSize={14} />
 }
 

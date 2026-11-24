@@ -1,5 +1,6 @@
 import { titrationMoles, titrationRatio, unknownFe2Molarity, type OxidantKey } from './dblock'
 import { formatHalfUp } from './electroplating'
+import { SMath } from '@/lib/stable-math'
 
 /** One burette step in the Oxidant Titration Lab (0.01 mL, one increment). */
 export const DROP_ML = 0.01
@@ -59,11 +60,11 @@ export function reactedMoles(args: {
 /** A mole amount as "2.50 × 10⁻⁴ mol" (3 significant figures, half-up, real superscripts). */
 export function formatMoles(mol: number): string {
   if (mol === 0) return '0 mol'
-  let exp = Math.floor(Math.log10(Math.abs(mol)))
-  let mantissa = formatHalfUp(mol / 10 ** exp, 2)
+  let exp = Math.floor(SMath.log10(Math.abs(mol)))
+  let mantissa = formatHalfUp(mol / SMath.pow(10, exp), 2)
   if (Math.abs(Number(mantissa)) >= 10) {
     exp += 1
-    mantissa = formatHalfUp(mol / 10 ** exp, 2)
+    mantissa = formatHalfUp(mol / SMath.pow(10, exp), 2)
   }
   const expText = String(exp)
     .split('')

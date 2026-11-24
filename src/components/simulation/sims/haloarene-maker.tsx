@@ -5,6 +5,7 @@ import { BenzeneRing } from '@/components/organic'
 import { Segmented } from '@/components/controls'
 import { haloareneOutcome, startSpecies, type HaloOutcome, type HaloProduct, type RouteId, type StartId } from '@/lib/chem/haloarene-maker'
 import styles from './haloarene-maker.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const START_OPTIONS = [
   { value: 'benzene', label: 'Benzene' },
@@ -55,11 +56,11 @@ function wrap(text: string, width: number): string[] {
 }
 
 function Arrow({ x1, y1, x2, y2, dashed = false }: { x1: number; y1: number; x2: number; y2: number; dashed?: boolean }) {
-  const angle = Math.atan2(y2 - y1, x2 - x1)
+  const angle = SMath.atan2(y2 - y1, x2 - x1)
   const head = 14
   const spread = 0.42
-  const hx = (a: number) => x2 - head * Math.cos(angle + a)
-  const hy = (a: number) => y2 - head * Math.sin(angle + a)
+  const hx = (a: number) => x2 - head * SMath.cos(angle + a)
+  const hy = (a: number) => y2 - head * SMath.sin(angle + a)
   return (
     <g className={styles.arrow}>
       <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={3} strokeDasharray={dashed ? '7 6' : undefined} />

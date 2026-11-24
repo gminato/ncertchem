@@ -35,6 +35,7 @@ import { parseSmiles } from '@/lib/chem/molecule-parse'
 import { speciesLabel } from '@/lib/chem/species-labels'
 import { ARROW_PUSHER_STEPS } from './arrow-pusher-steps'
 import styles from './arrow-pusher.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** Pixels per bond in the stage. */
 const SCALE = 70
@@ -92,8 +93,8 @@ function sourcePoint(step: PushStep, atoms: Point[], src: ArrowSource, target: n
   const count = lonePairCount(atom.element, atom.charge ?? 0, bondOrderSum, atom.hCount ?? 0, atom.radical ?? 0)
   const angles = lonePairAngles(frame.points, frame.adj, k, count)
   const p = atoms[src.atom]
-  const toTarget = Math.atan2(atoms[target].y - p.y, atoms[target].x - p.x)
-  const facing = angles.reduce((best, a) => (Math.cos(a - toTarget) > Math.cos(best - toTarget) ? a : best), angles[0] ?? toTarget)
+  const toTarget = SMath.atan2(atoms[target].y - p.y, atoms[target].x - p.x)
+  const facing = angles.reduce((best, a) => (SMath.cos(a - toTarget) > SMath.cos(best - toTarget) ? a : best), angles[0] ?? toTarget)
   return lonePairPoint(p, facing, 0.64 * SCALE + 6)
 }
 

@@ -4,6 +4,7 @@ import { useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
 import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
 import { Particle, RateMeter, ReactionBox, Stopwatch } from '@/components/vocab'
 import { particleCount, placeParticles, getRateLawStepState, K_LABEL, PARTICLE_SLOTS, type RateLawStepState } from './ratelaw-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface RateLawInitialRatesProps {
   step: number
@@ -35,7 +36,7 @@ function Vessel({
   state, noConc, o2Conc, rate, time, reducedMotion,
 }: { state: RateLawStepState; noConc: number; o2Conc: number; rate: number; time: number; reducedMotion: boolean }) {
   const { no, o2 } = placeParticles(particleCount(noConc), particleCount(o2Conc))
-  const bobAt = (i: number) => (reducedMotion ? 0 : Math.sin(time * 1.6 + i * 1.7) * BOB)
+  const bobAt = (i: number) => (reducedMotion ? 0 : SMath.sin(time * 1.6 + i * 1.7) * BOB)
 
   return (
     <g>

@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Pure helpers for the electrochemistry drawing set. No React here, so every
  * rule (needle angles, flow positions, bridge curves) can be unit tested.
@@ -15,7 +17,7 @@ export const frac = (v: number) => v - Math.floor(v)
 
 /** Deterministic pseudo-random value in [0, 1) from an integer seed. Never Math.random. */
 export function hash01(seed: number): number {
-  return frac(Math.sin(seed * 12.9898 + 78.233) * 43758.5453)
+  return frac(SMath.sin(seed * 12.9898 + 78.233) * 43758.5453)
 }
 
 /**
@@ -97,7 +99,7 @@ export function pointAlong(points: readonly Point[], f: number): Placed {
   const b = points[i]
   const segLen = acc[i] - acc[i - 1] || 1
   const k = clamp01((target - acc[i - 1]) / segLen)
-  const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
+  const angle = (SMath.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, angle }
 }
 

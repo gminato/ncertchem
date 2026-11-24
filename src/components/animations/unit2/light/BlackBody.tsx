@@ -16,6 +16,7 @@ import {
   plotFractionY,
 } from './black-body-steps'
 import styles from './light.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface BlackBodyProps {
   step: number
@@ -76,7 +77,7 @@ function Frame() {
       <line x1={PLOT.left} x2={PLOT.left} y1={PLOT.top} y2={PLOT.bottom} className={styles.axis} />
       <line x1={PLOT.left} x2={PLOT.right} y1={PLOT.bottom} y2={PLOT.bottom} className={styles.axis} />
       {Y_TICK_EXPONENTS.map((exp) => {
-        const y = plotY(Math.pow(10, exp))
+        const y = plotY(SMath.pow(10, exp))
         return (
           <g key={`y-${exp}`}>
             <line x1={PLOT.left - 6} x2={PLOT.left} y1={y} y2={y} className={styles.axis} />

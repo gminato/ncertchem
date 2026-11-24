@@ -15,6 +15,7 @@ import {
   type Particle,
 } from './states-particles'
 import styles from './StatesOfMatter.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const T_MIN = -50
 const T_MAX = 150
@@ -164,10 +165,10 @@ function drawFrame(canvas: HTMLCanvasElement, particles: Particle[], tC: number)
     const hDist = OH_BOND * k
     const h1a = p.angle + HALF_ANGLE
     const h2a = p.angle - HALF_ANGLE
-    const h1x = ox + hDist * Math.cos(h1a)
-    const h1y = oy + hDist * Math.sin(h1a)
-    const h2x = ox + hDist * Math.cos(h2a)
-    const h2y = oy + hDist * Math.sin(h2a)
+    const h1x = ox + hDist * SMath.cos(h1a)
+    const h1y = oy + hDist * SMath.sin(h1a)
+    const h2x = ox + hDist * SMath.cos(h2a)
+    const h2y = oy + hDist * SMath.sin(h2a)
 
     for (const [hx, hy] of [
       [h1x, h1y],

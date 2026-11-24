@@ -167,7 +167,7 @@ describe('transformK (Table 6.4)', () => {
   })
 
   it('takes the n-th root when coefficients are divided by n', () => {
-    expect(transformK(46.4, { divideBy: 2 })).toBeCloseTo(Math.sqrt(46.4), 12)
+    expect(transformK(46.4, { divideBy: 2 })).toBeCloseTo(Math.sqrt(46.4), 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
   })
 
   it('rejects a non-positive K or a multiplier below 1', () => {

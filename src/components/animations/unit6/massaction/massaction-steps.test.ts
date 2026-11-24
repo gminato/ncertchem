@@ -44,6 +44,6 @@ describe('mass-action data (Section 6.3)', () => {
     const [reverse, doubled, halved] = relatedConstants(k)
     expect(reverse.value).toBeCloseTo(1 / k, 12)
     expect(doubled.value).toBeCloseTo(k * k, 6)
-    expect(halved.value).toBeCloseTo(Math.sqrt(k), 12)
+    expect(halved.value).toBeCloseTo(Math.sqrt(k), 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
   })
 })

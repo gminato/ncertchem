@@ -35,6 +35,7 @@ import {
   rateAt,
   type FirstOrderMode,
 } from './firstorder-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface FirstOrderPlotsProps {
   /** 0-based Step index from Scrolly. */
@@ -219,8 +220,8 @@ function Flask({ time }: { time: number }) {
       <ReactionBox x={BOX.x} y={BOX.y} width={BOX.width} height={BOX.height} radius={16}>
         {tones.map((tone, i) => {
           const [px, py] = SLOTS[i]
-          const jx = 2.5 * Math.sin(time * 1.3 + i * 1.7)
-          const jy = 2.5 * Math.cos(time * 1.1 + i * 2.3)
+          const jx = 2.5 * SMath.sin(time * 1.3 + i * 1.7)
+          const jy = 2.5 * SMath.cos(time * 1.1 + i * 2.3)
           return <Particle key={i} x={px + jx} y={py + jy} r={SLOT_R} tone={tone} />
         })}
       </ReactionBox>

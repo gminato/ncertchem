@@ -11,6 +11,7 @@ import { estimateBondLength } from './bond-parameters'
 import { hybridDirections, sCharacter } from './hybridisation'
 import type { MolGraph } from './molecule-graph'
 import { hybridisation, neighbours } from './molecule-parse'
+import { SMath } from '@/lib/stable-math'
 
 /** The three hybrids of carbon in this Section. */
 export type CarbonHybrid = 'sp3' | 'sp2' | 'sp'
@@ -53,7 +54,7 @@ const CH_SCENE_LENGTH = 1.1
 export function idealBondAngle(hybrid: CarbonHybrid): number {
   const [a, b] = hybridDirections(hybrid)
   const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-  const degrees = (Math.acos(Math.max(-1, Math.min(1, dot))) * 180) / Math.PI
+  const degrees = (SMath.acos(Math.max(-1, Math.min(1, dot))) * 180) / Math.PI
   return Math.round(degrees * 10) / 10
 }
 
@@ -104,7 +105,7 @@ export function angleDeg(a: ScenePoint, b: ScenePoint, c: ScenePoint): number {
   const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
   const lu = Math.hypot(u[0], u[1], u[2])
   const lv = Math.hypot(v[0], v[1], v[2])
-  return (Math.acos(Math.max(-1, Math.min(1, dot / (lu * lv)))) * 180) / Math.PI
+  return (SMath.acos(Math.max(-1, Math.min(1, dot / (lu * lv)))) * 180) / Math.PI
 }
 
 /** Position of an atom in a scene, by id. @throws {RangeError} if the id is not in the scene. */
@@ -133,8 +134,8 @@ export function methaneScene(): ShapeScene {
  */
 export function ethyleneScene(): ShapeScene {
   const half = carbonCarbonLengthPm(2) * SCENE_UNITS_PER_PM / 2
-  const c = Math.cos(Math.PI / 3)
-  const s = Math.sin(Math.PI / 3)
+  const c = SMath.cos(Math.PI / 3)
+  const s = SMath.sin(Math.PI / 3)
   return {
     atoms: [
       { id: 'C1', element: 'C', position: [-half, 0, 0] },

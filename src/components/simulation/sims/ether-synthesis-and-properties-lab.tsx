@@ -34,6 +34,7 @@ import {
 } from '@/lib/chem/c12-u7-s11-ethers'
 import { parseSmiles } from '@/lib/chem/molecule-parse'
 import styles from './ether-synthesis-and-properties-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type LabMode = 'synthesis' | 'properties'
 
@@ -86,7 +87,7 @@ const VB_H = 416
 function MiniPhenylRing({ cx, cy, r = 28 }: { cx: number; cy: number; r?: number }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
     const a = ((-90 + 60 * i) * Math.PI) / 180
-    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`
+    return `${(cx + r * SMath.cos(a)).toFixed(1)},${(cy + r * SMath.sin(a)).toFixed(1)}`
   }).join(' ')
   return (
     <g>

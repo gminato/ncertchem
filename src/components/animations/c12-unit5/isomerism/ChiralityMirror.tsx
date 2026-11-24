@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { chiralityStepVisual } from './isomer-steps'
 import { OctahedralComplex, TONE, type ChelateArcSpec, type LigandStyle } from './ComplexDiagrams'
+import { SMath } from '@/lib/stable-math'
 
 export interface ChiralityMirrorProps {
   step: number
@@ -187,8 +188,8 @@ function PolarimeterCell({
   const cy = 266
   const r = 46
   const rad = ((angleDeg - 90) * Math.PI) / 180
-  const dx = Math.cos(rad) * (r - 8)
-  const dy = Math.sin(rad) * (r - 8)
+  const dx = SMath.cos(rad) * (r - 8)
+  const dy = SMath.sin(rad) * (r - 8)
   return (
     <g>
       <rect x={cx - 76} y={144} width={152} height={248} rx={12} fill={TONE.raised} stroke={TONE.guide} strokeWidth={1.5} />

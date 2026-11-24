@@ -15,6 +15,7 @@ import {
 } from '@/lib/chem/e-g-k-converter'
 import { FARADAY } from '@/lib/chem/ncert-c12-unit2-tables'
 import styles from './e-g-k-converter.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const MINUS = '−'
 const SVG_W = 480
@@ -33,7 +34,7 @@ const VERDICT_TEXT: Record<Verdict, string> = {
 
 /** Formats a signed number with a true minus sign and no "−0". */
 function signed(value: number, decimals: number): string {
-  const tiny = Math.abs(value) < 0.5 * 10 ** -decimals
+  const tiny = Math.abs(value) < 0.5 * SMath.pow(10, -decimals)
   return (tiny ? 0 : value).toFixed(decimals).replace(/-/g, MINUS)
 }
 

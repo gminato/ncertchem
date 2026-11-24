@@ -16,6 +16,7 @@ import {
   type LadderCell,
   type RadiusPoint,
 } from './actinoid-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface ActinoidComparisonProps {
   /** 0-based Step index from Scrolly. */
@@ -266,7 +267,7 @@ function RadialStep() {
   const curve = (cx: number, r0: number, s: number) => {
     let d = ''
     for (let r = 0; r <= 240; r += 2) {
-      const amp = 130 * Math.exp(-((r - r0) ** 2) / (2 * s * s))
+      const amp = 130 * SMath.exp(-((r - r0) ** 2) / (2 * s * s))
       d += `${r === 0 ? 'M' : 'L'}${cx + r} ${BASE - amp} `
     }
     return d

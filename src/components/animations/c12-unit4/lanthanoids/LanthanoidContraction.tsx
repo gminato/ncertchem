@@ -16,6 +16,7 @@ import {
   radiusFallPm,
   type LnColumn,
 } from './lanthanoid-steps'
+import { SMath } from '@/lib/stable-math'
 
 /** Steps are cut, not tweened, so there is no motion to reduce: reducedMotion is not needed. */
 export interface LanthanoidContractionProps {
@@ -208,10 +209,10 @@ function RadiusStep() {
 function Pull({ cx, cy, Z }: { cx: number; cy: number; Z: number }) {
   // The outer electron sits on the 6s/5d shell, at this angle from the nucleus.
   const angle = (-50 * Math.PI) / 180
-  const ex = cx + 118 * Math.cos(angle)
-  const ey = cy + 118 * Math.sin(angle)
-  const nx = cx + 24 * Math.cos(angle)
-  const ny = cy + 24 * Math.sin(angle)
+  const ex = cx + 118 * SMath.cos(angle)
+  const ey = cy + 118 * SMath.sin(angle)
+  const nx = cx + 24 * SMath.cos(angle)
+  const ny = cy + 24 * SMath.sin(angle)
   const width = 1.6 + (Z - 57) * 0.2
   const ux = nx - ex
   const uy = ny - ey
@@ -243,7 +244,7 @@ function ShieldPanel({ symbol, cx, cy, r }: { symbol: string; cx: number; cy: nu
       </text>
       <circle cx={cx} cy={cy} r={118} fill="none" stroke={GREY_STROKE} strokeWidth={1.2} strokeDasharray="5 6" />
       <circle cx={cx} cy={cy} r={r} fill={LN} fillOpacity={0.12} stroke={LN} strokeWidth={1.6} />
-      <circle cx={cx + r * Math.cos(electronAngle)} cy={cy + r * Math.sin(electronAngle)} r={5} fill={ELECTRON} />
+      <circle cx={cx + r * SMath.cos(electronAngle)} cy={cy + r * SMath.sin(electronAngle)} r={5} fill={ELECTRON} />
       <text x={cx} y={cy - r - 6} textAnchor="middle" fontSize={14} fill={MUTED}>
         4f
       </text>

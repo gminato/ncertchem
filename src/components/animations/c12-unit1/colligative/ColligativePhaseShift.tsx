@@ -17,6 +17,7 @@ import {
   solveBoilingU,
   solveFreezingU,
 } from './colligative-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface ColligativePhaseShiftProps {
   step: number
@@ -131,8 +132,8 @@ function FrostCrystal({ cx, cy, r, opacity }: { cx: number; cy: number; r: numbe
     <g opacity={opacity} stroke="var(--coolant)" strokeWidth={1.5} strokeLinecap="round">
       {angles.map((deg) => {
         const rad = (deg * Math.PI) / 180
-        const dx = Math.cos(rad) * r
-        const dy = Math.sin(rad) * r
+        const dx = SMath.cos(rad) * r
+        const dy = SMath.sin(rad) * r
         return <line key={deg} x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} />
       })}
       <circle cx={cx} cy={cy} r={1.8} fill="var(--coolant)" stroke="none" />
@@ -182,7 +183,7 @@ export function ColligativePhaseShift({ step, reducedMotion }: ColligativePhaseS
   // Pure solvent liquid curve runs from T_f^0 up to plot ceiling
   const pureMaxU =
     PURE_BOILING_U +
-    (Math.log(P_MAX / ATM_PRESSURE_V) / Math.log(1 / PURE_FREEZING_V)) *
+    (SMath.log(P_MAX / ATM_PRESSURE_V) / SMath.log(1 / PURE_FREEZING_V)) *
       (PURE_BOILING_U - PURE_FREEZING_U)
   const pureLiquidPath = buildPath(PURE_FREEZING_U, pureMaxU, 44, pureVapourPressure)
 
@@ -190,7 +191,7 @@ export function ColligativePhaseShift({ step, reducedMotion }: ColligativePhaseS
   const solMaxU = Math.min(
     0.97,
     uB +
-      (Math.log(P_MAX / ATM_PRESSURE_V) / Math.log(1 / PURE_FREEZING_V)) *
+      (SMath.log(P_MAX / ATM_PRESSURE_V) / SMath.log(1 / PURE_FREEZING_V)) *
         (PURE_BOILING_U - PURE_FREEZING_U)
   )
   const solutionPath = showSolution
@@ -212,8 +213,8 @@ export function ColligativePhaseShift({ step, reducedMotion }: ColligativePhaseS
 
   const showBoilFlame = index === 2
   const showFrost = index === 3
-  const flameScale = reducedMotion ? 1 : 1 + 0.09 * Math.sin(t * 7.5)
-  const pulseR = reducedMotion ? 9 : 8.5 + 3 * Math.sin(t * 3.2)
+  const flameScale = reducedMotion ? 1 : 1 + 0.09 * SMath.sin(t * 7.5)
+  const pulseR = reducedMotion ? 9 : 8.5 + 3 * SMath.sin(t * 3.2)
 
   // Prevent tick overlap during early transition
   const xLabelTf = Math.min(xF, xF0 - 28)
@@ -442,7 +443,7 @@ export function ColligativePhaseShift({ step, reducedMotion }: ColligativePhaseS
             const yTop = mapY(pureVapourPressure(uSample))
             const yBot = mapY(solutionVapourPressure(uSample, alpha))
             if (yBot - yTop < 14) return null
-            const bob = reducedMotion ? 0 : Math.sin(t * 2.8 + idx * 0.8) * 2
+            const bob = reducedMotion ? 0 : SMath.sin(t * 2.8 + idx * 0.8) * 2
             return (
               <line
                 key={uSample}
@@ -855,19 +856,19 @@ export function ColligativePhaseShift({ step, reducedMotion }: ColligativePhaseS
               cx={THERM_X - 32}
               cy={THERM_BULB_Y + 8}
               r={8}
-              opacity={reducedMotion ? 0.85 : 0.55 + 0.35 * Math.sin(t * 3.0)}
+              opacity={reducedMotion ? 0.85 : 0.55 + 0.35 * SMath.sin(t * 3.0)}
             />
             <FrostCrystal
               cx={THERM_X + 34}
               cy={THERM_BULB_Y + 6}
               r={7.5}
-              opacity={reducedMotion ? 0.85 : 0.55 + 0.35 * Math.sin(t * 3.0 + 2.1)}
+              opacity={reducedMotion ? 0.85 : 0.55 + 0.35 * SMath.sin(t * 3.0 + 2.1)}
             />
             <FrostCrystal
               cx={THERM_X}
               cy={THERM_BULB_Y + 38}
               r={8.5}
-              opacity={reducedMotion ? 0.85 : 0.55 + 0.35 * Math.sin(t * 3.0 + 4.2)}
+              opacity={reducedMotion ? 0.85 : 0.55 + 0.35 * SMath.sin(t * 3.0 + 4.2)}
             />
           </g>
         )}

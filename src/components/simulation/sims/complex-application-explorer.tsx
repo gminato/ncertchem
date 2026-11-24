@@ -15,6 +15,7 @@ import {
 } from '@/lib/chem/complex-application-explorer'
 import type { SimulationProps } from '../registry'
 import styles from './complex-application-explorer.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type Mode = 'explore' | 'quiz'
 
@@ -105,8 +106,8 @@ function EntityDiagram({ use, hidden }: { use: ExplorerUse; hidden: boolean }) {
           <circle cx={cx} cy={cy} r={34} fill="none" stroke={tone.fill} strokeWidth={3} opacity={0.65} />
           {[0, 90, 180, 270].map((deg) => {
             const rad = (deg * Math.PI) / 180
-            const nx = cx + 34 * Math.cos(rad)
-            const ny = cy + 34 * Math.sin(rad)
+            const nx = cx + 34 * SMath.cos(rad)
+            const ny = cy + 34 * SMath.sin(rad)
             return (
               <g key={deg}>
                 <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="var(--fg-muted)" strokeWidth={1.6} strokeDasharray="3 3" />

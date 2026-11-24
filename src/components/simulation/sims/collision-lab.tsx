@@ -16,6 +16,7 @@ import {
 } from '@/lib/chem/collision-box'
 import { GAS_CONSTANT_J, fractionAboveEa, formatSci } from '@/lib/chem/kinetics'
 import styles from './collision-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** The box and the plot, in their own SVG units. The box fills the stage; labels sit outside it. */
 const BOX = { x: 10, y: 10, width: 580, height: 300, radius: 14 }
@@ -45,10 +46,10 @@ function reactiveArc(cx: number, cy: number, R: number, axis: number, P: number)
   const a0 = axis - Math.PI * P
   const a1 = axis + Math.PI * P
   const large = P > 0.5 ? 1 : 0
-  const x0 = cx + R * Math.cos(a0)
-  const y0 = cy + R * Math.sin(a0)
-  const x1 = cx + R * Math.cos(a1)
-  const y1 = cy + R * Math.sin(a1)
+  const x0 = cx + R * SMath.cos(a0)
+  const y0 = cy + R * SMath.sin(a0)
+  const x1 = cx + R * SMath.cos(a1)
+  const y1 = cy + R * SMath.sin(a1)
   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`
 }
 
@@ -131,7 +132,7 @@ export function CollisionLab({ reducedMotion }: SimulationProps) {
   const bins = box.abBins
   const binDensity = (i: number) => (box.ab > 0 ? bins[i] / (box.ab * BIN_WIDTH) : 0)
   const aOnPlot = aRT <= X_MAX
-  const expCurve = (x: number) => Math.exp(-x)
+  const expCurve = (x: number) => SMath.exp(-x)
   const aText = aRT.toFixed(2)
   const liveAb = box.ab >= 500 ? `more than ${count(Math.floor(box.ab / 500) * 500)}` : count(box.ab)
   const live =
@@ -214,7 +215,7 @@ export function CollisionLab({ reducedMotion }: SimulationProps) {
             yTitle="fraction per unit E/RT"
           >
             <PlotCurve fn={expCurve} from={0} to={X_MAX} tone="neutral" />
-            <PlotCurve fn={(x) => P * Math.exp(-x)} from={0} to={X_MAX} tone="catalyst" dashed />
+            <PlotCurve fn={(x) => P * SMath.exp(-x)} from={0} to={X_MAX} tone="catalyst" dashed />
             {aOnPlot && <PlotShade fn={expCurve} from={aRT} to={X_MAX} tone="accent" opacity={0.35} />}
             {aOnPlot && <PlotLine from={{ x: aRT, y: 0 }} to={{ x: aRT, y: 1.05 }} tone="accent" dashed />}
             {bins.map((c, i) =>

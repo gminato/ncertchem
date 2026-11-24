@@ -1,6 +1,7 @@
 import { cellPotential, electrodePotential, hydrogenElectrodePotential, nernstLog10Slope, reactionQuotient } from '@/lib/chem/nernst'
 import { standardCellPotential } from '@/lib/chem/electrochemical-cell'
 import { NCERT_STANDARD_POTENTIALS } from '@/lib/chem/ncert-c12-unit2-tables'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * Deterministic target state for each Scrolly step of Section 2.3 (Nernst equation).
@@ -44,17 +45,17 @@ export const E0_NI_AG = standardCellPotential(E0_AG, E0_NI)
 
 /** E(Cu²⁺/Cu) at the given log10 concentration; n = 2. */
 export function cuElectrodePotential(logCu: number): number {
-  return electrodePotential(E0_CU, 2, 10 ** logCu)
+  return electrodePotential(E0_CU, 2, SMath.pow(10, logCu))
 }
 
 /** Daniell cell EMF for [Zn²⁺]/[Cu²⁺] given in log10 form; n = 2. */
 export function daniellPotential(logZn: number, logCu: number): number {
-  return cellPotential(E0_DANIELL, 2, 10 ** (logZn - logCu))
+  return cellPotential(E0_DANIELL, 2, SMath.pow(10, (logZn - logCu)))
 }
 
 /** Q = [Ni²⁺]/[Ag⁺]² for the Ni | Ag cell, from log10 concentrations. */
 export function niAgReactionQuotient(logNi: number, logAg: number): number {
-  return reactionQuotient([{ value: 10 ** logNi, power: 1 }], [{ value: 10 ** logAg, power: 2 }])
+  return reactionQuotient([{ value: SMath.pow(10, logNi), power: 1 }], [{ value: SMath.pow(10, logAg), power: 2 }])
 }
 
 /** Ni | Ag cell EMF; n = 2. */
@@ -81,7 +82,7 @@ export const NERNST_CAPTION_VALUES = {
   cuDilute: fmtNum(cuElectrodePotential(-4), 3), // 0.222
   decadeShift: fmtNum(nernstLog10Slope(2), 4), // 0.0295
   daniellStandard: fmtNum(E0_DANIELL, 2), // 1.10
-  daniellQ: fmtNum(10 ** (-2), 3), // 0.010
+  daniellQ: fmtNum(SMath.pow(10, (-2)), 3), // 0.010
   daniellPotentialAtQ: fmtNum(daniellPotential(-2, 0), 2), // 1.16
   niAgStandard: fmtNum(E0_NI_AG, 2), // 1.05
   niAgQ: fmtNum(niAgReactionQuotient(-1, -2), 0), // 1000

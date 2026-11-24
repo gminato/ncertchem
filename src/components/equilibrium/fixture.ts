@@ -5,6 +5,7 @@ import type { IceCell } from './IceTable'
 import type { PHMarker } from './PHScale'
 import type { SolubilityIon } from './SolubilityBeaker'
 import type { VesselSpecies } from './SealedVessel'
+import { SMath } from '@/lib/stable-math'
 
 /** An italic symbol for HTML text (the .sym class). */
 const sym = (text: string): ReactNode => createElement('span', { className: 'sym' }, text)
@@ -24,14 +25,14 @@ const SAMPLE_T = Array.from({ length: 41 }, (_, i) => i * 0.25)
 
 /** Reactants only: H₂ and I₂ fall to their equilibrium values while HI rises. */
 export const HI_FROM_REACTANTS: TimePoint[][] = [
-  SAMPLE_T.map((t) => [t, H2_EQ + (1 - H2_EQ) * Math.exp(-RATE * t)] as TimePoint),
-  SAMPLE_T.map((t) => [t, HI_EQ * (1 - Math.exp(-RATE * t))] as TimePoint),
+  SAMPLE_T.map((t) => [t, H2_EQ + (1 - H2_EQ) * SMath.exp(-RATE * t)] as TimePoint),
+  SAMPLE_T.map((t) => [t, HI_EQ * (1 - SMath.exp(-RATE * t))] as TimePoint),
 ]
 
 /** Products only: HI falls and H₂ and I₂ rise to the same equilibrium. */
 export const HI_FROM_PRODUCTS: TimePoint[][] = [
-  SAMPLE_T.map((t) => [t, H2_EQ * (1 - Math.exp(-RATE * t))] as TimePoint),
-  SAMPLE_T.map((t) => [t, HI_EQ + (2 - HI_EQ) * Math.exp(-RATE * t)] as TimePoint),
+  SAMPLE_T.map((t) => [t, H2_EQ * (1 - SMath.exp(-RATE * t))] as TimePoint),
+  SAMPLE_T.map((t) => [t, HI_EQ + (2 - HI_EQ) * SMath.exp(-RATE * t)] as TimePoint),
 ]
 
 const H2_IN = { id: 'h2', label: symSvg('[H₂]'), color: 'var(--accent)' }

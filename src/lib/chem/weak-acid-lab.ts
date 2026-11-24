@@ -5,6 +5,7 @@
  */
 
 import { kw, polyprotic, weakAcid, weakBase } from './acid-base'
+import { SMath } from '@/lib/stable-math'
 
 /** The approximation x ≪ c is accepted while the approximate ionised fraction is below 5 %. */
 export const APPROXIMATION_LIMIT = 0.05
@@ -54,15 +55,15 @@ export function weakAcidReport(c: number, ka: number): WeakAcidReport {
   return {
     c,
     ka,
-    pKa: -Math.log10(ka),
+    pKa: -SMath.log10(ka),
     alpha: exact.alpha,
     hConc: x,
     pH: exact.pH,
     hApprox,
-    pHApprox: -Math.log10(hApprox),
+    pHApprox: -SMath.log10(hApprox),
     alphaApprox,
     approximationHolds: alphaApprox < APPROXIMATION_LIMIT,
-    pHError: exact.pH + Math.log10(hApprox),
+    pHError: exact.pH + SMath.log10(hApprox),
     ice: {
       initial: { HA: c, H3O: 0, A: 0 },
       change: { HA: -x, H3O: x, A: x },
@@ -96,11 +97,11 @@ export function weakBaseReport(c: number, kb: number): WeakBaseReport {
   const exact = weakBase(c, kb)
   const ohApprox = Math.sqrt(kb * c)
   const alphaApprox = Math.sqrt(kb / c)
-  const pHApprox = -Math.log10(kw() / ohApprox)
+  const pHApprox = -SMath.log10(kw() / ohApprox)
   return {
     c,
     kb,
-    pKb: -Math.log10(kb),
+    pKb: -SMath.log10(kb),
     alpha: exact.alpha,
     ohConc: exact.ohConc,
     pH: exact.pH,
@@ -154,7 +155,7 @@ export function weakPHCurve(kind: 'acid' | 'base', k: number, logCMin: number, l
   const points: WeakPHCurvePoint[] = []
   for (let i = 0; i < samples; i++) {
     const logC = logCMin + ((logCMax - logCMin) * i) / (samples - 1)
-    const c = 10 ** logC
+    const c = SMath.pow(10, logC)
     if (kind === 'acid') {
       const r = weakAcidReport(c, k)
       points.push({ logC, pH: r.pH, pHApprox: r.pHApprox })

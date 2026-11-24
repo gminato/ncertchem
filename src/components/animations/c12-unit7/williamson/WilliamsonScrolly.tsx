@@ -10,6 +10,7 @@ import {
   clampStep,
 } from '../ether-svg-helpers'
 import { WILLIAMSON_GRAPHS, WILLIAMSON_STEPS } from './williamson-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface WilliamsonScrollyProps {
   step: number
@@ -23,7 +24,7 @@ const H = 472
 function PhenylHexagon({ cx, cy, r = 34 }: { cx: number; cy: number; r?: number }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
     const a = ((-90 + 60 * i) * Math.PI) / 180
-    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`
+    return `${(cx + r * SMath.cos(a)).toFixed(1)},${(cy + r * SMath.sin(a)).toFixed(1)}`
   }).join(' ')
   return (
     <g>

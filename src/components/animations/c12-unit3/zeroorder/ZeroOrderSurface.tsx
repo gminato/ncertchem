@@ -23,6 +23,7 @@ import {
   idealConc,
   realConc,
 } from './zeroorder-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface ZeroOrderSurfaceProps {
   step: number
@@ -115,8 +116,8 @@ export function ZeroOrderSurface({ step, reducedMotion }: ZeroOrderSurfaceProps)
         {gasShown.map((p, i) => (
           <Particle
             key={i}
-            x={p.x + 4 * Math.sin(t * 0.9 + i * 1.7)}
-            y={p.y + 3 * Math.cos(t * 1.3 + i * 2.1)}
+            x={p.x + 4 * SMath.sin(t * 0.9 + i * 1.7)}
+            y={p.y + 3 * SMath.cos(t * 1.3 + i * 2.1)}
             r={NH3_R}
             tone="reactant"
           />

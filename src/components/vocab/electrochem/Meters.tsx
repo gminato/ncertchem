@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react'
 import { needleAngle, type Point } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 export interface MeterProps extends React.SVGAttributes<SVGGElement> {
   /** Centre of the meter body, in the parent's coordinates. */
@@ -74,8 +75,8 @@ export const Meter = forwardRef<SVGGElement, MeterProps>(function Meter(
   const cy = y + height * 0.04
   const radius = Math.min(width, height) * 0.36
   const toXY = (deg: number, r: number) => ({
-    x: cx + r * Math.sin((deg * Math.PI) / 180),
-    y: cy - r * Math.cos((deg * Math.PI) / 180),
+    x: cx + r * SMath.sin((deg * Math.PI) / 180),
+    y: cy - r * SMath.cos((deg * Math.PI) / 180),
   })
   const majors = 4
   const ticks = Array.from({ length: majors + 1 }, (_, i) => -span / 2 + (i / majors) * span)

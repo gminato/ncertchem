@@ -1,4 +1,5 @@
 import React, { forwardRef, useMemo } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 export interface EMWaveProps extends Omit<React.SVGAttributes<SVGGElement>, 'children'> {
   /** Where the propagation axis starts, in SVG units. */
@@ -48,7 +49,7 @@ export function emWavePaths({
 
   for (let i = 0; i <= count; i++) {
     const s = (i / count) * length
-    const wave = Math.sin(k * s + phase)
+    const wave = SMath.sin(k * s + phase)
     const cmd = i === 0 ? 'M' : 'L'
     const ex = x + s
     const ey = y - amplitude * wave

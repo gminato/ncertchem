@@ -1,4 +1,5 @@
 import { twoStepSeries } from './kinetics'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * Helpers for the two-step mechanism A → I → P (rate-determining step lab).
@@ -27,7 +28,7 @@ export function intermediatePeakTime(k1: number, k2: number): number {
   requirePositiveRate('k1', k1)
   requirePositiveRate('k2', k2)
   if (slowerStep(k1, k2) === 'equal') return 1 / k1
-  return Math.log(k2 / k1) / (k2 - k1)
+  return SMath.log(k2 / k1) / (k2 - k1)
 }
 
 /** The largest [I] reached and the time it happens, for a start of A0 mol L⁻¹ of A. */

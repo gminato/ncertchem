@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react'
 import { Electron } from '../Electron'
 import { flowFractions, pointAlong, type FlowDirection, type Point } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 export interface WireProps extends React.SVGAttributes<SVGGElement> {
   /** Corners of the wire, in the parent's coordinates. Dots run from the first point to the last when `direction` is forward. */
@@ -49,8 +50,8 @@ export const Wire = forwardRef<SVGGElement, WireProps>(function Wire(
   const mid = pointAlong(corners, 0.5)
   const sign = conventionalSign(direction)
   const rad = (mid.angle * Math.PI) / 180
-  const ux = Math.cos(rad) * sign
-  const uy = Math.sin(rad) * sign
+  const ux = SMath.cos(rad) * sign
+  const uy = SMath.sin(rad) * sign
   // Normal pointing "above" the wire, so the arrow sits clear of the stroke
   const nx = uy
   const ny = -ux

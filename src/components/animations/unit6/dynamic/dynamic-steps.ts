@@ -13,6 +13,7 @@ import {
   timeReaching,
   type ApproachRun,
 } from '@/lib/chem/approach-to-equilibrium'
+import { SMath } from '@/lib/stable-math'
 
 /** Concentration (mol L⁻¹) that the vessel draws with PARTICLES_AT_CONC particles. */
 export const PARTICLE_CONC = 0.04
@@ -69,7 +70,7 @@ export function deuteriumShare(deuteriumAtoms: number, hydrogenAtoms: number): n
 export function isotopologueFractions(p: number): [number, number, number, number] {
   if (!(p >= 0 && p <= 1)) throw new RangeError(`p must be between 0 and 1 (received ${p})`)
   const q = 1 - p
-  return [q ** 3, 3 * p * q * q, 3 * p * p * q, p ** 3]
+  return [SMath.pow(q, 3), 3 * p * q * q, 3 * p * p * q, SMath.pow(p, 3)]
 }
 
 const MMOL = 1000

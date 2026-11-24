@@ -7,6 +7,7 @@
 import { gibbsFromCellKJ, log10KFromE } from './electrochemical-cell'
 import { nernstLog10Slope } from './nernst'
 import { NCERT_STANDARD_POTENTIALS, T_REFERENCE_K, type StandardPotentialRow } from './ncert-c12-unit2-tables'
+import { SMath } from '@/lib/stable-math'
 
 export interface ConverterPreset {
   readonly id: string
@@ -151,11 +152,11 @@ export interface ScientificParts {
 /** Splits 10^log10 into a mantissa and an integer exponent, so any finite log10 is representable. */
 export function scientificFromLog10(log10: number, decimals = 2): ScientificParts {
   let exponent = Math.floor(log10)
-  let mantissa = 10 ** (log10 - exponent)
+  let mantissa = SMath.pow(10, (log10 - exponent))
   let text = mantissa.toFixed(decimals)
   if (Number(text) >= 10) {
     exponent += 1
-    mantissa = 10 ** (log10 - exponent)
+    mantissa = SMath.pow(10, (log10 - exponent))
     text = mantissa.toFixed(decimals)
   }
   return { mantissa: text, exponent }

@@ -10,6 +10,7 @@ import { mulberry32 } from '@/lib/chem/orbital-density'
 import { formatSig, twoStepSeries } from '@/lib/chem/kinetics'
 import { intermediatePeak, slowerStep } from '@/lib/chem/rate-determining-step'
 import styles from './rate-determining-step-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** Starting concentration of A, mol L⁻¹. Fixed, so the Prose and the lab use the same value. */
 const A0 = 1
@@ -89,8 +90,8 @@ export function RateDeterminingStepLab({ reducedMotion }: SimulationProps) {
     return (
       <ReactionBox x={BOX_X[index]} y={BOX_Y} width={BOX_W} height={BOX_H}>
         {SLOTS.slice(0, count).map((s, i) => {
-          const dx = reducedMotion ? 0 : Math.sin(wobble * 1.3 + i * 1.7) * 1.2
-          const dy = reducedMotion ? 0 : Math.cos(wobble * 1.1 + i * 2.3) * 1.2
+          const dx = reducedMotion ? 0 : SMath.sin(wobble * 1.3 + i * 1.7) * 1.2
+          const dy = reducedMotion ? 0 : SMath.cos(wobble * 1.1 + i * 2.3) * 1.2
           return <Particle key={i} x={s.x + dx} y={s.y + dy} r={DOT_R} tone={tone} />
         })}
       </ReactionBox>

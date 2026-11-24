@@ -16,6 +16,7 @@ import {
   type Bounds,
   type Point,
 } from './collision-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface CollisionOrientationProps {
   /** 0-based Step index from the Scrolly. */
@@ -265,7 +266,7 @@ function RateFactor({ t }: { t: number }) {
       const x = DOT_X0 + col * DOT_SPACING
       const y = rowY + line * DOT_SPACING
       const isLit = lit.includes(k)
-      const pulse = isLit ? 0.7 + 0.3 * Math.sin(2 * t + k + rowIndex) : 1
+      const pulse = isLit ? 0.7 + 0.3 * SMath.sin(2 * t + k + rowIndex) : 1
       return <circle key={k} cx={x} cy={y} r={5} fill={isLit ? litFill : 'var(--fg-subtle)'} opacity={isLit ? pulse : 0.35} />
     })
   return (

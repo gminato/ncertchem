@@ -17,6 +17,7 @@ import {
   type ReactionTerm,
 } from './equilibrium'
 import { standardGibbsFromK } from './spontaneity'
+import { SMath } from '@/lib/stable-math'
 
 /** One ready-made reaction for the simulation. Amounts are mol L⁻¹ (concentration) or bar (pressure). */
 export interface IceSolverPreset {
@@ -124,8 +125,8 @@ export function texNumber(value: number): string {
   if (value === 0) return '0'
   const a = Math.abs(value)
   if (a >= 0.01 && a < 1000) return value.toPrecision(3)
-  const exponent = Math.floor(Math.log10(a))
-  const mantissa = value / 10 ** exponent
+  const exponent = Math.floor(SMath.log10(a))
+  const mantissa = value / SMath.pow(10, exponent)
   return `${mantissa.toFixed(2)} \\times 10^{${exponent}}`
 }
 

@@ -17,6 +17,7 @@ import {
   type WorkbenchState,
 } from '@/lib/chem/c12-u7-s5-phenol-prep'
 import styles from './phenol-route-workbench.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const SUBSTRATE_OPTIONS: readonly { value: RouteSubstrateId; label: string }[] = [
   { value: 'chlorobenzene', label: 'Chlorobenzene (C₆H₅Cl)' },
@@ -165,7 +166,7 @@ export function PhenolRouteWorkbench({ reducedMotion }: SimulationProps) {
   const step1Blocked = !outcome.step1Active && (outcome.statusKind === 'blocked' || outcome.statusKind === 'decomposed')
   const step2Blocked = outcome.step2Blocked
   const step2Caution = !outcome.step2Active && !step2Blocked && outcome.statusKind === 'trapped'
-  const bubbleShift = reducedMotion || !outcome.gasBubbles ? 0 : Math.sin(time * 2.4) * 5
+  const bubbleShift = reducedMotion || !outcome.gasBubbles ? 0 : SMath.sin(time * 2.4) * 5
   const statusPillWidth = Math.max(128, Math.ceil(outcome.statusLabel.length * 10 + 32))
   const statusPillX = VB_W - 20 - statusPillWidth / 2
 

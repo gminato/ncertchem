@@ -4,6 +4,7 @@ import { Sub, useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
 import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
 import { VocabDefs } from '@/components/vocab'
 import { clampOsmosisStep, getOsmosisStepState } from './osmosis-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface OsmosisMembraneProps {
   step: number
@@ -62,10 +63,10 @@ function buildCrenatedPath(cx: number, cy: number, baseR: number, amp = 4.6, lob
   const samples = lobes * 4
   for (let i = 0; i < samples; i++) {
     const angle = (i / samples) * Math.PI * 2
-    const wave = Math.sin(angle * lobes) * amp
+    const wave = SMath.sin(angle * lobes) * amp
     const r = baseR + wave
-    const x = cx + Math.cos(angle) * r
-    const y = cy + Math.sin(angle) * r
+    const x = cx + SMath.cos(angle) * r
+    const y = cy + SMath.sin(angle) * r
     points.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`)
   }
   return `${points.join(' ')} Z`
@@ -104,10 +105,10 @@ export function OsmosisMembrane({ step, reducedMotion }: OsmosisMembraneProps) {
   const rightHeight = Math.max(24, VESSEL_BOTTOM - rightTop)
 
   // Living tonicity geometry
-  const hypoPulse = reducedMotion ? 0 : Math.sin(t * 2.2) * 2.2
-  const hyperPulse = reducedMotion ? 0 : Math.sin(t * 2.4 + 1) * 1.1
+  const hypoPulse = reducedMotion ? 0 : SMath.sin(t * 2.2) * 2.2
+  const hyperPulse = reducedMotion ? 0 : SMath.sin(t * 2.4 + 1) * 1.1
   const crenatedPath = buildCrenatedPath(474, 268, 25 - hyperPulse * 0.6, 4.6 + hyperPulse * 0.4)
-  const arrowDrift = reducedMotion ? 0 : Math.sin(t * 3.0) * 3.5
+  const arrowDrift = reducedMotion ? 0 : SMath.sin(t * 3.0) * 3.5
 
   return (
     <svg
@@ -259,7 +260,7 @@ export function OsmosisMembrane({ step, reducedMotion }: OsmosisMembraneProps) {
             })()}
             {/* Bulky solute bouncing back off the right pore face */}
             {(() => {
-              const bounce = reducedMotion ? 0 : Math.abs(Math.sin(t * 2.6)) * 10
+              const bounce = reducedMotion ? 0 : Math.abs(SMath.sin(t * 2.6)) * 10
               const sx = 313 + bounce
               return (
                 <g>
@@ -361,8 +362,8 @@ export function OsmosisMembrane({ step, reducedMotion }: OsmosisMembraneProps) {
             fill="var(--liquid)"
           />
           {SOLVENT_DOTS_LEFT.map((pt, i) => {
-            const dx = reducedMotion ? 0 : Math.sin(t * 1.4 + pt.ph) * 4.5
-            const dy = reducedMotion ? 0 : Math.cos(t * 1.15 + pt.ph * 1.3) * 3.5
+            const dx = reducedMotion ? 0 : SMath.sin(t * 1.4 + pt.ph) * 4.5
+            const dy = reducedMotion ? 0 : SMath.cos(t * 1.15 + pt.ph * 1.3) * 3.5
             const cy = pt.y + dy
             if (cy < leftTop + 10) return null
             return (
@@ -400,8 +401,8 @@ export function OsmosisMembrane({ step, reducedMotion }: OsmosisMembraneProps) {
           />
           {/* Solvent molecules in right chamber */}
           {SOLVENT_DOTS_RIGHT.map((pt, i) => {
-            const dx = reducedMotion ? 0 : Math.sin(t * 1.35 + pt.ph) * 4.5
-            const dy = reducedMotion ? 0 : Math.cos(t * 1.1 + pt.ph * 1.2) * 3.5
+            const dx = reducedMotion ? 0 : SMath.sin(t * 1.35 + pt.ph) * 4.5
+            const dy = reducedMotion ? 0 : SMath.cos(t * 1.1 + pt.ph * 1.2) * 3.5
             const cy = pt.y + dy
             if (cy < rightTop + 10) return null
             return (
@@ -415,11 +416,11 @@ export function OsmosisMembrane({ step, reducedMotion }: OsmosisMembraneProps) {
           {SOLUTE_SPHERES_RIGHT.map((pt, i) => {
             const bounce =
               pt.nearMembrane && !reducedMotion
-                ? Math.abs(Math.sin(t * 2.1 + pt.ph)) * 10
+                ? Math.abs(SMath.sin(t * 2.1 + pt.ph)) * 10
                 : reducedMotion
                   ? 0
-                  : Math.sin(t * 1.0 + pt.ph) * 4
-            const dy = reducedMotion ? 0 : Math.cos(t * 0.9 + pt.ph) * 3.5
+                  : SMath.sin(t * 1.0 + pt.ph) * 4
+            const dy = reducedMotion ? 0 : SMath.cos(t * 0.9 + pt.ph) * 3.5
             const cx = Math.max(RIGHT_INNER_X + 13, pt.x + bounce)
             const cy = pt.y + dy
             if (cy < rightTop + 15) return null
@@ -471,17 +472,17 @@ export function OsmosisMembrane({ step, reducedMotion }: OsmosisMembraneProps) {
             let dotAlpha = 0.95
             if (state.fluxMode === 'forward') {
               dotX = 252 + streamU * 76
-              dotAlpha = Math.sin(streamU * Math.PI)
+              dotAlpha = SMath.sin(streamU * Math.PI)
             } else if (state.fluxMode === 'reverse') {
               dotX = 328 - streamU * 76
-              dotAlpha = Math.sin(streamU * Math.PI)
+              dotAlpha = SMath.sin(streamU * Math.PI)
             } else if (state.fluxMode === 'equilibrium') {
               const dir = pIdx % 2 === 0 ? 1 : -1
               dotX = dir > 0 ? 256 + streamU * 68 : 324 - streamU * 68
-              dotAlpha = Math.sin(streamU * Math.PI)
+              dotAlpha = SMath.sin(streamU * Math.PI)
             } else {
               // blocked-preview: gentle pore oscillation
-              dotX = MEMBRANE_X + MEMBRANE_W / 2 + (reducedMotion ? 0 : Math.sin(t * 2 + pIdx) * 5)
+              dotX = MEMBRANE_X + MEMBRANE_W / 2 + (reducedMotion ? 0 : SMath.sin(t * 2 + pIdx) * 5)
             }
 
             return (

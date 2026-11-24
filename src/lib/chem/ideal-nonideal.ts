@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Ideal and non-ideal binary liquid-liquid vapour pressure model
  * using symmetric one-parameter Margules (regular-solution) activity coefficients.
@@ -115,8 +117,8 @@ export function nonIdealVapourPressure({
   const x2 = clampUnit(rawX2);
   const x1 = 1 - x2;
 
-  const gamma1 = Math.exp(interactionW * x2 * x2);
-  const gamma2 = Math.exp(interactionW * x1 * x1);
+  const gamma1 = SMath.exp(interactionW * x2 * x2);
+  const gamma2 = SMath.exp(interactionW * x1 * x1);
 
   const p1Ideal = x1 * safeP1Zero;
   const p2Ideal = x2 * safeP2Zero;
@@ -171,7 +173,7 @@ export function findAzeotrope({
   if (p1Zero <= 0 || p2Zero <= 0) return null;
   if (Math.abs(interactionW) < IDEAL_EPSILON) return null;
 
-  const x2 = 0.5 + Math.log(p2Zero / p1Zero) / (2 * interactionW);
+  const x2 = 0.5 + SMath.log(p2Zero / p1Zero) / (2 * interactionW);
   if (!Number.isFinite(x2) || x2 <= ENDPOINT_EPSILON || x2 >= 1 - ENDPOINT_EPSILON) {
     return null;
   }

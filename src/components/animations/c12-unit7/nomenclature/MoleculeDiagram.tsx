@@ -2,6 +2,7 @@
 
 import React from 'react'
 import type { AtomNode, AtomRole, BondEdge, StructureSpec } from '@/lib/chem/c12-u7-s2-nomenclature'
+import { SMath } from '@/lib/stable-math'
 
 export interface MoleculeDiagramProps {
   structure: StructureSpec
@@ -250,8 +251,8 @@ export function MoleculeDiagram({
           if (!item) return null
           const angleRad = ((a.locantAngle ?? -90) * Math.PI) / 180
           const offset = a.label ? Math.max(24, scale * 0.52) : Math.max(20, scale * 0.42)
-          const bx = item.px.x + offset * Math.cos(angleRad)
-          const by = item.px.y + offset * Math.sin(angleRad)
+          const bx = item.px.x + offset * SMath.cos(angleRad)
+          const by = item.px.y + offset * SMath.sin(angleRad)
           return (
             <g key={`loc-${a.id}`}>
               <circle

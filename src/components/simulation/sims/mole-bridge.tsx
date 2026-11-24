@@ -31,6 +31,7 @@ import {
 } from '@/lib/chem/mole-bridge'
 import { roundToSigFigs } from '@/lib/chem/sigfigs'
 import styles from './mole-bridge.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** Which node the Learner last edited. It sets the direction of the flow. */
 type Source = 'mass' | 'amount' | 'particles'
@@ -87,8 +88,8 @@ function cellItems(formula: string, x: number, y: number, scaleFactor: number): 
     return {
       kind: 'atom',
       element,
-      x: x + radius * Math.cos(angle),
-      y: y + radius * Math.sin(angle),
+      x: x + radius * SMath.cos(angle),
+      y: y + radius * SMath.sin(angle),
       r: atomRadius(element) * 0.5 * scaleFactor,
     }
   })

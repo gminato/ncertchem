@@ -8,6 +8,7 @@ import { useIsActive } from '@/components/simulation/useIsActive'
 import { Beaker, Electrode, Ion, VocabDefs, Wire } from '@/components/vocab'
 import { leadCycleAtTime } from '@/lib/chem/lead-acid-cycle'
 import styles from './lead-acid-cycle.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type Mode = 'discharge' | 'charge'
 
@@ -95,9 +96,9 @@ export function LeadAcidCycle({ reducedMotion }: SimulationProps) {
   const drift = discharging ? 1 : -1
 
   const sulphateX = (site: { x: number }, k: number) =>
-    site.x - drift * 16 * (0.5 + 0.5 * Math.sin(t * 0.8 + k * 1.3))
+    site.x - drift * 16 * (0.5 + 0.5 * SMath.sin(t * 0.8 + k * 1.3))
   const hydrogenX = (site: { x: number }, k: number) =>
-    site.x + drift * 16 * (0.5 + 0.5 * Math.sin(t * 0.8 + k * 1.7))
+    site.x + drift * 16 * (0.5 + 0.5 * SMath.sin(t * 0.8 + k * 1.7))
 
   const crust = (cx: number) => (
     <rect

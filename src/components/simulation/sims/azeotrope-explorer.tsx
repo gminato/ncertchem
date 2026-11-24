@@ -11,6 +11,7 @@ import {
   sampleVapourCurve,
 } from '@/lib/chem/ideal-nonideal';
 import styles from './azeotrope-explorer.module.css';
+import { SMath } from '@/lib/stable-math'
 
 type ExplorerPresetId =
   | 'hexane-heptane'
@@ -79,7 +80,7 @@ export function AzeotropeExplorer({ reducedMotion }: SimulationProps) {
     [preset.p1Zero, preset.p2Zero, interactionW],
   );
 
-  const thresholdW = Math.abs(Math.log(preset.p2Zero / preset.p1Zero));
+  const thresholdW = Math.abs(SMath.log(preset.p2Zero / preset.p1Zero));
 
   const {
     yMax,

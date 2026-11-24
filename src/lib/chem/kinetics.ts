@@ -14,6 +14,7 @@
  */
 
 import { roundToSigFigs, toScientific } from './sigfigs'
+import { SMath } from '@/lib/stable-math'
 
 export { mulberry32 } from './orbital-density'
 
@@ -187,7 +188,7 @@ export function rateFromLaw(
       if (order < 0) throw new RangeError(`[${species}] is zero but its order is negative`)
       rate *= order === 0 ? 1 : 0
     } else {
-      rate *= Math.pow(c, order)
+      rate *= SMath.pow(c, order)
     }
   }
   return rate
@@ -215,7 +216,7 @@ export function orderFromTwoRuns(c1: number, r1: number, c2: number, r2: number)
   requirePositive('c2', c2)
   requirePositive('r2', r2)
   if (c1 === c2) throw new RangeError('the two concentrations must differ')
-  return Math.log(r2 / r1) / Math.log(c2 / c1)
+  return SMath.log(r2 / r1) / SMath.log(c2 / c1)
 }
 
 /**
@@ -415,7 +416,7 @@ export function firstOrderConc(R0: number, k: number, t: number): number {
   requireNonNegative('R0', R0)
   requireNonNegative('k', k)
   requireNonNegative('t', t)
-  return R0 * Math.exp(-k * t)
+  return R0 * SMath.exp(-k * t)
 }
 
 /** Exact instantaneous slope d[R]/dt = −k[R] for first order. */
@@ -434,20 +435,20 @@ export function firstOrderK(R0: number, R: number, t: number): number {
   requirePositive('R', R)
   requirePositive('t', t)
   if (R > R0) throw new RangeError('[R] cannot be larger than [R]₀ for a reactant')
-  return Math.log(R0 / R) / t
+  return SMath.log(R0 / R) / t
 }
 
 /** Natural log of a concentration (the ln[R]–t line has slope −k). */
 export function lnConc(R: number): number {
   requirePositive('R', R)
-  return Math.log(R)
+  return SMath.log(R)
 }
 
 /** log₁₀([R]₀/[R]) (the plot against t has slope k/ln 10). */
 export function log10Ratio(R0: number, R: number): number {
   requirePositive('R0', R0)
   requirePositive('R', R)
-  return Math.log10(R0 / R)
+  return SMath.log10(R0 / R)
 }
 
 /** t½ = ln 2 / k, independent of [R]₀. */
@@ -461,13 +462,13 @@ export function timeToFraction(k: number, fractionRemaining: number): number {
   requirePositive('k', k)
   requirePositive('fractionRemaining', fractionRemaining)
   if (fractionRemaining > 1) throw new RangeError('fractionRemaining must be at most 1')
-  return Math.log(1 / fractionRemaining) / k
+  return SMath.log(1 / fractionRemaining) / k
 }
 
 /** Fraction left after n half-lives: 2^(−n). */
 export function fractionRemainingAfterHalfLives(n: number): number {
   requireNonNegative('n', n)
-  return Math.pow(2, -n)
+  return SMath.pow(2, -n)
 }
 
 /**
@@ -487,7 +488,7 @@ export function partialPressureA(pi: number, pt: number): number {
 export function firstOrderKFromPressure(pi: number, pt: number, t: number): number {
   requirePositive('t', t)
   const pA = partialPressureA(pi, pt)
-  return Math.log(pi / pA) / t
+  return SMath.log(pi / pA) / t
 }
 
 /* ------------------------------------------------------------------ Arrhenius */
@@ -509,7 +510,7 @@ export function arrheniusK(A: number, Ea: number, T: number): number {
   requirePositive('A', A)
   requireNonNegative('Ea', Ea)
   requirePositive('T', T)
-  return A * Math.exp(-Ea / (GAS_CONSTANT_J * T))
+  return A * SMath.exp(-Ea / (GAS_CONSTANT_J * T))
 }
 
 /**
@@ -518,7 +519,7 @@ export function arrheniusK(A: number, Ea: number, T: number): number {
 export function lnKLine(A: number, Ea: number): { slope: number; intercept: number } {
   requirePositive('A', A)
   requireNonNegative('Ea', Ea)
-  return { slope: -Ea / GAS_CONSTANT_J, intercept: Math.log(A) }
+  return { slope: -Ea / GAS_CONSTANT_J, intercept: SMath.log(A) }
 }
 
 /**
@@ -533,7 +534,7 @@ export function activationEnergyFromTwo(k1: number, T1: number, k2: number, T2: 
   requirePositive('T1', T1)
   requirePositive('T2', T2)
   if (T1 === T2) throw new RangeError('T1 and T2 must differ')
-  const Ea = (GAS_CONSTANT_J * Math.log(k2 / k1)) / (1 / T1 - 1 / T2)
+  const Ea = (GAS_CONSTANT_J * SMath.log(k2 / k1)) / (1 / T1 - 1 / T2)
   if (Ea < 0) throw new RangeError('k falls with temperature here, so Ea would be negative')
   return Ea
 }
@@ -543,7 +544,7 @@ export function preExponentialFrom(k: number, Ea: number, T: number): number {
   requirePositive('k', k)
   requireNonNegative('Ea', Ea)
   requirePositive('T', T)
-  return k * Math.exp(Ea / (GAS_CONSTANT_J * T))
+  return k * SMath.exp(Ea / (GAS_CONSTANT_J * T))
 }
 
 /** Rate constant at T₂ from k₁ at T₁ and Eₐ: k₂ = k₁ exp(−(Eₐ/R)(1/T₂ − 1/T₁)). */
@@ -552,14 +553,14 @@ export function kAtT2(k1: number, T1: number, T2: number, Ea: number): number {
   requirePositive('T1', T1)
   requirePositive('T2', T2)
   requireNonNegative('Ea', Ea)
-  return k1 * Math.exp((-Ea / GAS_CONSTANT_J) * (1 / T2 - 1 / T1))
+  return k1 * SMath.exp((-Ea / GAS_CONSTANT_J) * (1 / T2 - 1 / T1))
 }
 
 /** Fraction of molecules with kinetic energy at least Eₐ: e^(−Eₐ/RT). */
 export function fractionAboveEa(Ea: number, T: number): number {
   requireNonNegative('Ea', Ea)
   requirePositive('T', T)
-  return Math.exp(-Ea / (GAS_CONSTANT_J * T))
+  return SMath.exp(-Ea / (GAS_CONSTANT_J * T))
 }
 
 /** k(T + dT) / k(T) from the Arrhenius equation (dT defaults to 10 K). */
@@ -567,7 +568,7 @@ export function rateRatioForRise(Ea: number, T: number, dT = 10): number {
   requireNonNegative('Ea', Ea)
   requirePositive('T', T)
   requirePositive('T + dT', T + dT)
-  return Math.exp((-Ea / GAS_CONSTANT_J) * (1 / (T + dT) - 1 / T))
+  return SMath.exp((-Ea / GAS_CONSTANT_J) * (1 / (T + dT) - 1 / T))
 }
 
 /* ------------------------------------------------------------------ Maxwell–Boltzmann */
@@ -581,7 +582,7 @@ export function mbEnergyDensity(E: number, T: number): number {
   requireNonNegative('E', E)
   requirePositive('T', T)
   const RT = GAS_CONSTANT_J * T
-  return (2 * Math.sqrt(E / Math.PI) * Math.pow(RT, -1.5)) * Math.exp(-E / RT)
+  return (2 * Math.sqrt(E / Math.PI) * SMath.pow(RT, -1.5)) * SMath.exp(-E / RT)
 }
 
 /** Points (E, f(E)) of the energy density from 0 to Emax, evenly spaced (samples ≥ 2). */
@@ -615,7 +616,7 @@ export function mbFractionAbove(E: number, T: number): number {
   requireNonNegative('E', E)
   requirePositive('T', T)
   const x = E / (GAS_CONSTANT_J * T)
-  return erfc(Math.sqrt(x)) + ((2 / Math.sqrt(Math.PI)) * Math.sqrt(x) * Math.exp(-x))
+  return erfc(Math.sqrt(x)) + ((2 / Math.sqrt(Math.PI)) * Math.sqrt(x) * SMath.exp(-x))
 }
 
 /**
@@ -640,7 +641,7 @@ export function erfc(x: number): number {
                         t *
                           (-1.13520398 +
                             t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))
-  return t * Math.exp(poly)
+  return t * SMath.exp(poly)
 }
 
 /* ------------------------------------------------------------------ catalysts */
@@ -650,7 +651,7 @@ export function catalystRateEnhancement(EaUncat: number, EaCat: number, T: numbe
   requireNonNegative('EaUncat', EaUncat)
   requireNonNegative('EaCat', EaCat)
   requirePositive('T', T)
-  return Math.exp((EaUncat - EaCat) / (GAS_CONSTANT_J * T))
+  return SMath.exp((EaUncat - EaCat) / (GAS_CONSTANT_J * T))
 }
 
 /**
@@ -675,7 +676,7 @@ export function collisionRate(P: number, Z: number, Ea: number, T: number): numb
   requireNonNegative('Z', Z)
   requireNonNegative('Ea', Ea)
   requirePositive('T', T)
-  return P * Z * Math.exp(-Ea / (GAS_CONSTANT_J * T))
+  return P * Z * SMath.exp(-Ea / (GAS_CONSTANT_J * T))
 }
 
 /* ------------------------------------------------------------------ mechanism model */
@@ -694,15 +695,15 @@ export function twoStepSeries(A0: number, k1: number, k2: number, t: number): Tw
   const scale = Math.max(k1, k2)
   if (Math.abs(k1 - k2) <= 1e-9 * scale) {
     const k = (k1 + k2) / 2
-    const decay = Math.exp(-k * t)
+    const decay = SMath.exp(-k * t)
     return {
       A: A0 * decay,
       I: A0 * k * t * decay,
       P: A0 * (1 - (1 + k * t) * decay),
     }
   }
-  const e1 = Math.exp(-k1 * t)
-  const e2 = Math.exp(-k2 * t)
+  const e1 = SMath.exp(-k1 * t)
+  const e2 = SMath.exp(-k2 * t)
   const diff = k2 - k1
   return {
     A: A0 * e1,

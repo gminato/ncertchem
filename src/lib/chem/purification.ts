@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Purification models for NCERT Class 11 Unit 8 (Section 8.8): chromatographic Rf, fractional
  * distillation of an ideal binary mixture, theoretical plates, steam distillation, distillation
@@ -26,7 +28,7 @@ export const WATER_ANTOINE_HIGH: Antoine = { name: 'water', A: 8.14019, B: 1810.
 
 /** Vapour pressure in mmHg of a liquid at a temperature in °C. */
 function vapourPressure(liquid: Antoine, tC: number): number {
-  return 10 ** (liquid.A - liquid.B / (liquid.C + tC))
+  return SMath.pow(10, (liquid.A - liquid.B / (liquid.C + tC)))
 }
 
 /** Solves f(t) = 0 for t in [lo, hi] by bisection, where f decreases with t. */
@@ -140,7 +142,7 @@ export function reducedPressureBoilingPoint(
     throw new RangeError('Temperature, pressure and enthalpy must be positive')
   }
   const R = 8.314
-  const invT2 = 1 / normalBoilingK - (R * Math.log(pressureMmHg / 760)) / enthalpyJPerMol
+  const invT2 = 1 / normalBoilingK - (R * SMath.log(pressureMmHg / 760)) / enthalpyJPerMol
   return 1 / invT2
 }
 
@@ -167,5 +169,5 @@ export function partitionExtraction(
     throw new RangeError('K and volumes must be positive')
   }
   const perStep = aqueousVolume / (aqueousVolume + partitionK * organicVolumePerPortion)
-  return perStep ** extractions
+  return SMath.pow(perStep, extractions)
 }

@@ -24,6 +24,7 @@ import {
   RESONANCE_ZWITTERION,
   SOURCE_NOTES,
 } from './carboxyl-steps'
+import { SMath } from '@/lib/stable-math'
 
 // One viewBox for every Step, so the panel keeps its size as the reader scrolls.
 const W = 560
@@ -77,16 +78,16 @@ function Mol({
 
 /** Short arc between two bonds at atom `c`, with its angle label on the bisector. Frame coordinates. */
 function bondArc(c: Pt, a: Pt, b: Pt, r: number): { d: string; label: Pt } {
-  const ta = Math.atan2(a.y - c.y, a.x - c.x)
-  const tb = Math.atan2(b.y - c.y, b.x - c.x)
+  const ta = SMath.atan2(a.y - c.y, a.x - c.x)
+  const tb = SMath.atan2(b.y - c.y, b.x - c.x)
   let delta = tb - ta
   while (delta > Math.PI) delta -= 2 * Math.PI
   while (delta <= -Math.PI) delta += 2 * Math.PI
   const sweep = delta > 0 ? 1 : 0
-  const p1 = { x: c.x + r * Math.cos(ta), y: c.y + r * Math.sin(ta) }
-  const p2 = { x: c.x + r * Math.cos(tb), y: c.y + r * Math.sin(tb) }
+  const p1 = { x: c.x + r * SMath.cos(ta), y: c.y + r * SMath.sin(ta) }
+  const p2 = { x: c.x + r * SMath.cos(tb), y: c.y + r * SMath.sin(tb) }
   const tm = ta + delta / 2
-  const label = { x: c.x + (r + 24) * Math.cos(tm), y: c.y + (r + 24) * Math.sin(tm) }
+  const label = { x: c.x + (r + 24) * SMath.cos(tm), y: c.y + (r + 24) * SMath.sin(tm) }
   return { d: `M ${p1.x} ${p1.y} A ${r} ${r} 0 0 ${sweep} ${p2.x} ${p2.y}`, label }
 }
 

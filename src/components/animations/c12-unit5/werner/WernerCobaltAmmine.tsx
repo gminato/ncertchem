@@ -7,6 +7,7 @@ import {
   type IsomersStepData,
   type LigandKind,
 } from './werner-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface WernerCobaltAmmineProps {
   /** 0-based Step index from Scrolly. */
@@ -40,8 +41,8 @@ const SITE_ANGLES_DEG = [-90, -30, 30, 90, 150, -150] as const
 function sitePoint(cx: number, cy: number, radius: number, index: number): { x: number; y: number } {
   const rad = (SITE_ANGLES_DEG[index] * Math.PI) / 180
   return {
-    x: cx + radius * Math.cos(rad),
-    y: cy + radius * Math.sin(rad),
+    x: cx + radius * SMath.cos(rad),
+    y: cy + radius * SMath.sin(rad),
   }
 }
 

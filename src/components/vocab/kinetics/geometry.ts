@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Pure helpers for the chemical kinetics drawing set. No React here, so the
  * scale, clipping, curve and distribution rules can be unit tested directly.
@@ -58,7 +60,7 @@ export function makePlotScale(domain: Domain, box: Box): PlotScale {
 export function niceTicks(min: number, max: number, count = 5): number[] {
   if (!(max > min)) return [min]
   const raw = (max - min) / Math.max(1, count)
-  const pow = Math.pow(10, Math.floor(Math.log10(raw)))
+  const pow = SMath.pow(10, Math.floor(SMath.log10(raw)))
   const frac = raw / pow
   const step = (frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10) * pow
   const first = Math.ceil(min / step - 1e-9) * step
@@ -121,7 +123,7 @@ export function samples(a: number, b: number, n: number): number[] {
  */
 export function maxwellBoltzmann(E: number, theta: number): number {
   if (E <= 0 || theta <= 0) return 0
-  return ((2 / Math.sqrt(Math.PI)) * Math.pow(theta, -1.5) * Math.sqrt(E) * Math.exp(-E / theta))
+  return ((2 / Math.sqrt(Math.PI)) * SMath.pow(theta, -1.5) * Math.sqrt(E) * SMath.exp(-E / theta))
 }
 
 /** θ for a temperature, relative to a reference temperature with reference θ. */
@@ -134,7 +136,7 @@ export function fractionAbove(Ea: number, theta: number): number {
   // Tail of the Gamma(3/2, θ) distribution: Γ(3/2, x)/Γ(3/2) with x = Ea/θ.
   // Γ(3/2, x) = √π·erfc(√x) + 2√x·e^(−x), and Γ(3/2) = √π/2.
   const x = Math.max(0, Ea / theta)
-  return erfc(Math.sqrt(x)) + (2 / Math.sqrt(Math.PI)) * Math.sqrt(x) * Math.exp(-x)
+  return erfc(Math.sqrt(x)) + (2 / Math.sqrt(Math.PI)) * Math.sqrt(x) * SMath.exp(-x)
 }
 
 /** Complementary error function, Abramowitz–Stegun 7.1.26 (|error| < 1.5e-7). */
@@ -142,7 +144,7 @@ export function erfc(x: number): number {
   const z = Math.abs(x)
   const t = 1 / (1 + 0.3275911 * z)
   const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))))
-  const r = poly * Math.exp(-z * z)
+  const r = poly * SMath.exp(-z * z)
   return x >= 0 ? r : 2 - r
 }
 

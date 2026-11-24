@@ -31,6 +31,7 @@ import {
   getArrheniusStepState,
   lnKPoint,
 } from './arrhenius-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface ArrheniusEnergyProps {
   step: number
@@ -98,10 +99,10 @@ function HatchTail({ fn, from, to, id }: { fn: (E: number) => number; from: numb
 
 /** Scene 1: H₂ and I₂ drift in a sealed box; one collision holds as the complex and HI forms. */
 function MoleculeScene({ t, on, reducedMotion }: { t: number; on: 0 | 1; reducedMotion: boolean }) {
-  const hx = 130 + 30 * Math.sin(0.9 * t + 0.3)
-  const hy = 150 + 22 * Math.cos(0.7 * t)
-  const ix = 370 + 26 * Math.cos(0.8 * t + 1)
-  const iy = 200 + 20 * Math.sin(0.6 * t)
+  const hx = 130 + 30 * SMath.sin(0.9 * t + 0.3)
+  const hy = 150 + 22 * SMath.cos(0.7 * t)
+  const ix = 370 + 26 * SMath.cos(0.8 * t + 1)
+  const iy = 200 + 20 * SMath.sin(0.6 * t)
   return (
     <Scene on={on} reducedMotion={reducedMotion}>
       <ReactionBox x={30} y={30} width={520} height={400} radius={20}>

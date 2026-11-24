@@ -1,4 +1,5 @@
 import type { ReactNode, SVGAttributes } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 /** Drawing box for a planar sp² carbocation. */
 export const PLANAR_CATION_SIZE = { width: 560, height: 360 } as const
@@ -28,16 +29,16 @@ export interface PlanarCationProps extends Omit<SVGAttributes<SVGGElement>, 'chi
 /** Projected screen position of a group at angle `deg` in the plane (0 = right, screen down positive). */
 function groupAt(deg: number): { x: number; y: number } {
   const th = (deg * Math.PI) / 180
-  return { x: CX + R * Math.cos(th), y: CY + TILT * R * Math.sin(th) }
+  return { x: CX + R * SMath.cos(th), y: CY + TILT * R * SMath.sin(th) }
 }
 
 const GROUP_ANGLES = [0, 120, 240] as const
 
 function Arrow({ from, to }: { from: { x: number; y: number }; to: { x: number; y: number } }) {
-  const ang = Math.atan2(to.y - from.y, to.x - from.x)
+  const ang = SMath.atan2(to.y - from.y, to.x - from.x)
   const h = 9
-  const left = { x: to.x - h * Math.cos(ang - 0.45), y: to.y - h * Math.sin(ang - 0.45) }
-  const right = { x: to.x - h * Math.cos(ang + 0.45), y: to.y - h * Math.sin(ang + 0.45) }
+  const left = { x: to.x - h * SMath.cos(ang - 0.45), y: to.y - h * SMath.sin(ang - 0.45) }
+  const right = { x: to.x - h * SMath.cos(ang + 0.45), y: to.y - h * SMath.sin(ang + 0.45) }
   return (
     <g stroke="var(--e-arrow)" strokeWidth={2.6} strokeLinecap="round" fill="var(--e-arrow)">
       <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />

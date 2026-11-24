@@ -1,5 +1,6 @@
 import React, { forwardRef, Fragment } from 'react'
 import { formulaRuns, frac, hash01, superscriptCharge } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 export interface IonProps extends React.SVGAttributes<SVGGElement> {
   /** Centre of the ion label, in the parent's coordinates. */
@@ -61,7 +62,7 @@ export const GasBubbles = forwardRef<SVGGElement, GasBubblesProps>(function GasB
 ) {
   const bubbles = Array.from({ length: count }, (_, i) => {
     const phase = frac(t + i / count)
-    const wobble = Math.sin(2 * Math.PI * (phase * 1.5 + hash01(i + 1)))
+    const wobble = SMath.sin(2 * Math.PI * (phase * 1.5 + hash01(i + 1)))
     return {
       cx: x + (hash01(i + 5) - 0.5) * width * 0.4 + wobble * width * 0.12,
       cy: y - phase * height,

@@ -5,6 +5,7 @@ import { CurvedArrow } from '@/components/organic'
 import { stereoPath } from '@/components/organic/frame'
 import { TETRAHEDRAL_ANGLE } from '@/lib/chem/ncert-c12-unit7-data'
 import { geometryRecord, type MoleculeId } from '@/lib/chem/c12-u7-s3-geometry'
+import { SMath } from '@/lib/stable-math'
 
 const DEG = Math.PI / 180
 
@@ -37,7 +38,7 @@ interface Pt {
 
 function polar(origin: Pt, r: number, angleDeg: number): Pt {
   const rad = angleDeg * DEG
-  return { x: origin.x + r * Math.cos(rad), y: origin.y + r * Math.sin(rad) }
+  return { x: origin.x + r * SMath.cos(rad), y: origin.y + r * SMath.sin(rad) }
 }
 
 function alongDist(from: Pt, to: Pt, trimStart: number, trimEnd: number): { a: Pt; b: Pt } {
@@ -68,7 +69,7 @@ function useTweenValue(target: number, reducedMotion: boolean, durationMs = 280)
     const t0 = performance.now()
     const tick = (now: number) => {
       const p = Math.min(1, (now - t0) / durationMs)
-      const eased = 1 - Math.pow(1 - p, 3)
+      const eased = 1 - SMath.pow(1 - p, 3)
       const val = start + (target - start) * eased
       latestRef.current = val
       setCurrent(val)
@@ -501,8 +502,8 @@ export function FunctionalGroupMolecule({
                 {[-1, 1].map((side) => (
                   <circle
                     key={`dot-${idx}-${side}`}
-                    cx={dotCenter.x + Math.cos(perp) * sep * side}
-                    cy={dotCenter.y + Math.sin(perp) * sep * side}
+                    cx={dotCenter.x + SMath.cos(perp) * sep * side}
+                    cy={dotCenter.y + SMath.sin(perp) * sep * side}
                     r={2.8}
                     fill="var(--lone-pair-edge)"
                   />

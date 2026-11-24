@@ -11,6 +11,7 @@
  */
 
 import { vseprClass, vseprPositions } from './vsepr'
+import { SMath } from '@/lib/stable-math'
 
 /** A 3D vector as a mutable tuple. */
 export type V3 = [number, number, number]
@@ -73,7 +74,7 @@ export function angleBetweenDeg(a: readonly number[], b: readonly number[]): num
   const la = Math.hypot(a[0], a[1], a[2])
   const lb = Math.hypot(b[0], b[1], b[2])
   if (la === 0 || lb === 0) return 0
-  return Math.acos(Math.max(-1, Math.min(1, dot(a, b) / (la * lb)))) / DEG
+  return SMath.acos(Math.max(-1, Math.min(1, dot(a, b) / (la * lb)))) / DEG
 }
 
 /** True when (bondPairs, lonePairs) is one of the combinations NCERT Tables 4.6 to 4.8 name. */
@@ -112,11 +113,11 @@ function squeezeBonds(bonds: readonly V3[], lonePairs: readonly V3[], reportedDe
   const lpSum = lonePairs.reduce<V3>((acc, lp) => add(acc, lp), [0, 0, 0])
   const axis = scale(norm(lpSum), -1)
   const n = bonds.length
-  const phiIdeal = Math.acos(Math.max(-1, Math.min(1, dot(bonds[0], axis))))
+  const phiIdeal = SMath.acos(Math.max(-1, Math.min(1, dot(bonds[0], axis))))
   const phiTarget =
     n === 2
       ? (reportedDeg * DEG) / 2
-      : Math.acos(Math.sqrt(Math.max(0, (Math.cos(reportedDeg * DEG) + 0.5) / 1.5)))
+      : SMath.acos(Math.sqrt(Math.max(0, (SMath.cos(reportedDeg * DEG) + 0.5) / 1.5)))
   const phi = phiIdeal + (phiTarget - phiIdeal) * s
 
   // Basis in the plane perpendicular to the axis, with e1 along the first bond.
@@ -125,9 +126,9 @@ function squeezeBonds(bonds: readonly V3[], lonePairs: readonly V3[], reportedDe
   const e2 = cross(axis, e1)
 
   return bonds.map((d) => {
-    const psi = Math.atan2(dot(d, e2), dot(d, e1))
-    const radial = add(scale(e1, Math.cos(psi)), scale(e2, Math.sin(psi)))
-    return add(scale(axis, Math.cos(phi)), scale(radial, Math.sin(phi)))
+    const psi = SMath.atan2(dot(d, e2), dot(d, e1))
+    const radial = add(scale(e1, SMath.cos(psi)), scale(e2, SMath.sin(psi)))
+    return add(scale(axis, SMath.cos(phi)), scale(radial, SMath.sin(phi)))
   })
 }
 

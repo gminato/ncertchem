@@ -9,6 +9,7 @@ import {
   HBOND_ETHANOL_ETHER_GAP_K,
   HBOND_ROOM_TEMP_K,
 } from './alcohol-hbond-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface AlcoholHBondBoilingProps {
   step: number
@@ -21,7 +22,7 @@ const H = 456
 function BenzeneHexagon({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
     const angle = -Math.PI / 2 + (i * Math.PI) / 3
-    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`
+    return `${(cx + r * SMath.cos(angle)).toFixed(1)},${(cy + r * SMath.sin(angle)).toFixed(1)}`
   }).join(' ')
   return (
     <g>
