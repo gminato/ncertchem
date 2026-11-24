@@ -249,6 +249,8 @@ import { DiazoniumResonanceStability } from './c12-unit9/s7-resonance-stability/
 import { DiazotisationPathway } from './c12-unit9/s7-diazotisation-pathway/DiazotisationPathway'
 import { DiazoniumN2Displacement } from './c12-unit9/s8-displacement/DiazoniumN2Displacement'
 import { AzoCouplingAndSynthesis } from './c12-unit9/s8-coupling-synthesis/AzoCouplingAndSynthesis'
+import { EnzymeSpecificityAndNaming } from './c12-unit10/s5-specificity-naming/EnzymeSpecificityAndNaming'
+import { EnzymeMechanismAndEa } from './c12-unit10/s5-mechanism-ea/EnzymeMechanismAndEa'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -508,6 +510,8 @@ export const animations = {
   'diazotisation-pathway': DiazotisationPathway,
   'diazonium-n2-displacement': DiazoniumN2Displacement,
   'azo-coupling-and-synthesis': AzoCouplingAndSynthesis,
+  'enzyme-specificity-and-naming': EnzymeSpecificityAndNaming,
+  'enzyme-mechanism-and-ea': EnzymeMechanismAndEa,
 } as const
 
 export type AnimationName = keyof typeof animations
