@@ -233,6 +233,8 @@ import { CarbonylPhysicalScrolly } from './c12-unit8/physical/CarbonylPhysicalSc
 import { AcidDerivativesScrolly } from './c12-unit8/cooh/AcidDerivativesScrolly'
 import { CannizzaroScrolly } from './c12-unit8/cannizzaro/CannizzaroScrolly'
 import { CarboxylGroupScrolly } from './c12-unit8/carboxyl/CarboxylGroupScrolly'
+import { AmineAlkylationAcylation } from './c12-unit9/s5-alkylation-acylation/AmineAlkylationAcylation'
+import { AmineDiagnosticTests } from './c12-unit9/s5-diagnostic-tests/AmineDiagnosticTests'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -476,6 +478,8 @@ export const animations = {
   'acid-derivatives': AcidDerivativesScrolly,
   'cannizzaro-and-ring': CannizzaroScrolly,
   'carboxyl-group': CarboxylGroupScrolly,
+  'amine-alkylation-acylation': AmineAlkylationAcylation,
+  'amine-diagnostic-tests': AmineDiagnosticTests,
 } as const
 
 export type AnimationName = keyof typeof animations
