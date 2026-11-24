@@ -185,6 +185,59 @@ export function getProteinPreset(id: ProteinPresetId): ProteinPresetSpec {
   return PROTEIN_PRESETS.find((item) => item.id === id) ?? PROTEIN_PRESETS[0]
 }
 
+function buildStateSummary(params: {
+  preset: ProteinPresetSpec
+  mutated: boolean
+  combinedStress: number
+  unfoldFraction: number
+  quaternaryDissociation: number
+  stressTrigger: ProteinLabState['stressTrigger']
+}): string {
+  const { preset, mutated, combinedStress, unfoldFraction, quaternaryDissociation, stressTrigger } = params
+
+  if (preset.id === 'keratin') {
+    if (combinedStress > 0.2) {
+      return mutated
+        ? 'Primary sequence altered (Glu → Val) and extreme stress perturbs H-bonds, while covalent −S−S− bridges and peptide links persist'
+        : 'Extreme stress perturbs H-bonds, while covalent −S−S− bridges and 1° peptide links persist'
+    }
+    return mutated
+      ? 'Primary sequence altered (Glu → Val): different fibrous protein formed while H-bonds and −S−S− bridges remain un-denatured'
+      : 'Native fibrous cable: parallel chains locked by H-bonds and covalent −S−S− bridges'
+  }
+
+  if (preset.id === 'haemoglobin' && quaternaryDissociation >= 0.85 && unfoldFraction < 0.75) {
+    return mutated
+      ? 'Primary sequence altered (Glu → Val) and 4° quaternary subunits dissociated: cooperative O₂ transport lost while 1° peptide links stay unbroken'
+      : '4° quaternary subunits dissociated: cooperative O₂ transport lost while 1° chains stay intact'
+  }
+
+  if (combinedStress >= 0.85) {
+    const intactClause = mutated ? 'altered 1° sequence unbroken' : '1° sequence intact'
+    if (preset.id === 'egg-albumin' && (stressTrigger === 'heat' || stressTrigger === 'mixed')) {
+      return `${mutated ? 'Primary sequence altered (Glu → Val) + thermal' : 'Thermal'} coagulation (like boiled egg white): 2°/3° destroyed, ${intactClause}`
+    }
+    if (preset.id === 'milk-casein' && stressTrigger === 'acid') {
+      return `${mutated ? 'Primary sequence altered (Glu → Val) + acid' : 'Acid'} curdling (like lactic acid in milk): 2°/3° destroyed, ${intactClause}`
+    }
+    const denatPrefix = NCERT_10_2_4_DENATURATION.examples[0].cause.includes('Heat') ? 'Denatured state' : 'Denatured'
+    return `${mutated ? 'Primary sequence altered (Glu → Val) + ' : ''}${denatPrefix}: helices uncoiled & globules unfolded; ${mutated ? 'altered 1° sequence unbroken' : '1° sequence 100% intact'}`
+  }
+
+  if (combinedStress > 0.15 || quaternaryDissociation > 0.2) {
+    return mutated
+      ? 'Primary sequence altered (Glu → Val); hydrogen bonds also weakening as folds begin to unravel'
+      : 'Hydrogen bonds weakening: higher folds beginning to unravel'
+  }
+
+  if (mutated) {
+    const foldLabel = preset.hasQuaternary ? '2°/3°/4°' : '2°/3°'
+    return `Primary sequence altered (Glu → Val): different protein formed while ${foldLabel} folds remain un-denatured`
+  }
+
+  return `Native state: ${preset.biologicalRole}`
+}
+
 /** Evaluates structural integrity, solubility, active forces, and 1° identity for the Protein Lab. */
 export function evaluateProteinLab(params: {
   presetId: ProteinPresetId
@@ -266,25 +319,14 @@ export function evaluateProteinLab(params: {
     solubilityState = 'Partially unfolded / destabilised'
   }
 
-  let stateSummary = `Native state: ${preset.biologicalRole}`
-  if (preset.id === 'keratin') {
-    stateSummary =
-      combinedStress > 0.2
-        ? 'Extreme stress perturbs H-bonds, while covalent −S−S− bridges and 1° peptide links persist'
-        : 'Native fibrous cable: parallel chains locked by H-bonds and covalent −S−S− bridges'
-  } else if (preset.id === 'haemoglobin' && quaternaryDissociation >= 0.85 && unfoldFraction < 0.75) {
-    stateSummary = '4° quaternary subunits dissociated: cooperative O₂ transport lost while 1° chains stay intact'
-  } else if (combinedStress >= 0.85) {
-    if (preset.id === 'egg-albumin' && (stressTrigger === 'heat' || stressTrigger === 'mixed')) {
-      stateSummary = 'Thermal coagulation (like boiled egg white): 2°/3° destroyed, 1° sequence intact'
-    } else if (preset.id === 'milk-casein' && stressTrigger === 'acid') {
-      stateSummary = 'Acid curdling (like lactic acid in milk): 2°/3° destroyed, 1° sequence intact'
-    } else {
-      stateSummary = `${NCERT_10_2_4_DENATURATION.examples[0].cause.includes('Heat') ? 'Denatured state' : 'Denatured'}: helices uncoiled & globules unfolded; 1° sequence 100% intact`
-    }
-  } else if (combinedStress > 0.15 || quaternaryDissociation > 0.2) {
-    stateSummary = 'Hydrogen bonds weakening: higher folds beginning to unravel'
-  }
+  const stateSummary = buildStateSummary({
+    preset,
+    mutated,
+    combinedStress,
+    unfoldFraction,
+    quaternaryDissociation,
+    stressTrigger,
+  })
 
   const hBondStatus: StabilisingForceStatus['status'] =
     combinedStress >= 0.75 ? 'Disrupted' : combinedStress > 0.15 ? 'Weakened' : 'Intact'

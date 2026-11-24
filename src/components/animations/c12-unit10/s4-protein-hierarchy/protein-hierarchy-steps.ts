@@ -3,11 +3,11 @@ import { NCERT_10_2_3_PROTEIN_STRUCTURES } from '@/lib/chem/ncert-c12-unit10-dat
 export const PROTEIN_HIERARCHY_STEP_COUNT = 5
 
 export const HIERARCHY_TIER_PILLS = [
-  { id: '1', label: '1° Primary', w: 100 },
-  { id: '2a', label: '2° α-Helix', w: 104 },
-  { id: '2b', label: '2° β-Sheet', w: 104 },
-  { id: '3', label: '3° Tertiary', w: 108 },
-  { id: '4', label: '4° Quaternary', w: 136 },
+  { id: '1', label: '1° Primary', w: 98 },
+  { id: '2a', label: '2° α-Helix', w: 102 },
+  { id: '2b', label: '2° β-Sheet', w: 102 },
+  { id: '3', label: '3° Tertiary', w: 106 },
+  { id: '4', label: '4° Quaternary', w: 132 },
 ] as const
 
 export const STEP_0_PRIMARY_SEQUENCE = {

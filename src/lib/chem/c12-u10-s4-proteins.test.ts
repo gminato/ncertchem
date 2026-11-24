@@ -116,5 +116,18 @@ describe('c12-u10-s4 protein folding & denaturation model', () => {
     expect(mutatedState.mutationBanner).toContain('Different protein formed')
     expect(mutatedState.primaryStatusLabel).toContain('Sequence altered')
     expect(mutatedState.secondaryPct).toBe(100)
+    expect(mutatedState.biologicalActivityPct).toBe(0)
+    expect(mutatedState.stateSummary).not.toContain('Native')
+    expect(mutatedState.stateSummary).toContain('Primary sequence altered')
+
+    const mutatedKeratin = evaluateProteinLab({
+      presetId: 'keratin',
+      temperatureK: 310,
+      ph: 7.0,
+      mutated: true,
+    })
+    expect(mutatedKeratin.biologicalActivityPct).toBe(0)
+    expect(mutatedKeratin.stateSummary).not.toContain('Native')
+    expect(mutatedKeratin.stateSummary).toContain('Primary sequence altered')
   })
 })

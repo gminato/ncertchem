@@ -129,7 +129,7 @@ function Step0() {
       </text>
 
       {/* Active 3D binding pocket */}
-      <circle cx={304} cy={222} r={24} fill="var(--success-soft)" stroke="var(--success)" strokeWidth={2.2} />
+      <circle cx={304} cy={222} r={29} fill="var(--success-soft)" stroke="var(--success)" strokeWidth={2.2} />
       <text x={304} y={222} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily={FONT} fill="var(--success)">
         Active
       </text>
@@ -259,7 +259,7 @@ function Step2() {
       {/* Right telemetry cards */}
       <StatusCard x={410} y={48} w={174} title="2° Helices / Sheets" value="Destroyed" tone="var(--proton)" bg="var(--surface)" />
       <StatusCard x={410} y={146} w={174} title="3° Globular Fold" value="Destroyed" tone="var(--proton)" bg="var(--surface)" />
-      <StatusCard x={410} y={244} w={174} title="Biological Activity" value="0% Lost" tone="var(--proton)" bg="var(--caution-soft)" />
+      <StatusCard x={410} y={244} w={174} title="Biological Activity" value="0% (Lost)" tone="var(--proton)" bg="var(--caution-soft)" />
 
       <IntactPrimaryStrip />
     </g>

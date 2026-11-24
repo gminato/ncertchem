@@ -15,7 +15,7 @@ const FONT = 'var(--font-sans)'
 const MONO = 'var(--font-mono)'
 
 const TIER_PILLS_WITH_X = HIERARCHY_TIER_PILLS.map((pill, idx) => {
-  const x = 14 + HIERARCHY_TIER_PILLS.slice(0, idx).reduce((acc, item) => acc + item.w + 8, 0)
+  const x = 16 + HIERARCHY_TIER_PILLS.slice(0, idx).reduce((acc, item) => acc + item.w + 7, 0)
   return { ...pill, x }
 })
 
@@ -218,7 +218,7 @@ function Step1() {
       <path d="M 190 302 C 190 332, 80 332, 80 350" fill="none" stroke="var(--atom-o)" strokeWidth={15} strokeLinecap="round" />
 
       <text x={135} y={372} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg-muted)">
-        Backbone coils clockwise
+        Right-handed screw coil
       </text>
 
       {/* Right card: Atomic intramolecular H-bonds */}
@@ -228,46 +228,33 @@ function Step1() {
       </text>
 
       {/* Schematic helical turns with C=O and H-N aligned vertically */}
-      <path d="M 294 146 Q 426 128 558 146" fill="none" stroke="var(--atom-o)" strokeOpacity={0.45} strokeWidth={10} strokeLinecap="round" />
-      <path d="M 294 274 Q 426 294 558 274" fill="none" stroke="var(--atom-o)" strokeWidth={10} strokeLinecap="round" />
+      <path d="M 294 152 Q 426 134 558 152" fill="none" stroke="var(--atom-o)" strokeOpacity={0.45} strokeWidth={10} strokeLinecap="round" />
+      <path d="M 294 277 Q 426 297 558 277" fill="none" stroke="var(--atom-o)" strokeWidth={10} strokeLinecap="round" />
 
-      {/* Left H-bond column at x = 358 */}
-      <text x={358} y={146} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
-        C
-      </text>
-      <line x1={355} y1={158} x2={355} y2={174} stroke="var(--atom-o)" strokeWidth={2} />
-      <line x1={361} y1={158} x2={361} y2={174} stroke="var(--atom-o)" strokeWidth={2} />
-      <text x={358} y={186} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
-        O
-      </text>
-      {/* Dashed vertical H-bond */}
-      <line x1={358} y1={198} x2={358} y2={236} stroke="var(--accent)" strokeWidth={3} strokeDasharray="4 4" />
-      <text x={358} y={248} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
-        H
-      </text>
-      <line x1={358} y1={258} x2={358} y2={272} stroke="var(--bond)" strokeWidth={2} />
-      <text x={358} y={284} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-n)">
-        N
-      </text>
-
-      {/* Right H-bond column at x = 494 */}
-      <text x={494} y={146} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
-        C
-      </text>
-      <line x1={491} y1={158} x2={491} y2={174} stroke="var(--atom-o)" strokeWidth={2} />
-      <line x1={497} y1={158} x2={497} y2={174} stroke="var(--atom-o)" strokeWidth={2} />
-      <text x={494} y={186} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
-        O
-      </text>
-      {/* Dashed vertical H-bond */}
-      <line x1={494} y1={198} x2={494} y2={236} stroke="var(--accent)" strokeWidth={3} strokeDasharray="4 4" />
-      <text x={494} y={248} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
-        H
-      </text>
-      <line x1={494} y1={258} x2={494} y2={272} stroke="var(--bond)" strokeWidth={2} />
-      <text x={494} y={284} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-n)">
-        N
-      </text>
+      {/* Vertical H-bond columns at x = 358 and x = 494 */}
+      {[358, 494].map((cx) => (
+        <g key={`hb-col-${cx}`}>
+          <circle cx={cx} cy={146} r={11.5} fill="var(--surface)" />
+          <text x={cx} y={146} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+            C
+          </text>
+          <line x1={cx - 3} y1={158} x2={cx - 3} y2={174} stroke="var(--atom-o)" strokeWidth={2} />
+          <line x1={cx + 3} y1={158} x2={cx + 3} y2={174} stroke="var(--atom-o)" strokeWidth={2} />
+          <text x={cx} y={186} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
+            O
+          </text>
+          {/* Dashed vertical H-bond */}
+          <line x1={cx} y1={198} x2={cx} y2={236} stroke="var(--accent)" strokeWidth={3} strokeDasharray="4 4" />
+          <text x={cx} y={248} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+            H
+          </text>
+          <line x1={cx} y1={258} x2={cx} y2={272} stroke="var(--bond)" strokeWidth={2} />
+          <circle cx={cx} cy={284} r={11.5} fill="var(--surface)" />
+          <text x={cx} y={284} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-n)">
+            N
+          </text>
+        </g>
+      ))}
 
       {/* H-bond badge between columns */}
       <rect x={380} y={202} width={92} height={30} rx={15} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1.3} />

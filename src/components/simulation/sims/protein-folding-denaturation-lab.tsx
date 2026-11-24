@@ -139,7 +139,9 @@ function GlobularConformation({ state }: { state: ProteinLabState }) {
       {/* Chamber conformation footer */}
       <text x={270} y={284} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill={u >= 0.75 ? 'var(--proton)' : 'var(--fg)'}>
         {u < 0.2
-          ? 'Compact globular 3D fold (active)'
+          ? state.mutated
+            ? 'Globular 3D fold (1° sequence altered)'
+            : 'Compact globular 3D fold (active)'
           : u < 0.75
             ? 'H-bonds snapping; helices uncoiling'
             : isMilk
@@ -239,7 +241,9 @@ function HaemoglobinConformation({ state }: { state: ProteinLabState }) {
 
       <text x={270} y={284} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill={q >= 0.75 ? 'var(--proton)' : 'var(--fg)'}>
         {q < 0.25
-          ? '4° Tetramer docked (2 α + 2 β)'
+          ? state.mutated
+            ? '4° Tetramer (1° sequence altered)'
+            : '4° Tetramer docked (2 α + 2 β)'
           : u < 0.75
             ? '4° Subunits dissociated (O₂ lost)'
             : 'Subunits separated & unfolded'}

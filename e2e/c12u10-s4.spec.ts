@@ -109,6 +109,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await sim.getByRole('switch', { name: 'Mutate 1 residue in 1° sequence' }).click()
       await page.waitForTimeout(250)
       await expect(readout).toContainText('Insoluble in water')
+      await expect(readout).toContainText('Primary sequence altered')
+      await expect(readout).not.toContainText('Native')
       await expect(sim).toContainText('Different protein formed!')
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-keratin-mutated-${scheme}.png` })
       await expectCleanSim(sim, `keratin-mutated (${scheme})`)
