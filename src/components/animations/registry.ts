@@ -243,6 +243,8 @@ import { AmineAqueousBasicityBalance } from './c12-unit9/s4-aqueous-basicity/Ami
 import { AnilineResonanceBasicity } from './c12-unit9/s4-aniline-resonance/AnilineResonanceBasicity'
 import { AmineAlkylationAcylation } from './c12-unit9/s5-alkylation-acylation/AmineAlkylationAcylation'
 import { AmineDiagnosticTests } from './c12-unit9/s5-diagnostic-tests/AmineDiagnosticTests'
+import { AnilineBrominationProtection } from './c12-unit9/s6-eas/AnilineBrominationProtection'
+import { AnilineAcidLewisTraps } from './c12-unit9/s6-eas/AnilineAcidLewisTraps'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -496,6 +498,8 @@ export const animations = {
   'aniline-resonance-basicity': AnilineResonanceBasicity,
   'amine-alkylation-acylation': AmineAlkylationAcylation,
   'amine-diagnostic-tests': AmineDiagnosticTests,
+  'aniline-bromination-protection': AnilineBrominationProtection,
+  'aniline-acid-lewis-traps': AnilineAcidLewisTraps,
 } as const
 
 export type AnimationName = keyof typeof animations
