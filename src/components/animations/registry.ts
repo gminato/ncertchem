@@ -237,6 +237,8 @@ import { AminePyramidalClassification } from './c12-unit9/s1-structure-classific
 import { AmineNomenclatureRules } from './c12-unit9/s1-nomenclature/AmineNomenclatureRules'
 import { AmineNitroAndAmmonolysis } from './c12-unit9/s2-nitro-ammonolysis/AmineNitroAndAmmonolysis'
 import { AmineCarbonChainRoutes } from './c12-unit9/s2-carbon-routes/AmineCarbonChainRoutes'
+import { AmineHBondNetwork } from './c12-unit9/s3-hbond-network/AmineHBondNetwork'
+import { AmineBpSolubilityTrends } from './c12-unit9/s3-bp-solubility/AmineBpSolubilityTrends'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -484,6 +486,8 @@ export const animations = {
   'amine-nomenclature-rules': AmineNomenclatureRules,
   'amine-nitro-and-ammonolysis': AmineNitroAndAmmonolysis,
   'amine-carbon-chain-routes': AmineCarbonChainRoutes,
+  'amine-hbond-network': AmineHBondNetwork,
+  'amine-bp-solubility-trends': AmineBpSolubilityTrends,
 } as const
 
 export type AnimationName = keyof typeof animations
