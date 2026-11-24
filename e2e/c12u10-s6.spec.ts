@@ -71,6 +71,12 @@ for (const scheme of ['light', 'dark'] as const) {
         const visual = scrolly1.locator('[data-testid="scrolly-visual"]')
         const svg = visual.locator('svg[role="img"]')
         await expectCleanSvg(svg, { minPx: 13 }, `solubility-storage step ${i + 1} (${scheme})`)
+        if (i === 2) {
+          await expect(svg).toContainText('B₁₂*')
+          await expect(svg).toContainText('*Except B₁₂')
+          await expect(svg.locator('line[y1="174"][marker-end="url(#sol-arrow-water)"]')).toHaveCount(4)
+          await expect(svg.locator('line[x1="327"][y1="174"]')).toHaveCount(0)
+        }
         if (scheme === 'light' || i === 0 || i === 3) {
           await visual.screenshot({
             path: path.join(SCREEN_DIR, `scrolly1-step${i + 1}-${scheme}.png`),
@@ -88,6 +94,10 @@ for (const scheme of ['light', 'dark'] as const) {
         const visual = scrolly2.locator('[data-testid="scrolly-visual"]')
         const svg = visual.locator('svg[role="img"]')
         await expectCleanSvg(svg, { minPx: 13 }, `deficiency-map step ${i + 1} (${scheme})`)
+        if (i === 3) {
+          await expect(svg).toContainText('Sources: exposure to sunlight, fish, and egg yolk')
+          await expect(svg).not.toContainText('→ Vit D')
+        }
         if (scheme === 'light' || i === 2 || i === 3) {
           await visual.screenshot({
             path: path.join(SCREEN_DIR, `scrolly2-step${i + 1}-${scheme}.png`),
@@ -103,6 +113,7 @@ for (const scheme of ['light', 'dark'] as const) {
       // State 1: Default Vitamin A (Deficient, Day 20)
       await expect(sim.locator('[aria-live="polite"]')).toContainText('Not specified in Table 10.3')
       await expect(sim.locator('[aria-live="polite"]')).toContainText('Xerophthalmia')
+      await expect(sim.getByTestId('metabolic-stage-svg')).toContainText('Urine washout: None')
       await auditSimSvgs(sim, 'sim-vitA-default', scheme)
       await sim.screenshot({
         path: path.join(SCREEN_DIR, `sim-vitA-default-${scheme}.png`),
@@ -163,31 +174,51 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.waitForTimeout(200)
       await expect(sim.locator('[aria-live="polite"]')).toContainText('Excess Lipid Accumulation')
       await expect(sim.locator('[aria-live="polite"]')).toContainText('without medical advice')
+      await expect(sim.getByTestId('metabolic-stage-svg')).toContainText('Urine washout: None')
       await auditSimSvgs(sim, 'sim-vitD-excess', scheme)
       await sim.screenshot({
         path: path.join(SCREEN_DIR, `sim-vitD-excess-${scheme}.png`),
       })
+      await daysSlider.fill('90')
+      await page.waitForTimeout(120)
+      await expect(sim.getByTestId('metabolic-stage-svg')).toContainText('Reserve: 185% | Urine washout: None')
+      await auditSimSvgs(sim, 'sim-vitD-excess-day90', scheme)
 
-      // State 5: Clinical Case Triage mode (solve Case 5 B12 exception)
+      // State 5: Clinical Case Triage mode (starts unselected/disabled; solve Case 5 B12 exception; resets on Next Case)
       await sim.getByRole('radio', { name: 'Clinical Case Triage', exact: true }).click()
       await page.waitForTimeout(200)
+      const checkBtn = sim.getByRole('button', { name: 'Check Diagnosis', exact: true })
+      await expect(checkBtn).toBeDisabled()
+      await expect(
+        sim.getByRole('group', { name: 'Identify deficient vitamin' }).locator('[aria-pressed="true"]'),
+      ).toHaveCount(0)
+      await expect(
+        sim.getByRole('group', { name: 'Classify solubility and storage' }).locator('[aria-pressed="true"]'),
+      ).toHaveCount(0)
+      await expect(
+        sim.getByRole('group', { name: 'Select dietary remedy' }).locator('[aria-pressed="true"]'),
+      ).toHaveCount(0)
       await auditSimSvgs(sim, 'sim-triage-case1', scheme)
       await sim.getByRole('button', { name: 'Case 5', exact: true }).click()
       await page.waitForTimeout(150)
+      await expect(checkBtn).toBeDisabled()
 
       await sim
         .getByRole('group', { name: 'Identify deficient vitamin' })
         .getByRole('button', { name: 'Vit B₁₂', exact: true })
         .click()
+      await expect(checkBtn).toBeDisabled()
       await sim
         .getByRole('group', { name: 'Classify solubility and storage' })
         .getByRole('button', { name: 'Water-soluble (exception: stored in body)', exact: true })
         .click()
+      await expect(checkBtn).toBeDisabled()
       await sim
         .getByRole('group', { name: 'Select dietary remedy' })
         .getByRole('button', { name: 'Meat, fish, egg, and curd', exact: true })
         .click()
-      await sim.getByRole('button', { name: 'Check Diagnosis', exact: true }).click()
+      await expect(checkBtn).toBeEnabled()
+      await checkBtn.click()
       await page.waitForTimeout(200)
 
       await expect(sim.locator('[aria-live="polite"]')).toContainText('Vitamin: Correct')
@@ -197,6 +228,19 @@ for (const scheme of ['light', 'dark'] as const) {
       await sim.screenshot({
         path: path.join(SCREEN_DIR, `sim-triage-case5-solved-${scheme}.png`),
       })
+
+      await sim.getByRole('button', { name: 'Next Case', exact: true }).first().click()
+      await page.waitForTimeout(150)
+      await expect(checkBtn).toBeDisabled()
+      await expect(
+        sim.getByRole('group', { name: 'Identify deficient vitamin' }).locator('[aria-pressed="true"]'),
+      ).toHaveCount(0)
+      await expect(
+        sim.getByRole('group', { name: 'Classify solubility and storage' }).locator('[aria-pressed="true"]'),
+      ).toHaveCount(0)
+      await expect(
+        sim.getByRole('group', { name: 'Select dietary remedy' }).locator('[aria-pressed="true"]'),
+      ).toHaveCount(0)
 
       await expectNoSidewaysScroll(page)
       expect(errors, `Console/page errors (${scheme})`).toEqual([])

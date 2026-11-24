@@ -21,7 +21,7 @@ const STEP_ALT = [
   'Vitamin A deficiency causing xerophthalmia corneal hardening and night blindness compared with Vitamin B2 riboflavin deficiency causing cheilosis lip-corner fissures, digestive disorders, and burning skin',
   'Vitamin B1 thiamine deficiency causing beri beri appetite loss and retarded growth compared with Vitamin B6 pyridoxine deficiency causing neural convulsions',
   'Quad panel separating Vitamin B12 pernicious anaemia with low-haemoglobin RBCs, Vitamin E RBC fragility and muscular weakness, Vitamin C scurvy bleeding gums, and Vitamin K increased blood clotting time',
-  'Vitamin D synthesis from sunlight, fish, and egg yolk, contrasting rickets bone deformities in children with osteomalacia soft bones and joint pain in adults',
+  'Vitamin D sources including exposure to sunlight, fish, and egg yolk, contrasting rickets bone deformities in children with osteomalacia soft bones and joint pain in adults',
 ] as const
 
 function Step0OcularEpithelial() {
@@ -289,31 +289,24 @@ function Step3SunlightSkeleton() {
         Sunlight &amp; Bone Mineralisation (Vitamin D)
       </text>
       <text x={W / 2} y={46} textAnchor="middle" dominantBaseline="central" fontSize={14.5} fontFamily={FONT} fill="var(--fg-muted)">
-        Fat-soluble vitamin formed by sunlight + dietary fish and egg yolk
+        Sources: exposure to sunlight, fish, and egg yolk
       </text>
 
       {/* Top Sources Strip */}
       <rect x={18} y={66} width={524} height={54} rx={12} fill="var(--surface-raised)" stroke="var(--caution)" strokeWidth={1.6} />
-      <SourceIcon icon="sunlight" cx={64} cy={93} />
-      <text x={84} y={93} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+      <SourceIcon icon="sunlight" cx={69} cy={93} />
+      <text x={87} y={93} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
         Sunlight
       </text>
-      <text x={176} y={93} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg-muted)">
-        +
-      </text>
-      <SourceIcon icon="fish" cx={216} cy={93} />
-      <text x={236} y={93} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+      <line x1={193} y1={78} x2={193} y2={108} stroke="var(--border)" strokeWidth={1.5} />
+      <SourceIcon icon="fish" cx={259} cy={93} />
+      <text x={277} y={93} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
         Fish
       </text>
-      <text x={304} y={93} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg-muted)">
-        +
-      </text>
-      <SourceIcon icon="egg" cx={340} cy={93} />
-      <text x={360} y={93} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+      <line x1={367} y1={78} x2={367} y2={108} stroke="var(--border)" strokeWidth={1.5} />
+      <SourceIcon icon="egg" cx={416} cy={93} />
+      <text x={434} y={93} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
         Egg yolk
-      </text>
-      <text x={486} y={93} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--caution)">
-        → Vit D
       </text>
 
       {/* Left Card: Children - Rickets */}

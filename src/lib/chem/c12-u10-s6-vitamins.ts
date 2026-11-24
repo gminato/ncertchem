@@ -343,13 +343,13 @@ export function computeMetabolicOutcome(
   const urineWashoutActive =
     vitamin.record.solubility === 'water-soluble' && !vitamin.record.storedInBody
 
-  let excretionRatePct = 8
+  let excretionRatePct = 0
   if (urineWashoutActive) {
     excretionRatePct = intake === 'excess' ? 96 : intake === 'balanced' ? 78 : 88
   } else if (vitamin.id === 'B12') {
     excretionRatePct = intake === 'excess' ? 42 : 18
   } else {
-    excretionRatePct = intake === 'excess' ? 12 : 6
+    excretionRatePct = 0
   }
 
   let status: ClinicalStatusId = 'healthy'

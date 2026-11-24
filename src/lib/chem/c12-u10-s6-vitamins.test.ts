@@ -52,6 +52,13 @@ describe('c12-u10-s6-vitamins logic', () => {
     expect(vitA20.liverStoreActive).toBe(true)
     expect(vitA20.urineWashoutActive).toBe(false)
     expect(vitA20.reservePct).toBeGreaterThan(70)
+    expect(vitA20.excretionRatePct).toBe(0)
+
+    for (const fatId of ['A', 'D', 'E', 'K'] as const) {
+      for (const regime of ['deficient', 'balanced', 'excess'] as const) {
+        expect(computeMetabolicOutcome(fatId, regime, 20).excretionRatePct).toBe(0)
+      }
+    }
   })
 
   it('flags excess pill hazard across both fat-soluble and water-soluble vitamins', () => {

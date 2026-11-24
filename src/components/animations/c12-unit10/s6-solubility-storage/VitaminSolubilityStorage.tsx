@@ -26,7 +26,7 @@ const STEP_TITLES = [
 const STEP_SUBTITLES = [
   '',
   'Soluble in fats & oils → stored in liver & adipose tissue',
-  'Soluble in water → filtered by kidneys into urine, not stored',
+  'B₁, B₂, B₆, C dissolve in water → excreted in urine (*except B₁₂)',
   'B₁, B₂, B₆, C exit in urine; B₁₂ branches to liver reserve',
 ] as const
 
@@ -40,7 +40,7 @@ const STEP_CAPTIONS = [
 const STEP_ALT = [
   'Dual-compartment intake diagram sorting vitamins A, D, E, K into lipid tissues and B1, B2, B6, B12, C into the aqueous bloodstream, with the Vitamine to Vitamin etymology badge',
   'Fat-soluble vitamins A, D, E, and K partitioning into liver and adipose droplets, filling the reserve gauge toward an upper excess-harm caution band',
-  'Water-soluble vitamins B1, B2, B6, and C flowing through kidney filtration into urine, leaving body storage near zero and highlighting daily dietary supply',
+  'Water-soluble vitamins B1, B2, B6, and C flowing through kidney filtration into urine, leaving body storage near zero and highlighting daily dietary supply, while B12 is marked with an asterisk as deferred to storage',
   'Water-soluble vitamin B12 branching out of the urinary washout track into a body liver reserve while B1, B2, B6, and C continue to urine',
 ] as const
 
@@ -440,16 +440,18 @@ export function VitaminSolubilityStorage({
           {/* 5 Water-Soluble Tokens (B12 leftmost so branch arrow never crosses B1/B2/B6/C) */}
           {WATER_TOKENS.map((tok) => {
             const isBranching = showB12Branch && tok.isB12
+            const isDeferredB12 = s === 2 && tok.isB12
+            const showTokenHighlight = isBranching || isDeferredB12
             return (
               <g key={tok.label}>
                 <circle
                   cx={tok.cx}
                   cy={156}
-                  r={17}
-                  fill={isBranching ? 'var(--success-soft)' : 'var(--surface)'}
-                  stroke={isBranching ? 'var(--fwd)' : 'var(--accent)'}
+                  r={isDeferredB12 ? 18.5 : 17}
+                  fill={showTokenHighlight ? 'var(--success-soft)' : 'var(--surface)'}
+                  stroke={showTokenHighlight ? 'var(--fwd)' : 'var(--accent)'}
                   strokeWidth={2.2}
-                  strokeDasharray={isBranching ? '4 2' : undefined}
+                  strokeDasharray={showTokenHighlight ? '4 2' : undefined}
                 />
                 <text
                   x={tok.cx}
@@ -459,11 +461,11 @@ export function VitaminSolubilityStorage({
                   fontSize={14.5}
                   fontWeight={700}
                   fontFamily={FONT}
-                  fill={isBranching ? 'var(--fwd)' : 'var(--fg)'}
+                  fill={showTokenHighlight ? 'var(--fwd)' : 'var(--fg)'}
                 >
-                  {tok.label}
+                  {isDeferredB12 ? 'B₁₂*' : tok.label}
                 </text>
-                {showWashout && !isBranching && (
+                {showWashout && !tok.isB12 && (
                   <line
                     x1={tok.cx}
                     y1={174}
@@ -568,7 +570,7 @@ export function VitaminSolubilityStorage({
             fontFamily={FONT}
             fill="var(--accent)"
           >
-            {s === 2 ? '~0% (Washout)' : s === 3 ? 'B₁,B₂,B₆,C: 0%' : 'Not stored*'}
+            {s === 2 ? '~0% stored*' : s === 3 ? 'B₁,B₂,B₆,C: 0%' : 'Not stored*'}
           </text>
 
           <rect
@@ -601,7 +603,7 @@ export function VitaminSolubilityStorage({
             fill={s === 3 ? 'var(--fwd)' : s === 2 ? 'var(--accent)' : 'var(--fg-muted)'}
           >
             {s === 2
-              ? 'Must supply regularly in diet'
+              ? '*Except B₁₂ (daily diet needed)'
               : s === 3
                 ? 'Only B₁₂ branches to storage'
                 : '*Except B₁₂ (stored in body)'}

@@ -327,7 +327,7 @@ function MetabolicSvg({ outcome }: { outcome: MetabolicOutcome }) {
         {tissueLines[1]}
       </text>
       <text x={188} y={326} textAnchor="start" dominantBaseline="central" fontSize={15} fontFamily={FONT} fill="var(--fg-muted)">
-        Reserve: {reservePct}% | Urine: {outcome.excretionRatePct}%
+        Reserve: {reservePct}% | {isFat ? 'Urine washout: None' : `Urine: ${outcome.excretionRatePct}%`}
       </text>
 
       {/* ZONE 3: SOURCE BADGES STRIP */}
@@ -452,9 +452,9 @@ export function VitaminClinicDiagnostics(_props: SimulationProps) {
   const [days, setDays] = useState<number>(20)
 
   const [caseIndex, setCaseIndex] = useState<number>(0)
-  const [pickedVitaminId, setPickedVitaminId] = useState<VitaminId>('A')
-  const [pickedStorageRule, setPickedStorageRule] = useState<StorageRuleId>('fat-stored')
-  const [pickedRemedyIndex, setPickedRemedyIndex] = useState<number>(0)
+  const [pickedVitaminId, setPickedVitaminId] = useState<VitaminId | null>(null)
+  const [pickedStorageRule, setPickedStorageRule] = useState<StorageRuleId | null>(null)
+  const [pickedRemedyIndex, setPickedRemedyIndex] = useState<number | null>(null)
   const [triageResult, setTriageResult] = useState<TriageEvaluation | null>(null)
   const [solvedCaseIds, setSolvedCaseIds] = useState<Record<string, boolean>>({})
 
@@ -464,6 +464,10 @@ export function VitaminClinicDiagnostics(_props: SimulationProps) {
   const outcome = computeMetabolicOutcome(activeVitamin.id, intake, days)
 
   const activeCase = CLINICAL_CASES[caseIndex] ?? CLINICAL_CASES[0]
+  const canCheckDiagnosis =
+    pickedVitaminId !== null &&
+    pickedStorageRule !== null &&
+    pickedRemedyIndex !== null
 
   function handleFilterChange(nextFilter: SolubilityFilter) {
     setSolubilityFilter(nextFilter)
@@ -476,11 +480,20 @@ export function VitaminClinicDiagnostics(_props: SimulationProps) {
   function selectCase(nextIdx: number) {
     const safeIdx = ((nextIdx % CLINICAL_CASES.length) + CLINICAL_CASES.length) % CLINICAL_CASES.length
     setCaseIndex(safeIdx)
+    setPickedVitaminId(null)
+    setPickedStorageRule(null)
+    setPickedRemedyIndex(null)
     setTriageResult(null)
-    setPickedRemedyIndex(0)
   }
 
   function handleCheckDiagnosis() {
+    if (
+      pickedVitaminId === null ||
+      pickedStorageRule === null ||
+      pickedRemedyIndex === null
+    ) {
+      return
+    }
     const result = evaluateTriage(
       activeCase.id,
       pickedVitaminId,
@@ -769,7 +782,11 @@ export function VitaminClinicDiagnostics(_props: SimulationProps) {
               </div>
 
               <div className={styles.actionRow}>
-                <Button variant="primary" onClick={handleCheckDiagnosis}>
+                <Button
+                  variant="primary"
+                  onClick={handleCheckDiagnosis}
+                  disabled={!canCheckDiagnosis}
+                >
                   Check Diagnosis
                 </Button>
                 <Button variant="secondary" onClick={() => selectCase(caseIndex + 1)}>
