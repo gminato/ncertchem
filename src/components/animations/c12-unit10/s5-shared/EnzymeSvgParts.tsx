@@ -224,7 +224,7 @@ export function GlucoseHexagon({
 export function FructosePentagon({
   cx,
   cy,
-  r = 20,
+  r = 23,
   fill = 'var(--caution-soft)',
   stroke = 'var(--caution)',
   label = 'Fru',
@@ -248,7 +248,7 @@ export function FructosePentagon({
       {label && (
         <text
           x={cx}
-          y={cy + 2}
+          y={cy + 3}
           textAnchor="middle"
           dominantBaseline="central"
           fontSize={16}
@@ -284,8 +284,8 @@ export function SucroseGlyph({
           <circle cx={cx} cy={cy} r={4.5} fill="var(--surface)" stroke="var(--atom-o)" strokeWidth={1.8} />
         </g>
       )}
-      <GlucoseHexagon cx={cx - 24 - gap} cy={cy} r={20} label="Glc" />
-      <FructosePentagon cx={cx + 22 + gap} cy={cy} r={19} label="Fru" />
+      <GlucoseHexagon cx={cx - 25 - gap} cy={cy} r={20} label="Glc" />
+      <FructosePentagon cx={cx + 28 + gap} cy={cy} r={23} label="Fru" />
     </g>
   )
 }

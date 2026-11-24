@@ -61,8 +61,9 @@ const SIM_STATES: { name: string; act: (sim: Locator) => Promise<void> }[] = [
       await sim.getByRole('radio', { name: 'Redox Pair: S₁(red) + S₂(ox)' }).click()
       await sim.getByRole('radio', { name: 'Oxidoreductase' }).click()
       await sim.getByRole('radio', { name: '2. ES (Complex)' }).click()
-      await expect(sim.getByTestId('lab-match-badge')).toContainText('reaction-named -ase')
+      await expect(sim.getByTestId('lab-match-badge')).toContainText('Matched: Oxidoreductase (reaction)')
       await expect(sim.getByTestId('lab-equation')).toContainText('S₁(ox) + S₂(red)')
+      await expect(sim.getByTestId('metric-turnover')).toContainText('0 substrate cycles')
     },
   },
   {

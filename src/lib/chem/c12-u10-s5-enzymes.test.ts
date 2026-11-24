@@ -28,7 +28,7 @@ describe('c12-u10-s5-enzymes: NCERT 10.3 data and kinetics/denaturation model', 
     expect(outcome.eaReferenceText).toContain('6.22')
     expect(outcome.eaCatalystText).toContain('2.15')
     expect(outcome.eaLoweringText).toContain('4.07')
-    expect(outcome.matchBadge).toContain('substrate-named -ase')
+    expect(outcome.matchBadge).toBe('Matched: Sucrase (substrate)')
     expect(outcome.deltaRGText).toContain('Unchanged')
   })
 
@@ -51,7 +51,7 @@ describe('c12-u10-s5-enzymes: NCERT 10.3 data and kinetics/denaturation model', 
       ph: 7.0,
     })
     expect(redoxMatch.matchStatus).toBe('matched-enzyme')
-    expect(redoxMatch.matchBadge).toContain('reaction-named -ase')
+    expect(redoxMatch.matchBadge).toBe('Matched: Oxidoreductase (reaction)')
 
     const mismatches: Array<[Parameters<typeof evaluateEnzymeLab>[0]['substrate'], Parameters<typeof evaluateEnzymeLab>[0]['catalyst']]> = [
       ['sucrose', 'maltase'],
@@ -63,10 +63,11 @@ describe('c12-u10-s5-enzymes: NCERT 10.3 data and kinetics/denaturation model', 
     ]
 
     for (const [substrate, catalyst] of mismatches) {
-      const res = evaluateEnzymeLab({ substrate, catalyst, stage: 'complex', tempK: 310, ph: 7.0 })
+      const res = evaluateEnzymeLab({ substrate, catalyst, stage: 'release', tempK: 310, ph: 7.0 })
       expect(res.matchStatus).toBe('mismatched-enzyme')
       expect(res.canFormES).toBe(false)
       expect(res.relativeRatePct).toBe(0)
+      expect(res.activeCoordX).toBe(0.14)
     }
   })
 
@@ -98,6 +99,7 @@ describe('c12-u10-s5-enzymes: NCERT 10.3 data and kinetics/denaturation model', 
     expect(denaturedSucrase.matchStatus).toBe('blocked-denatured')
     expect(denaturedSucrase.canFormES).toBe(false)
     expect(denaturedSucrase.relativeRatePct).toBe(0)
+    expect(denaturedSucrase.activeCoordX).toBe(0.14)
   })
 
   it('keeps acid catalyst H+ non-protein (immune to denaturation) and faster with heat', () => {

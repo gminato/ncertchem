@@ -131,10 +131,10 @@ export function EnzymeMechanismAndEa({ step, reducedMotion }: EnzymeMechanismAnd
       <line x1={74} y1={Y_PRODUCT} x2={558} y2={Y_PRODUCT} stroke={AXIS} strokeWidth={1} strokeDasharray="3 4" opacity={0.65} />
 
       <text x={82} y={Y_REACTANT - 12} dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG} {...HALO}>
-        E + S
+        {spec.showCatalysedCurve ? 'E + S' : 'S'}
       </text>
       <text x={556} y={Y_PRODUCT + 14} textAnchor="end" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG} {...HALO}>
-        E + P
+        {spec.showCatalysedCurve ? 'E + P' : 'P'}
       </text>
 
       {/* Acid-catalysed pathway */}

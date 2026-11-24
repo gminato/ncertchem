@@ -273,7 +273,7 @@ function Step3Denaturation({ t }: { t: number }) {
       </text>
 
       <EnzymeGlobule cx={126} cy={224} scale={0.84} pocket="sucrase" foldFraction={1} />
-      <SucroseGlyph cx={224} cy={224} />
+      <SucroseGlyph cx={222} cy={224} />
 
       <text x={153} y={336} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={SUCCESS}>
         H-bonds hold 2° &amp; 3° folds

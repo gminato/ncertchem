@@ -324,16 +324,16 @@ function ReactionEnergyProfileSvg({ outcome }: { outcome: EnzymeLabOutcome }) {
       </text>
 
       {/* Plot area */}
-      <rect x={16} y={50} width={358} height={240} rx={10} fill={SURFACE} stroke={BORDER} strokeWidth={1.1} />
+      <rect x={16} y={50} width={358} height={234} rx={10} fill={SURFACE} stroke={BORDER} strokeWidth={1.1} />
 
       {/* Axes */}
-      <line x1={58} y1={62} x2={58} y2={276} stroke={AXIS} strokeWidth={1.6} />
-      <polygon points="54,68 58,60 62,68" fill={AXIS} />
-      <line x1={58} y1={276} x2={364} y2={276} stroke={AXIS} strokeWidth={1.6} />
-      <polygon points="358,272 366,276 358,280" fill={AXIS} />
+      <line x1={58} y1={60} x2={58} y2={272} stroke={AXIS} strokeWidth={1.6} />
+      <polygon points="54,66 58,58 62,66" fill={AXIS} />
+      <line x1={58} y1={272} x2={364} y2={272} stroke={AXIS} strokeWidth={1.6} />
+      <polygon points="358,268 366,272 358,276" fill={AXIS} />
 
       <text
-        transform="translate(34 168) rotate(-90)"
+        transform="translate(34 166) rotate(-90)"
         textAnchor="middle"
         dominantBaseline="central"
         fontSize={16}
@@ -342,18 +342,18 @@ function ReactionEnergyProfileSvg({ outcome }: { outcome: EnzymeLabOutcome }) {
       >
         Energy
       </text>
-      <text x={212} y={313} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={FG}>
+      <text x={212} y={299} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={FG}>
         Reaction progress
       </text>
 
       {/* Reactant and Product level dashed guides */}
       <line x1={58} y1={yR} x2={360} y2={yR} stroke={AXIS} strokeWidth={1} strokeDasharray="3 4" opacity={0.65} />
       <line x1={58} y1={yP} x2={360} y2={yP} stroke={AXIS} strokeWidth={1} strokeDasharray="3 4" opacity={0.65} />
-      <text x={66} y={yR - 12} dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
-        E + S
+      <text x={66} y={yR - 15} dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+        {isProtein ? 'E + S' : 'S'}
       </text>
-      <text x={356} y={yP - 12} textAnchor="end" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
-        E + P
+      <text x={356} y={yP - 15} textAnchor="end" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+        {isProtein ? 'E + P' : 'P'}
       </text>
 
       {/* Uncatalysed / Acid curve */}
@@ -428,7 +428,7 @@ function ReactionEnergyProfileSvg({ outcome }: { outcome: EnzymeLabOutcome }) {
       />
 
       {/* Footer legend */}
-      <text x={195} y={336} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={MUTED}>
+      <text x={195} y={324} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={MUTED}>
         {substrateSpec.hasExactNcertEa
           ? 'NCERT 10.3.1: 6.22 vs 2.15 kJ mol⁻¹'
           : 'Schematic profile (ES lowers Eₐ)'}
@@ -476,6 +476,16 @@ export function EnzymeCatalysisLab({ reducedMotion }: SimulationProps) {
     return () => window.clearInterval(timer)
   }, [autoCycle, reducedMotion, outcome.canFormES])
 
+  function handleSubstrateChange(nextSubstrate: SubstrateId) {
+    setSubstrate(nextSubstrate)
+    setCycleState((prev) => ({ ...prev, cycles: 0 }))
+  }
+
+  function handleCatalystChange(nextCatalyst: CatalystId) {
+    setCatalyst(nextCatalyst)
+    setCycleState((prev) => ({ ...prev, cycles: 0 }))
+  }
+
   function handleStageChange(nextStage: CatalyticStage) {
     setCycleState((prev) => ({
       stage: nextStage,
@@ -521,7 +531,7 @@ export function EnzymeCatalysisLab({ reducedMotion }: SimulationProps) {
               <Segmented<SubstrateId>
                 label="Substrate system"
                 value={substrate}
-                onChange={setSubstrate}
+                onChange={handleSubstrateChange}
                 className={styles.wrapSegmented}
                 options={SUBSTRATE_SYSTEMS.map((s) => ({ value: s.id, label: s.label }))}
               />
@@ -534,7 +544,7 @@ export function EnzymeCatalysisLab({ reducedMotion }: SimulationProps) {
               <Segmented<CatalystId>
                 label="Catalyst"
                 value={catalyst}
-                onChange={setCatalyst}
+                onChange={handleCatalystChange}
                 className={styles.wrapSegmented}
                 options={catalystOptions}
               />

@@ -368,8 +368,7 @@ export function evaluateEnzymeLab(rawInput: EnzymeLabInput): EnzymeLabOutcome {
     matchBadge = `Blocked: Denatured active site (${catalystSpec.label})`
   } else {
     matchStatus = 'matched-enzyme'
-    const basisTag =
-      catalystSpec.namingBasis === 'reaction' ? 'reaction-named -ase' : 'substrate-named -ase'
+    const basisTag = catalystSpec.namingBasis === 'reaction' ? 'reaction' : 'substrate'
     matchBadge = `Matched: ${catalystSpec.label} (${basisTag})`
   }
 
@@ -488,7 +487,15 @@ export function evaluateEnzymeLab(rawInput: EnzymeLabInput): EnzymeLabOutcome {
   ]
 
   const activeCoordX =
-    input.stage === 'approach' ? 0.14 : input.stage === 'complex' ? (canFormES ? 0.43 : 0.5) : 0.86
+    isProtein && !canFormES
+      ? 0.14
+      : input.stage === 'approach'
+        ? 0.14
+        : input.stage === 'complex'
+          ? canFormES
+            ? 0.43
+            : 0.5
+          : 0.86
 
   let statusExplanation: string
   if (matchStatus === 'matched-enzyme') {
