@@ -233,6 +233,8 @@ import { CarbonylPhysicalScrolly } from './c12-unit8/physical/CarbonylPhysicalSc
 import { AcidDerivativesScrolly } from './c12-unit8/cooh/AcidDerivativesScrolly'
 import { CannizzaroScrolly } from './c12-unit8/cannizzaro/CannizzaroScrolly'
 import { CarboxylGroupScrolly } from './c12-unit8/carboxyl/CarboxylGroupScrolly'
+import { DiazoniumResonanceStability } from './c12-unit9/s7-resonance-stability/DiazoniumResonanceStability'
+import { DiazotisationPathway } from './c12-unit9/s7-diazotisation-pathway/DiazotisationPathway'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -476,6 +478,8 @@ export const animations = {
   'acid-derivatives': AcidDerivativesScrolly,
   'cannizzaro-and-ring': CannizzaroScrolly,
   'carboxyl-group': CarboxylGroupScrolly,
+  'diazonium-resonance-stability': DiazoniumResonanceStability,
+  'diazotisation-pathway': DiazotisationPathway,
 } as const
 
 export type AnimationName = keyof typeof animations
