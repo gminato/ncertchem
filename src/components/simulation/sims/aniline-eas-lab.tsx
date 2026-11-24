@@ -144,7 +144,7 @@ function PrimaryReactionStage({
             cy={122}
             r={38}
             stericShield
-            substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' }]}
+            substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' }]}
             name="Acetanilide"
             sublabel="N-Phenylethanamide"
             nameY={198}
@@ -165,7 +165,7 @@ function PrimaryReactionStage({
             cy={116}
             r={36}
             stericShield
-            substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' }]}
+            substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' }]}
             name="Acetanilide"
             nameY={192}
           />
@@ -182,7 +182,7 @@ function PrimaryReactionStage({
             r={36}
             stericShield
             substituents={[
-              { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' },
+              { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' },
               { pos: 4, label: 'Br', color: 'var(--el-Br)' },
             ]}
             name="4-Bromoacetanilide"
@@ -204,7 +204,7 @@ function PrimaryReactionStage({
           cy={116}
           r={36}
           substituents={[
-            { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' },
+            { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' },
             { pos: 4, label: 'Br', color: 'var(--el-Br)' },
           ]}
           name="4-Bromoacetanilide"
@@ -357,7 +357,7 @@ function PrimaryReactionStage({
             cx={492}
             cy={122}
             r={38}
-            substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' }]}
+            substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' }]}
             name="Acetanilide"
             sublabel="Resists protonation"
             nameY={198}
@@ -378,7 +378,7 @@ function PrimaryReactionStage({
             cy={116}
             r={36}
             stericShield
-            substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' }]}
+            substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' }]}
             name="Acetanilide"
             nameY={192}
           />
@@ -394,7 +394,7 @@ function PrimaryReactionStage({
             cy={116}
             r={36}
             substituents={[
-              { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' },
+              { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' },
               { pos: 4, label: 'NO₂', color: 'var(--atom-o)' },
             ]}
             name="p-Nitroacetanilide"
@@ -416,7 +416,7 @@ function PrimaryReactionStage({
           cy={116}
           r={36}
           substituents={[
-            { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' },
+            { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' },
             { pos: 4, label: 'NO₂', color: 'var(--atom-o)' },
           ]}
           name="p-Nitroacetanilide"
@@ -476,7 +476,7 @@ function PrimaryReactionStage({
             cy={122}
             r={38}
             deactivated
-            substituents={[{ pos: 1, label: 'NH₃⁺ HSO₄⁻', color: 'var(--acid)' }]}
+            substituents={[{ pos: 1, label: 'NH₃⁺', counterion: 'HSO₄⁻', color: 'var(--acid)', anchor: 'start' }]}
             name="Anilinium hydrogensulphate"
             nameY={198}
           />
@@ -496,7 +496,7 @@ function PrimaryReactionStage({
             cy={116}
             r={36}
             deactivated
-            substituents={[{ pos: 1, label: 'NH₃⁺ HSO₄⁻', color: 'var(--acid)' }]}
+            substituents={[{ pos: 1, label: 'NH₃⁺', counterion: 'HSO₄⁻', color: 'var(--acid)', anchor: 'start' }]}
             name="Anilinium hydrogensulphate"
             nameY={198}
           />
@@ -601,7 +601,7 @@ function PrimaryReactionStage({
         cy={124}
         r={34}
         deactivated
-        substituents={[{ pos: 1, label: 'NH₂⁺-AlCl₃⁻', color: 'var(--acid)' }]}
+        substituents={[{ pos: 1, label: 'NH₂⁺-AlCl₃⁻', color: 'var(--acid)', anchor: 'start' }]}
         name="Aniline-AlCl₃ salt"
         sublabel="Strong deactivation"
         nameY={190}

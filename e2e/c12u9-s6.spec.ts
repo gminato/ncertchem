@@ -123,8 +123,34 @@ for (const scheme of ['light', 'dark'] as const) {
         path: path.join(SCREEN_DIR, `sim-nitration-direct-${scheme}.png`),
       })
 
-      // State 4: Sulphonation (Zwitterion step)
+      // State 3b: Protected Nitration (step 2: p-nitroacetanilide)
+      await sim.locator('[data-route="protected"]').click()
+      await sim.getByRole('button', { name: '2. Nitrate' }).click()
+      await page.waitForTimeout(200)
+      await auditSimSvgs('sim-nitration-protected')
+      if (scheme === 'light') {
+        await sim.screenshot({
+          path: path.join(SCREEN_DIR, `sim-nitration-protected-${scheme}.png`),
+        })
+      }
+
+      // State 4: Sulphonation (all 3 steps including anilinium hydrogensulphate & zwitterion)
       await sim.locator('[data-reaction="sulphonation"]').click()
+      await page.waitForTimeout(200)
+      await auditSimSvgs('sim-sulphonation-salt')
+      if (scheme === 'light') {
+        await sim.screenshot({
+          path: path.join(SCREEN_DIR, `sim-sulphonation-salt-${scheme}.png`),
+        })
+      }
+      await sim.getByRole('button', { name: '2. Heat' }).click()
+      await page.waitForTimeout(200)
+      await auditSimSvgs('sim-sulphonation-heat')
+      if (scheme === 'light') {
+        await sim.screenshot({
+          path: path.join(SCREEN_DIR, `sim-sulphonation-heat-${scheme}.png`),
+        })
+      }
       await sim.getByRole('button', { name: '3. Zwitterion' }).click()
       await page.waitForTimeout(200)
       await auditSimSvgs('sim-sulphonation-zwitterion')
@@ -148,6 +174,39 @@ for (const scheme of ['light', 'dark'] as const) {
     })
   })
 }
+
+test.describe('Class 12 Unit 9 Section 9.6.7 (desktop 1280x900 math layout)', () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('renders all KaTeX display equations without horizontal clipping', async ({ page }) => {
+    fs.mkdirSync(SCREEN_DIR, { recursive: true })
+    const errors = watchErrors(page)
+
+    await page.goto(URL_PATH)
+    await page.waitForLoadState('load')
+    await page.evaluate(() => document.fonts.ready)
+
+    const overflowed = await page.evaluate(() => {
+      const bad: string[] = []
+      document.querySelectorAll('.katex-display').forEach((el, idx) => {
+        if (el.scrollWidth > el.clientWidth + 1) {
+          bad.push(`katex[${idx}] scrollWidth=${el.scrollWidth} > clientWidth=${el.clientWidth}`)
+        }
+      })
+      return bad
+    })
+    expect(overflowed).toEqual([])
+
+    const displays = page.locator('.katex-display')
+    await displays.nth(1).scrollIntoViewIfNeeded()
+    await displays.nth(1).screenshot({ path: path.join(SCREEN_DIR, 'mdx-eq-bromination-protected.png') })
+    await displays.nth(4).scrollIntoViewIfNeeded()
+    await displays.nth(4).screenshot({ path: path.join(SCREEN_DIR, 'mdx-eq-nitration-protected.png') })
+
+    await expectNoSidewaysScroll(page)
+    expect(errors).toEqual([])
+  })
+})
 
 test.describe('Class 12 Unit 9 Section 9.6.7 (mobile 390x844)', () => {
   test.use({ viewport: { width: 390, height: 844 } })

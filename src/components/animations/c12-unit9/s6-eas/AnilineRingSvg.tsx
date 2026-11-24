@@ -12,6 +12,14 @@ export interface RingSub {
   color?: string
   /** Optional double bond from C-1 to substituent (for quinoid resonance structures). */
   doubleBond?: boolean
+  /** Optional horizontal anchor override for pos === 1 or pos === 4 labels so bonds attach to the linking atom (e.g. N). */
+  anchor?: 'middle' | 'start' | 'end'
+  /** Optional horizontal offset (px) for label placement relative to the bond endpoint. */
+  dx?: number
+  /** Optional counterion text rendered to the right of the substituent (e.g. HSO₄⁻). */
+  counterion?: string
+  /** Optional fill color for counterion (defaults to substituent color). */
+  counterionColor?: string
 }
 
 export interface AromaticRingProps {
@@ -275,19 +283,34 @@ export function AromaticRing({
 
         if (sub.pos === 1) {
           ly = by - 12
-          anchor = 'middle'
+          anchor = sub.anchor ?? 'middle'
+          const autoDx =
+            anchor === 'start'
+              ? -fontSize * 0.36
+              : anchor === 'end'
+                ? fontSize * 0.36
+                : 0
+          lx = bx + (sub.dx ?? autoDx)
         } else if (sub.pos === 4) {
           ly = by + 13
-          anchor = 'middle'
+          anchor = sub.anchor ?? 'middle'
+          const autoDx =
+            anchor === 'start'
+              ? -fontSize * 0.36
+              : anchor === 'end'
+                ? fontSize * 0.36
+                : 0
+          lx = bx + (sub.dx ?? autoDx)
         } else if (sub.pos === 2 || sub.pos === 3) {
-          lx = bx + 5
+          lx = bx + 5 + (sub.dx ?? 0)
           anchor = 'start'
         } else {
-          lx = bx - 5
+          lx = bx - 5 + (sub.dx ?? 0)
           anchor = 'end'
         }
 
         const fill = sub.color ?? 'var(--fg)'
+        const lpX = anchor === 'middle' ? lx : bx
 
         return (
           <g key={`sub-${sub.pos}`}>
@@ -334,11 +357,16 @@ export function AromaticRing({
               fill={fill}
             >
               {sub.label}
+              {sub.counterion ? (
+                <tspan dx={5} fontWeight={600} fill={sub.counterionColor ?? fill}>
+                  {sub.counterion}
+                </tspan>
+              ) : null}
             </text>
             {showLonePair && sub.pos === 1 ? (
               <g>
-                <circle cx={lx - 4} cy={ly - 13} r={2.4} fill="var(--e-arrow)" />
-                <circle cx={lx + 4} cy={ly - 13} r={2.4} fill="var(--e-arrow)" />
+                <circle cx={lpX - 4} cy={ly - 13} r={2.4} fill="var(--e-arrow)" />
+                <circle cx={lpX + 4} cy={ly - 13} r={2.4} fill="var(--e-arrow)" />
               </g>
             ) : null}
           </g>
@@ -451,7 +479,7 @@ export function ReactionArrow({
       {above ? (
         <text
           x={mx}
-          y={blocked ? y - 23 : y - 17}
+          y={blocked ? y - 23 : equilibrium ? y - 21 : y - 17}
           textAnchor="middle"
           dominantBaseline="central"
           fontSize={fontSize}

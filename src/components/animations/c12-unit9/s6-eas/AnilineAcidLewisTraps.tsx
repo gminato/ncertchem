@@ -214,7 +214,7 @@ function Step2ProtectedNitration() {
         cx={342}
         cy={126}
         r={26}
-        substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' }]}
+        substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' }]}
         name="Acetanilide"
         nameY={176}
         fontSize={15}
@@ -248,7 +248,7 @@ function Step2ProtectedNitration() {
         cx={84}
         cy={290}
         r={26}
-        substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' }]}
+        substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' }]}
         name="Acetanilide"
         nameY={370}
         fontSize={15}
@@ -267,7 +267,7 @@ function Step2ProtectedNitration() {
         cy={290}
         r={26}
         substituents={[
-          { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' },
+          { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' },
           { pos: 4, label: 'NO₂', color: 'var(--atom-o)' },
         ]}
         name="p-Nitroacetanilide"
@@ -332,7 +332,7 @@ function Step3Sulphonation() {
         cy={126}
         r={26}
         deactivated
-        substituents={[{ pos: 1, label: 'NH₃⁺ HSO₄⁻', color: 'var(--acid)' }]}
+        substituents={[{ pos: 1, label: 'NH₃⁺', counterion: 'HSO₄⁻', color: 'var(--acid)', anchor: 'start' }]}
         name="Anilinium hydrogensulphate"
         nameY={176}
         fontSize={15}
@@ -445,7 +445,7 @@ function Step4FriedelCraftsLock() {
         cy={194}
         r={32}
         deactivated
-        substituents={[{ pos: 1, label: 'NH₂⁺-AlCl₃⁻', color: 'var(--acid)' }]}
+        substituents={[{ pos: 1, label: 'NH₂⁺-AlCl₃⁻', color: 'var(--acid)', anchor: 'start' }]}
         name="Lewis-acid salt"
         sublabel="Strongly deactivated"
         nameY={252}

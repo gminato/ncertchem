@@ -49,18 +49,19 @@ function Step0Resonance() {
 
       {/* Curved electron-pushing arrow from N lone pair toward C1-N bond */}
       <path
-        d="M 152 126 Q 178 138 152 156"
+        d="M 149 114 Q 178 132 143 150"
         fill="none"
         stroke="var(--e-arrow)"
         strokeWidth={2.2}
         strokeLinecap="round"
       />
       <path
-        d="M 159 152 L 150 157 L 155 163"
+        d="M 148 143 L 143 150 L 151 151"
         fill="none"
         stroke="var(--e-arrow)"
         strokeWidth={2.2}
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
 
       {/* Clear delta-minus labels outside the ortho/para vertices */}
@@ -287,7 +288,7 @@ function Step2Protection() {
         cx={428}
         cy={156}
         r={34}
-        substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' }]}
+        substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' }]}
         name="Acetanilide"
         sublabel="N-Phenylethanamide"
         nameY={216}
@@ -311,7 +312,7 @@ function Step3Monobromination() {
         cy={198}
         r={38}
         stericShield
-        substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' }]}
+        substituents={[{ pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' }]}
         name="Acetanilide"
         sublabel="Ortho sites shielded"
         nameY={268}
@@ -331,7 +332,7 @@ function Step3Monobromination() {
         r={38}
         stericShield
         substituents={[
-          { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' },
+          { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' },
           { pos: 4, label: 'Br', color: 'var(--el-Br)' },
         ]}
         name="4-Bromoacetanilide"
@@ -378,7 +379,7 @@ function Step4Hydrolysis() {
         cy={198}
         r={38}
         substituents={[
-          { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)' },
+          { pos: 1, label: 'NHCOCH₃', color: 'var(--atom-n)', anchor: 'start' },
           { pos: 4, label: 'Br', color: 'var(--el-Br)' },
         ]}
         name="4-Bromoacetanilide"
