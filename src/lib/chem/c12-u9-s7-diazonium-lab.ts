@@ -199,6 +199,8 @@ export function evaluateDiazoniumLab(
   // Rule 3: 2 equiv HCl + Ethanamine (1° aliphatic)
   if (substrate.value === 'ethanamine') {
     const aliphaticNcert = NCERT_9_6_REACTIONS.find((r) => r.id === 'nitrous-acid-aliphatic')
+    const coreMechanism =
+      'Ethanamine has an sp³ alkyl carbon with no π orbitals. Its alkyldiazonium ion cannot delocalise the +1 charge and immediately loses N₂ gas to form ethanol.'
     return {
       substrate,
       hclEquiv,
@@ -219,9 +221,9 @@ export function evaluateDiazoniumLab(
       resonanceSummary:
         '0 ring resonance contributors: positive charge stays locked on nitrogen beside the sp³ ethyl carbon.',
       equation: 'C₂H₅NH₂ + NaNO₂ + 2 HCl -> [C₂H₅N₂⁺Cl⁻] -> C₂H₅OH + N₂↑ + NaCl + HCl + H₂O',
-      mechanisticNote:
-        aliphaticNcert?.diagnosticNote ??
-        'Ethanamine has an sp³ alkyl carbon with no π orbitals. Its alkyldiazonium ion cannot delocalise the +1 charge and immediately loses N₂ gas to form ethanol.',
+      mechanisticNote: aliphaticNcert?.diagnosticNote
+        ? `${coreMechanism} ${aliphaticNcert.diagnosticNote}`
+        : coreMechanism,
       flaskVisual: {
         liquidTone: isFrozen ? 'slush' : 'bubbling',
         hasIceBath,

@@ -17,8 +17,8 @@ import {
 } from '@/lib/chem/c12-u9-s7-diazonium-lab'
 import styles from './diazonium-prep-and-stability-lab.module.css'
 
-const W = 760
-const H = 400
+const PANEL_W = 372
+const PANEL_H = 376
 
 const FG = 'var(--fg)'
 const MUTED = 'var(--fg-muted)'
@@ -58,7 +58,7 @@ const COUNTER_SEGMENT_OPTIONS = COUNTER_STATE_OPTIONS.map((c) => ({
 
 function tempToY(tempK: number): number {
   const frac = (tempK - DIAZONIUM_TEMP_RANGE.min) / (DIAZONIUM_TEMP_RANGE.max - DIAZONIUM_TEMP_RANGE.min)
-  return 300 - frac * 212
+  return 290 - frac * 212
 }
 
 function FlaskWorkbench({ outcome }: { outcome: DiazoniumLabOutcome }) {
@@ -108,21 +108,27 @@ function FlaskWorkbench({ outcome }: { outcome: DiazoniumLabOutcome }) {
                   : 'No HNO₂ formed (0 HCl)'
 
   return (
-    <g>
-      <rect x={12} y={12} width={340} height={376} rx={12} fill={RAISED} stroke={BORDER} strokeWidth={1.3} />
-      <text x={28} y={34} dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+    <svg
+      viewBox={`0 0 ${PANEL_W} ${PANEL_H}`}
+      role="img"
+      aria-label={`Reaction flask and temperature bath at ${temperatureK} K: ${flaskBottomTag}`}
+      className={styles.panelSvg}
+      data-testid="diazonium-flask-svg"
+    >
+      <rect x={6} y={6} width={360} height={364} rx={12} fill={RAISED} stroke={BORDER} strokeWidth={1.3} />
+      <text x={22} y={28} dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
         Reaction flask &amp; bath
       </text>
 
-      <rect x={246} y={20} width={92} height={28} rx={14} fill={tempPillFill} stroke={tempPillStroke} strokeWidth={1.3} />
-      <text x={292} y={34} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
+      <rect x={256} y={14} width={94} height={28} rx={14} fill={tempPillFill} stroke={tempPillStroke} strokeWidth={1.3} />
+      <text x={303} y={28} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
         {`${temperatureK} K`}
       </text>
 
       {/* Thermometer */}
-      <rect x={42} y={76} width={14} height={234} rx={7} fill={SURFACE} stroke={GLASS_WALL} strokeWidth={1.5} />
+      <rect x={36} y={66} width={14} height={234} rx={7} fill={SURFACE} stroke={GLASS_WALL} strokeWidth={1.5} />
       <rect
-        x={37}
+        x={31}
         y={winTop}
         width={24}
         height={winBot - winTop}
@@ -131,28 +137,28 @@ function FlaskWorkbench({ outcome }: { outcome: DiazoniumLabOutcome }) {
         stroke={SUCCESS}
         strokeWidth={1.3}
       />
-      <rect x={46} y={mercuryTop} width={6} height={314 - mercuryTop} rx={3} fill={mercuryFill} />
-      <circle cx={49} cy={320} r={14} fill={mercuryFill} stroke={GLASS_WALL} strokeWidth={1.5} />
+      <rect x={40} y={mercuryTop} width={6} height={304 - mercuryTop} rx={3} fill={mercuryFill} />
+      <circle cx={43} cy={310} r={14} fill={mercuryFill} stroke={GLASS_WALL} strokeWidth={1.5} />
 
-      <text x={68} y={88} textAnchor="start" dominantBaseline="central" fontSize={15} fill={MUTED}>
+      <text x={62} y={78} textAnchor="start" dominantBaseline="central" fontSize={15} fill={MUTED}>
         310 K
       </text>
-      <text x={68} y={(winTop + winBot) / 2} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fill={SUCCESS}>
+      <text x={62} y={(winTop + winBot) / 2} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fill={SUCCESS}>
         273-278 K
       </text>
-      <text x={68} y={300} textAnchor="start" dominantBaseline="central" fontSize={15} fill={MUTED}>
+      <text x={62} y={290} textAnchor="start" dominantBaseline="central" fontSize={15} fill={MUTED}>
         268 K
       </text>
 
       {/* Bath vessel or dry support */}
       {flaskVisual.liquidTone === 'dry' ? (
-        <rect x={166} y={326} width={166} height={14} rx={6} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.4} />
+        <rect x={172} y={316} width={172} height={14} rx={6} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.4} />
       ) : (
         <g>
           <rect
-            x={166}
-            y={198}
-            width={166}
+            x={172}
+            y={188}
+            width={172}
             height={142}
             rx={10}
             fill={temperatureK > 278 ? CAUTION_SOFT : LIQUID}
@@ -160,64 +166,65 @@ function FlaskWorkbench({ outcome }: { outcome: DiazoniumLabOutcome }) {
             strokeWidth={2}
           />
           <line
-            x1={166}
-            y1={210}
-            x2={332}
-            y2={210}
+            x1={172}
+            y1={200}
+            x2={344}
+            y2={200}
             stroke={temperatureK > 278 ? CAUTION : LIQUID_EDGE}
             strokeWidth={1.6}
           />
           {flaskVisual.hasIceBath && (
             <g>
-              <rect x={174} y={216} width={20} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.4} />
-              <rect x={304} y={218} width={20} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.4} />
-              <rect x={176} y={304} width={18} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.4} />
-              <rect x={304} y={304} width={18} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.4} />
+              <rect x={180} y={206} width={20} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.4} />
+              <rect x={316} y={208} width={20} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.4} />
+              <rect x={182} y={294} width={18} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.4} />
+              <rect x={316} y={294} width={18} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.4} />
             </g>
           )}
         </g>
       )}
 
-      {/* Round-bottom flask centered at (249, 268) */}
+      {/* Round-bottom flask centered at (258, 250) */}
       <path
-        d="M 235 128 L 235 212 A 50 50 0 1 0 263 212 L 263 128 Z"
+        d="M 244 118 L 244 202 A 50 50 0 1 0 272 202 L 272 118 Z"
         fill={GLASS_FILL}
         stroke={GLASS_WALL}
         strokeWidth={2.2}
       />
-      <ellipse cx={249} cy={128} rx={17} ry={4} fill={SURFACE} stroke={GLASS_WALL} strokeWidth={1.8} />
+      <ellipse cx={258} cy={118} rx={17} ry={4} fill={SURFACE} stroke={GLASS_WALL} strokeWidth={1.8} />
 
       {/* Contents inside flask */}
       {flaskVisual.hasDryCrystals ? (
         <g>
-          <polygon points="214,306 284,306 268,274 230,274" fill={SURFACE} stroke={D_PLUS} strokeWidth={1.8} />
-          <line x1={226} y1={262} x2={214} y2={244} stroke={D_PLUS} strokeWidth={2} strokeDasharray="4 3" />
-          <line x1={249} y1={258} x2={249} y2={236} stroke={D_PLUS} strokeWidth={2} strokeDasharray="4 3" />
-          <line x1={272} y1={262} x2={284} y2={244} stroke={D_PLUS} strokeWidth={2} strokeDasharray="4 3" />
-          <text x={249} y={216} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={D_PLUS}>
+          <polygon points="226,282 290,282 276,256 240,256" fill={SURFACE} stroke={D_PLUS} strokeWidth={1.8} />
+          <line x1={238} y1={244} x2={226} y2={226} stroke={D_PLUS} strokeWidth={2} strokeDasharray="4 3" />
+          <line x1={258} y1={240} x2={258} y2={218} stroke={D_PLUS} strokeWidth={2} strokeDasharray="4 3" />
+          <line x1={278} y1={244} x2={290} y2={226} stroke={D_PLUS} strokeWidth={2} strokeDasharray="4 3" />
+          <rect x={212} y={74} width={92} height={28} rx={14} fill={CAUTION_SOFT} stroke={D_PLUS} strokeWidth={1.3} />
+          <text x={258} y={88} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={D_PLUS}>
             Dry solid
           </text>
         </g>
       ) : (
         <g>
-          <path d="M 201 268 A 48 48 0 0 0 297 268 Z" fill={liquidFill} stroke={LIQUID_EDGE} strokeWidth={1.5} />
+          <path d="M 211 258 A 48 48 0 0 0 305 258 Z" fill={liquidFill} stroke={LIQUID_EDGE} strokeWidth={1.5} />
 
           {flaskVisual.hasSlushCrystals && (
             <g fill={SURFACE} stroke={COOLANT} strokeWidth={1.4}>
-              <polygon points="220,282 232,276 238,288 224,294" />
-              <polygon points="256,286 270,278 276,292 260,298" />
+              <polygon points="229,272 241,266 247,278 233,284" />
+              <polygon points="265,276 279,268 285,282 269,288" />
             </g>
           )}
 
           {flaskVisual.hasPrecipitate && (
             <g>
               <path
-                d="M 212 296 Q 249 322 286 296 L 274 308 Q 249 318 224 308 Z"
+                d="M 222 282 Q 258 308 294 282 L 282 292 Q 258 302 234 292 Z"
                 fill={SUCCESS_SOFT}
                 stroke={SUCCESS}
                 strokeWidth={1.8}
               />
-              <text x={249} y={282} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={SUCCESS}>
+              <text x={258} y={272} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={SUCCESS}>
                 BF₄⁻ ↓
               </text>
             </g>
@@ -225,16 +232,16 @@ function FlaskWorkbench({ outcome }: { outcome: DiazoniumLabOutcome }) {
 
           {flaskVisual.n2BubblesIntensity > 0 && (
             <g>
-              <circle cx={234} cy={284} r={5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
-              <circle cx={262} cy={276} r={5.5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
-              <circle cx={249} cy={246} r={5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
+              <circle cx={243} cy={274} r={5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
+              <circle cx={271} cy={266} r={5.5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
+              <circle cx={258} cy={236} r={5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
               {flaskVisual.n2BubblesIntensity === 2 && (
                 <>
-                  <circle cx={244} cy={176} r={5.5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
-                  <circle cx={256} cy={148} r={5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
+                  <circle cx={253} cy={166} r={5.5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
+                  <circle cx={265} cy={138} r={5} fill={SURFACE} stroke={D_PLUS} strokeWidth={1.5} />
                 </>
               )}
-              <text x={249} y={96} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={D_PLUS}>
+              <text x={258} y={88} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={D_PLUS}>
                 N₂↑ gas
               </text>
             </g>
@@ -242,10 +249,10 @@ function FlaskWorkbench({ outcome }: { outcome: DiazoniumLabOutcome }) {
         </g>
       )}
 
-      <text x={182} y={366} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
+      <text x={186} y={350} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
         {flaskBottomTag}
       </text>
-    </g>
+    </svg>
   )
 }
 
@@ -257,23 +264,29 @@ function ElectronicSchematic({ outcome }: { outcome: DiazoniumLabOutcome }) {
   const badgeStroke = resonanceCount === 4 ? SUCCESS : CAUTION
 
   return (
-    <g>
-      <rect x={364} y={12} width={384} height={376} rx={12} fill={RAISED} stroke={BORDER} strokeWidth={1.3} />
-      <text x={380} y={34} dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
-        Resonance &amp; electronics
+    <svg
+      viewBox={`0 0 ${PANEL_W} ${PANEL_H}`}
+      role="img"
+      aria-label={`Resonance and electronics schematic: ${resonanceCount === 4 ? '4 contributors' : '0 ring forms'}`}
+      className={styles.panelSvg}
+      data-testid="diazonium-resonance-svg"
+    >
+      <rect x={6} y={6} width={360} height={364} rx={12} fill={RAISED} stroke={BORDER} strokeWidth={1.3} />
+      <text x={20} y={28} dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+        Resonance &amp; charge
       </text>
 
-      <rect x={604} y={20} width={132} height={28} rx={14} fill={badgeFill} stroke={badgeStroke} strokeWidth={1.3} />
-      <text x={670} y={34} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
+      <rect x={232} y={14} width={122} height={28} rx={14} fill={badgeFill} stroke={badgeStroke} strokeWidth={1.3} />
+      <text x={293} y={28} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
         {resonanceCount === 4 ? '4 contributors' : '0 ring forms'}
       </text>
 
-      <rect x={378} y={60} width={356} height={314} rx={10} fill={SURFACE} stroke={BORDER} strokeWidth={1.2} />
+      <rect x={16} y={52} width={340} height={306} rx={10} fill={SURFACE} stroke={BORDER} strokeWidth={1.2} />
 
       {mode === 'resonance-4' && (() => {
-        const cx = 456
-        const cy = 236
-        const R = 46
+        const cx = 92
+        const cy = 224
+        const R = 44
         const verts = benzeneVertices(R).map((p) => ({ x: cx + p.x, y: cy + p.y }))
         const yTop = cy - R
         const yN1 = yTop - 36
@@ -288,7 +301,7 @@ function ElectronicSchematic({ outcome }: { outcome: DiazoniumLabOutcome }) {
                 ? 'BF₄⁻ lattice precipitates stable at 298 K'
                 : statusKind === 'frozen'
                   ? '4 forms stabilise C₆H₅N₂⁺ at 273-278 K'
-                  : '+1 dispersed across N, o (C-2, C-6) & p (C-4)'
+                  : '+1 dispersed: N, ortho C-2/C-6 & para C-4'
 
         const summaryColor =
           statusKind === 'dry-hazard' || statusKind === 'hydrolysing'
@@ -321,6 +334,7 @@ function ElectronicSchematic({ outcome }: { outcome: DiazoniumLabOutcome }) {
 
             <line x1={cx - 3} y1={yN1 - 12} x2={cx - 3} y2={yN2 + 12} stroke={FG} strokeWidth={2} />
             <line x1={cx + 3} y1={yN1 - 12} x2={cx + 3} y2={yN2 + 12} stroke={FG} strokeWidth={2} />
+            <line x1={cx + 8} y1={yN1 - 12} x2={cx + 8} y2={yN2 + 12} stroke={ACCENT} strokeWidth={1.8} strokeDasharray="3 3" />
             <text x={cx} y={yN2} textAnchor="middle" dominantBaseline="central" fontSize={17} fontWeight={700} fill={N_TONE}>
               N
             </text>
@@ -351,20 +365,20 @@ function ElectronicSchematic({ outcome }: { outcome: DiazoniumLabOutcome }) {
 
             {/* Right contributor pills I-IV */}
             {[
-              { tag: 'I:  Inner N⁺≡N:', y: 84 },
-              { tag: 'II: ortho C-2⁺', y: 144 },
-              { tag: 'III: para C-4⁺', y: 204 },
-              { tag: 'IV: ortho C-6⁺', y: 264 },
+              { tag: 'I:  Inner N⁺≡N:', y: 72 },
+              { tag: 'II: ortho C-2⁺', y: 128 },
+              { tag: 'III: para C-4⁺', y: 184 },
+              { tag: 'IV: ortho C-6⁺', y: 240 },
             ].map((item) => (
               <g key={item.tag}>
-                <rect x={550} y={item.y} width={168} height={44} rx={8} fill={RAISED} stroke={BORDER} />
-                <text x={634} y={item.y + 22} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={FG}>
+                <rect x={182} y={item.y} width={160} height={42} rx={8} fill={RAISED} stroke={BORDER} />
+                <text x={262} y={item.y + 21} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={FG}>
                   {item.tag}
                 </text>
               </g>
             ))}
 
-            <text x={556} y={348} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={summaryColor}>
+            <text x={186} y={332} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={summaryColor}>
               {bottomSummary}
             </text>
           </g>
@@ -373,49 +387,49 @@ function ElectronicSchematic({ outcome }: { outcome: DiazoniumLabOutcome }) {
 
       {mode === 'alkyl-0' && (
         <g>
-          <text x={556} y={92} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+          <text x={186} y={84} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
             Alkyldiazonium: trapped +1 charge
           </text>
 
-          <text x={414} y={164} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={FG}>
+          <text x={54} y={152} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={FG}>
             CH₃
           </text>
-          <line x1={436} y1={164} x2={462} y2={164} stroke={FG} strokeWidth={2.3} />
-          <text x={484} y={164} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+          <line x1={76} y1={152} x2={100} y2={152} stroke={FG} strokeWidth={2.3} />
+          <text x={122} y={152} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
             CH₂
           </text>
-          <rect x={464} y={184} width={40} height={24} rx={6} fill={CAUTION_SOFT} stroke={CAUTION} />
-          <text x={484} y={196} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={CAUTION}>
+          <rect x={102} y={172} width={40} height={24} rx={6} fill={CAUTION_SOFT} stroke={CAUTION} />
+          <text x={122} y={184} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={CAUTION}>
             sp³
           </text>
 
           {/* Breaking C-N bond */}
-          <line x1={506} y1={164} x2={556} y2={164} stroke={FG} strokeWidth={2.2} strokeDasharray="5 3" />
-          <line x1={531} y1={140} x2={531} y2={188} stroke={D_PLUS} strokeWidth={2} strokeDasharray="3 3" />
+          <line x1={144} y1={152} x2={190} y2={152} stroke={FG} strokeWidth={2.2} strokeDasharray="5 3" />
+          <line x1={167} y1={128} x2={167} y2={176} stroke={D_PLUS} strokeWidth={2} strokeDasharray="3 3" />
 
-          <text x={574} y={164} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={N_TONE}>
+          <text x={208} y={152} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={N_TONE}>
             N⁺
           </text>
-          <line x1={592} y1={158} x2={618} y2={158} stroke={FG} strokeWidth={1.9} />
-          <line x1={592} y1={164} x2={618} y2={164} stroke={FG} strokeWidth={2.1} />
-          <line x1={592} y1={170} x2={618} y2={170} stroke={FG} strokeWidth={1.9} />
-          <text x={636} y={164} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={N_TONE}>
+          <line x1={226} y1={146} x2={250} y2={146} stroke={FG} strokeWidth={1.9} />
+          <line x1={226} y1={152} x2={250} y2={152} stroke={FG} strokeWidth={2.1} />
+          <line x1={226} y1={158} x2={250} y2={158} stroke={FG} strokeWidth={1.9} />
+          <text x={268} y={152} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={N_TONE}>
             N:
           </text>
-          <text x={686} y={164} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={D_PLUS}>
+          <text x={316} y={152} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={D_PLUS}>
             -&gt; N₂↑
           </text>
 
-          <CurvedArrow from={{ x: 528, y: 154 }} to={{ x: 564, y: 150 }} bend={0.5} gap={2} />
+          <CurvedArrow from={{ x: 164, y: 142 }} to={{ x: 198, y: 138 }} bend={0.5} gap={2} />
 
-          <rect x={396} y={232} width={320} height={116} rx={10} fill={CAUTION_SOFT} stroke={CAUTION} strokeWidth={1.3} />
-          <text x={556} y={258} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={D_PLUS}>
+          <rect x={28} y={220} width={316} height={116} rx={10} fill={CAUTION_SOFT} stroke={CAUTION} strokeWidth={1.3} />
+          <text x={186} y={246} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={D_PLUS}>
             0 ring resonance structures
           </text>
-          <text x={556} y={290} textAnchor="middle" dominantBaseline="central" fontSize={15} fill={FG}>
+          <text x={186} y={278} textAnchor="middle" dominantBaseline="central" fontSize={15} fill={FG}>
             No π orbitals on sp³ carbon to share charge
           </text>
-          <text x={556} y={320} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={CAUTION}>
+          <text x={186} y={308} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={CAUTION}>
             Collapses at once to C₂H₅OH + N₂↑
           </text>
         </g>
@@ -423,26 +437,26 @@ function ElectronicSchematic({ outcome }: { outcome: DiazoniumLabOutcome }) {
 
       {(mode === 'no-hno2' || mode === 'incomplete-hcl') && (
         <g>
-          <text x={556} y={92} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+          <text x={186} y={84} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
             Stoichiometry check: 2 equiv HCl needed
           </text>
 
           <rect
-            x={388}
-            y={124}
-            width={336}
+            x={26}
+            y={114}
+            width={320}
             height={78}
             rx={10}
             fill={mode === 'incomplete-hcl' ? SUCCESS_SOFT : CAUTION_SOFT}
             stroke={mode === 'incomplete-hcl' ? SUCCESS : CAUTION}
             strokeWidth={1.4}
           />
-          <text x={556} y={148} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
+          <text x={186} y={138} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
             1st HCl: NaNO₂ + HCl -&gt; HNO₂ + NaCl
           </text>
           <text
-            x={556}
-            y={178}
+            x={186}
+            y={168}
             textAnchor="middle"
             dominantBaseline="central"
             fontSize={15}
@@ -452,22 +466,22 @@ function ElectronicSchematic({ outcome }: { outcome: DiazoniumLabOutcome }) {
             {mode === 'incomplete-hcl' ? 'Completed (HNO₂ generated)' : 'Blocked: 0 equiv HCl added'}
           </text>
 
-          <rect x={388} y={222} width={336} height={78} rx={10} fill={CAUTION_SOFT} stroke={CAUTION} strokeWidth={1.4} />
-          <text x={556} y={246} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
+          <rect x={26} y={212} width={320} height={78} rx={10} fill={CAUTION_SOFT} stroke={CAUTION} strokeWidth={1.4} />
+          <text x={186} y={236} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
             2nd HCl: protonates HNO₂ + adds Cl⁻
           </text>
-          <text x={556} y={276} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={CAUTION}>
+          <text x={186} y={266} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={CAUTION}>
             Missing: select 2 equiv HCl to diazotise
           </text>
 
-          <text x={556} y={338} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
+          <text x={186} y={328} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
             {mode === 'no-hno2'
               ? 'Amine remains unreacted without HNO₂'
               : 'Diazotisation stays incomplete with 1 equiv'}
           </text>
         </g>
       )}
-    </g>
+    </svg>
   )
 }
 
@@ -580,16 +594,10 @@ export function DiazoniumPrepAndStabilityLab({ reducedMotion }: SimulationProps)
       </p>
 
       <div className={styles.stage}>
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          role="img"
-          aria-label={`Diazonium preparation and stability workbench: ${outcome.statusLabel}`}
-          className={styles.scene}
-          data-testid="diazonium-lab-svg"
-        >
+        <div className={styles.stageGrid}>
           <FlaskWorkbench outcome={outcome} />
           <ElectronicSchematic outcome={outcome} />
-        </svg>
+        </div>
       </div>
 
       <div className={styles.readouts}>

@@ -185,6 +185,10 @@ test.describe('U9-S7 mobile 390x844 layout', () => {
     await sim.scrollIntoViewIfNeeded()
     await page.waitForTimeout(250)
     await sim.screenshot({ path: 'test-results/screens/c12u9-s7-mobile-sim.png' })
+    for (const svg of await sim.locator('svg[role="img"]').all()) {
+      if (!(await svg.isVisible())) continue
+      await expectCleanSvg(svg, { minPx: 13 }, 'mobile sim')
+    }
     await expectNoSidewaysScroll(page)
 
     expect(errors).toEqual([])

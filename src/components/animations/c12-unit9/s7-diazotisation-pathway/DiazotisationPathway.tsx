@@ -107,16 +107,16 @@ function IceBathFlask({
       <polygon points="159,165 169,165 164,173" fill={ACCENT} />
 
       {/* Ice-water bath vessel */}
-      <rect x={84} y={242} width={164} height={144} rx={10} fill={LIQUID} stroke={GLASS_WALL} strokeWidth={2} />
-      <line x1={84} y1={254} x2={248} y2={254} stroke={LIQUID_EDGE} strokeWidth={1.8} />
+      <rect x={84} y={240} width={164} height={130} rx={10} fill={LIQUID} stroke={GLASS_WALL} strokeWidth={2} />
+      <line x1={84} y1={252} x2={248} y2={252} stroke={LIQUID_EDGE} strokeWidth={1.8} />
 
       {/* Floating ice cubes */}
-      <rect x={92} y={260} width={22} height={18} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.5} />
-      <rect x={216} y={262} width={22} height={18} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.5} />
-      <rect x={94} y={346} width={20} height={18} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.5} />
-      <rect x={218} y={344} width={20} height={18} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.5} />
+      <rect x={92} y={258} width={22} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.5} />
+      <rect x={216} y={260} width={22} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.5} />
+      <rect x={94} y={344} width={20} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.5} />
+      <rect x={218} y={344} width={20} height={16} rx={3} fill={SURFACE} stroke={COOLANT} strokeWidth={1.5} />
 
-      {/* Round-bottom flask */}
+      {/* Round-bottom flask (bulb center ≈ (164, 302.2), r = 54) */}
       <path
         d="M 150 174 L 150 250 A 54 54 0 1 0 178 250 L 178 174 Z"
         fill={GLASS_FILL}
@@ -127,14 +127,17 @@ function IceBathFlask({
 
       {/* Liquid inside lower hemisphere of flask */}
       <path d="M 113 288 A 53 53 0 1 0 215 288 Z" fill={liquidFill} stroke={LIQUID_EDGE} strokeWidth={1.5} />
-      <text x={164} y={314} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
+      <text x={164} y={306} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
         {flaskLabel}
       </text>
-      <text x={164} y={336} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
+
+      {/* Sub-label pill cleanly below the bath so no text touches the glass wall */}
+      <rect x={82} y={376} width={168} height={28} rx={14} fill={RAISED} stroke={BORDER} strokeWidth={1.2} />
+      <text x={166} y={390} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={FG}>
         {flaskSubLabel}
       </text>
 
-      <text x={166} y={408} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
+      <text x={166} y={416} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
         Ice-water cooling bath
       </text>
     </g>
@@ -146,8 +149,8 @@ function Step0InSituHno2() {
     <g>
       <IceBathFlask
         reagentPill="+ NaNO₂ (aq)"
-        flaskLabel="HNO₂ + NaCl"
-        flaskSubLabel="in cold HCl"
+        flaskLabel="HNO₂ (aq)"
+        flaskSubLabel="HNO₂ + NaCl in HCl"
         liquidFill={ACCENT_SOFT}
       />
 
@@ -212,7 +215,7 @@ function Step1AtomMapping() {
       <IceBathFlask
         reagentPill="+ C₆H₅NH₂ + HCl"
         flaskLabel="Diazotising"
-        flaskSubLabel="- 2 H₂O"
+        flaskSubLabel="- 2 H₂O lost"
         liquidFill={ACCENT_SOFT}
       />
 
@@ -305,7 +308,7 @@ function Step2ColdSolution() {
       <IceBathFlask
         reagentPill="Reaction complete"
         flaskLabel="C₆H₅N₂⁺Cl⁻"
-        flaskSubLabel="clear solution"
+        flaskSubLabel="Clear cold solution"
         liquidFill={SUCCESS_SOFT}
       />
 

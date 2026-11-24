@@ -39,6 +39,8 @@ describe('c12-u9-s7-diazonium-lab model', () => {
     expect(ethylCold.statusKind).toBe('unstable-alkyl')
     expect(ethylCold.resonanceCount).toBe(0)
     expect(ethylCold.equation).toContain('C₂H₅OH + N₂↑')
+    expect(ethylCold.mechanisticNote).toContain('sp³')
+    expect(ethylCold.mechanisticNote).toContain('no π orbitals')
     expect(ethylCold.flaskVisual.n2BubblesIntensity).toBe(2)
     expect(ethylCold.flaskVisual.schematicMode).toBe('alkyl-0')
   })

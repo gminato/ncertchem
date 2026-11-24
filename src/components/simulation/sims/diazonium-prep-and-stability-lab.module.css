@@ -126,12 +126,25 @@
   min-width: 0;
 }
 
-.scene {
+.stageGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+.panelSvg {
   display: block;
   width: 100%;
-  max-width: 760px;
   height: auto;
-  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .stage {
+    padding: var(--space-2);
+  }
 }
 
 .readouts {
