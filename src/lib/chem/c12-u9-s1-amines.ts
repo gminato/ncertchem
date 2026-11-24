@@ -352,7 +352,10 @@ function condensedFromSlots(slots: readonly [SubstituentId, SubstituentId, Subst
     const fp = SUBSTITUENT_META[id].formulaPart
     parts.push(n > 1 ? `(${fp})₂` : fp)
   }
-  return `${parts[0]}N${parts.slice(1).join('–')}`
+  if (parts.length === 3) {
+    return `${parts[0]}–N(${parts[1]})–${parts[2]}`
+  }
+  return parts[0].startsWith('(') ? `${parts[0]}N–${parts[1]}` : `${parts[0]}N${parts[1]}`
 }
 
 function slotsSignature(slots: readonly [SubstituentId, SubstituentId, SubstituentId]): string {

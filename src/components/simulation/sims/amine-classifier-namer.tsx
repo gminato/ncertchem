@@ -34,10 +34,11 @@ const OX = 'var(--ox)'
 const SUCCESS = 'var(--success)'
 const FONT = 'var(--font-sans)'
 
-function tokenClass(kind: NameToken['kind']): string {
-  switch (kind) {
+function tokenClass(tok: NameToken): string {
+  switch (tok.kind) {
     case 'locant':
-      return styles.tokLocant
+      // Per IUPAC convention, only letter locants (N, N,N) are italicised; numeric locants stay upright.
+      return /[A-Za-z]/.test(tok.text) ? styles.tokLocant : styles.tokNumericLocant
     case 'substituent':
       return styles.tokSubstituent
     case 'parent':
@@ -123,11 +124,12 @@ function ArmGroup({
   showIupac: boolean
 }) {
   if (sub === 'phenyl') {
-    const r = 34
-    const cx = align === 'left' ? x - r - 4 : align === 'right' ? x + r + 4 : x
-    const cy = align === 'bottom' ? y + r + 4 : y
+    const r = 26
+    const cx = align === 'left' ? x - r - 5 : align === 'right' ? x + r + 5 : x
+    const cy = align === 'bottom' ? y + r + 8 : y
+    const angleOffset = align === 'bottom' ? -Math.PI / 2 : 0
     const verts = Array.from({ length: 6 }, (_, i) => {
-      const a = (Math.PI / 3) * i
+      const a = angleOffset + (Math.PI / 3) * i
       return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }
     })
     return (
@@ -269,11 +271,11 @@ function PyramidalSlotsStage({
       {showGeometry && (
         <g>
           {/* Dashed 109.5° reference arc */}
-          <path d="M 312 252 A 92 92 0 0 0 398 206" fill="none" stroke={MUTED} strokeWidth={1.7} strokeDasharray="4 4" />
+          <path d="M 308 234 A 88 88 0 0 0 392 199" fill="none" stroke={MUTED} strokeWidth={1.7} strokeDasharray="4 4" />
           {/* Inner compressed angle arc */}
-          <path d="M 304 234 A 66 66 0 0 0 368 198" fill="none" stroke={ACCENT} strokeWidth={2.4} />
-          <rect x={338} y={224} width={96} height={28} rx={14} fill={SURFACE} stroke={ACCENT} strokeWidth={1.5} />
-          <text x={386} y={238} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill={ACCENT}>
+          <path d="M 304 222 A 64 64 0 0 0 368 194" fill="none" stroke={ACCENT} strokeWidth={2.4} />
+          <rect x={304} y={236} width={96} height={28} rx={14} fill={SURFACE} stroke={ACCENT} strokeWidth={1.5} />
+          <text x={352} y={250} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill={ACCENT}>
             {analysis.isTrimethylamine ? '108°' : '< 109.5°'}
           </text>
         </g>
@@ -542,7 +544,7 @@ export function AmineClassifierNamer() {
             <span className={styles.fieldLabel}>IUPAC Name</span>
             <div className={styles.iupacName}>
               {analysis.iupacTokens.map((tok, idx) => (
-                <span key={idx} className={tokenClass(tok.kind)}>
+                <span key={idx} className={tokenClass(tok)}>
                   {tok.text}
                 </span>
               ))}

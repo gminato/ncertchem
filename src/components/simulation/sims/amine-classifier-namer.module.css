@@ -103,6 +103,11 @@
   font-style: italic;
 }
 
+.tokNumericLocant {
+  color: var(--ox);
+  font-style: normal;
+}
+
 .tokSubstituent {
   color: var(--ox);
 }

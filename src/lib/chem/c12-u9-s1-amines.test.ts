@@ -103,7 +103,11 @@ describe('c12-u9-s1-amines preset and NCERT alignment', () => {
     expect(custom1.categoryLabel).toBe('Arylamine')
     expect(custom1.iupacName).toBe('N-Ethyl-N-methylbenzenamine')
     expect(custom1.commonName).toBe('N-Ethyl-N-methylaniline')
+    expect(custom1.condensedFormula).toBe('CH₃–N(C₂H₅)–C₆H₅')
     expect(custom1.molecularFormula).toBe('C₉H₁₃N')
+
+    const custom1b = analyzeSlots(['ethyl', 'ethyl', 'methyl'])
+    expect(custom1b.condensedFormula).toBe('(C₂H₅)₂N–CH₃')
 
     const custom2 = analyzeSlots(['propyl', 'propyl', 'H'])
     expect(custom2.amineClassShort).toBe('2°')

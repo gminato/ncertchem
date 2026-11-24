@@ -432,8 +432,8 @@ function ArylamineTile({
   subPos: number | null
 }) {
   const cx = x + 134
-  const cy = y + 84
-  const r = 30
+  const cy = y + 72
+  const r = 26
   const verts = Array.from({ length: 6 }, (_, i) => {
     const a = -Math.PI / 2 + (Math.PI / 3) * i
     return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }
@@ -445,15 +445,15 @@ function ArylamineTile({
 
   return (
     <g>
-      <rect x={x} y={y} width={268} height={178} rx={12} fill={SURFACE} stroke={BORDER} strokeWidth={1.5} />
+      <rect x={x} y={y} width={268} height={184} rx={12} fill={SURFACE} stroke={BORDER} strokeWidth={1.5} />
       <polygon points={pts} fill="none" stroke={ACCENT} strokeWidth={2.4} strokeLinejoin="round" />
       <circle cx={cx} cy={cy} r={r * 0.56} fill="none" stroke={ACCENT} strokeWidth={1.6} />
 
       {/* C-1 bond up to nitrogen */}
-      <line x1={v1.x} y1={v1.y} x2={v1.x} y2={v1.y - 18} stroke={ATOM_N} strokeWidth={2.6} />
+      <line x1={v1.x} y1={v1.y} x2={v1.x} y2={v1.y - 16} stroke={ATOM_N} strokeWidth={2.6} />
       <text
         x={v1.x}
-        y={v1.y - 30}
+        y={v1.y - 27}
         textAnchor="middle"
         dominantBaseline="central"
         fontSize={16}
@@ -463,7 +463,7 @@ function ArylamineTile({
       >
         {nGroup}
       </text>
-      <LocantBadge cx={v1.x - 24} cy={v1.y - 4} label="1" />
+      <LocantBadge cx={v1.x - 26} cy={v1.y - 2} label="1" />
 
       {/* Optional C-2 ortho substituent */}
       {subPos === 2 && (
@@ -485,14 +485,14 @@ function ArylamineTile({
         </g>
       )}
 
-      {/* Optional C-4 para substituent */}
+      {/* Optional C-4 para substituent projected collinearly along the C1-C4 axis */}
       {subPos === 4 && (
         <g>
-          <line x1={v4.x} y1={v4.y} x2={v4.x + 26} y2={v4.y} stroke={SUCCESS} strokeWidth={2.4} />
+          <line x1={v4.x} y1={v4.y} x2={v4.x} y2={v4.y + 16} stroke={SUCCESS} strokeWidth={2.4} />
           <text
-            x={v4.x + 32}
-            y={v4.y}
-            textAnchor="start"
+            x={v4.x}
+            y={v4.y + 27}
+            textAnchor="middle"
             dominantBaseline="central"
             fontSize={16}
             fontWeight={700}
@@ -501,15 +501,15 @@ function ArylamineTile({
           >
             {subLabel}
           </text>
-          <LocantBadge cx={v4.x - 26} cy={v4.y - 2} label="4" color={SUCCESS} />
+          <LocantBadge cx={v4.x + 26} cy={v4.y + 9} label="4" color={SUCCESS} />
         </g>
       )}
 
       {/* Names at bottom */}
-      <text x={cx} y={y + 148} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill={ACCENT}>
+      <text x={cx} y={y + 155} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill={ACCENT}>
         {iupac}
       </text>
-      <text x={cx} y={y + 168} textAnchor="middle" fontSize={16} fontFamily={FONT} fill={MUTED}>
+      <text x={cx} y={y + 175} textAnchor="middle" fontSize={16} fontFamily={FONT} fill={MUTED}>
         {common}
       </text>
     </g>
@@ -519,8 +519,8 @@ function ArylamineTile({
 /** Step 4: Arylamine ring gallery with C-1 pinned at nitrogen. */
 function Step4() {
   const coords = [
-    { x: 22, y: 48 },
-    { x: 310, y: 48 },
+    { x: 22, y: 44 },
+    { x: 310, y: 44 },
     { x: 22, y: 240 },
     { x: 310, y: 240 },
   ]
