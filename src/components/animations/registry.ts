@@ -245,6 +245,8 @@ import { AmineAlkylationAcylation } from './c12-unit9/s5-alkylation-acylation/Am
 import { AmineDiagnosticTests } from './c12-unit9/s5-diagnostic-tests/AmineDiagnosticTests'
 import { AnilineBrominationProtection } from './c12-unit9/s6-eas/AnilineBrominationProtection'
 import { AnilineAcidLewisTraps } from './c12-unit9/s6-eas/AnilineAcidLewisTraps'
+import { DiazoniumResonanceStability } from './c12-unit9/s7-resonance-stability/DiazoniumResonanceStability'
+import { DiazotisationPathway } from './c12-unit9/s7-diazotisation-pathway/DiazotisationPathway'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -500,6 +502,8 @@ export const animations = {
   'amine-diagnostic-tests': AmineDiagnosticTests,
   'aniline-bromination-protection': AnilineBrominationProtection,
   'aniline-acid-lewis-traps': AnilineAcidLewisTraps,
+  'diazonium-resonance-stability': DiazoniumResonanceStability,
+  'diazotisation-pathway': DiazotisationPathway,
 } as const
 
 export type AnimationName = keyof typeof animations
