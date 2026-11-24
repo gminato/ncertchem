@@ -328,8 +328,8 @@ function StepGasPhaseInductive() {
         markerEnd="url(#aq-arrow-fwd)"
       />
       <text
-        x={236}
-        y={144}
+        x={148}
+        y={130}
         fontSize={16}
         fontWeight={700}
         fontFamily={FONT}
@@ -377,16 +377,16 @@ function StepGasPhaseInductive() {
             {/* +I arrows from R groups pointing toward N+ */}
             {st.arrows >= 1 && (
               <g>
-                <line x1={cx - 44} y1={ny} x2={cx - 18} y2={ny} stroke="var(--fwd)" strokeWidth={2.4} markerEnd="url(#aq-arrow-fwd)" />
-                <text x={cx - 50} y={ny} textAnchor="end" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+                <line x1={cx - 38} y1={ny} x2={cx - 18} y2={ny} stroke="var(--fwd)" strokeWidth={2.4} markerEnd="url(#aq-arrow-fwd)" />
+                <text x={cx - 43} y={ny} textAnchor="end" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
                   R
                 </text>
               </g>
             )}
             {st.arrows >= 2 && (
               <g>
-                <line x1={cx + 44} y1={ny} x2={cx + 18} y2={ny} stroke="var(--fwd)" strokeWidth={2.4} markerEnd="url(#aq-arrow-fwd)" />
-                <text x={cx + 50} y={ny} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+                <line x1={cx + 38} y1={ny} x2={cx + 18} y2={ny} stroke="var(--fwd)" strokeWidth={2.4} markerEnd="url(#aq-arrow-fwd)" />
+                <text x={cx + 43} y={ny} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
                   R
                 </text>
               </g>

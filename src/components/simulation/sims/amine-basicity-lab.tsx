@@ -23,10 +23,11 @@ import styles from './amine-basicity-lab.module.css'
 const FONT = 'var(--font-sans)'
 const MONO = 'var(--font-mono)'
 
+/** Flat-top hexagon so horizontal substituents bond cleanly to vertices at (cx +/- r, cy). */
 function hexPoints(cx: number, cy: number, r: number): [number, number][] {
   const pts: [number, number][] = []
   for (let i = 0; i < 6; i++) {
-    const a = ((i * 60 - 90) * Math.PI) / 180
+    const a = (i * 60 * Math.PI) / 180
     pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)])
   }
   return pts
@@ -294,7 +295,7 @@ function ArylSpeciesSvg({ species }: { species: ComparatorSpecies }) {
       {isSpacer ? (
         <g>
           {/* Ring - CH2 - NH2 */}
-          <line x1={ringCx + 49} y1={ringCy} x2={228} y2={ringCy} stroke="var(--fg)" strokeWidth={2.6} />
+          <line x1={ringCx + 56} y1={ringCy} x2={228} y2={ringCy} stroke="var(--fg)" strokeWidth={2.6} />
           <rect x={230} y={ringCy - 22} width={76} height={44} rx={8} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={1.6} />
           <text x={268} y={ringCy} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--caution)">
             −CH₂−
@@ -310,7 +311,7 @@ function ArylSpeciesSvg({ species }: { species: ComparatorSpecies }) {
       ) : (
         <g>
           {/* Direct attachment: Ring - N */}
-          <line x1={ringCx + 49} y1={ringCy} x2={264} y2={ringCy} stroke="var(--fg)" strokeWidth={2.6} />
+          <line x1={ringCx + 56} y1={ringCy} x2={264} y2={ringCy} stroke="var(--fg)" strokeWidth={2.6} />
           <text x={312} y={ringCy} textAnchor="middle" dominantBaseline="central" fontSize={19} fontWeight={700} fontFamily={FONT} fill="var(--atom-n)">
             {nLabel}
           </text>
@@ -376,7 +377,7 @@ function SubstitutedAnilineSvg({ item }: { item: SubstitutedAnilineCase }) {
       </text>
 
       {/* Substituent on left (para position) */}
-      <line x1={cx - 49} y1={cy} x2={122} y2={cy} stroke="var(--fg)" strokeWidth={2.6} />
+      <line x1={cx - 56} y1={cy} x2={120} y2={cy} stroke="var(--fg)" strokeWidth={2.6} />
       <rect x={24} y={cy - 20} width={96} height={40} rx={10} fill="var(--surface-raised)" stroke={tone} strokeWidth={1.8} />
       <text x={72} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={17} fontWeight={700} fontFamily={FONT} fill={tone}>
         {item.substituentFormula}
@@ -387,7 +388,7 @@ function SubstitutedAnilineSvg({ item }: { item: SubstitutedAnilineCase }) {
       <circle cx={cx} cy={cy} r={35} fill="none" stroke="var(--pi-lobe)" strokeWidth={2} strokeDasharray="5 3" />
 
       {/* -NH2 on right */}
-      <line x1={cx + 49} y1={cy} x2={336} y2={cy} stroke="var(--fg)" strokeWidth={2.6} />
+      <line x1={cx + 56} y1={cy} x2={336} y2={cy} stroke="var(--fg)" strokeWidth={2.6} />
       <circle
         cx={378}
         cy={cy}
@@ -513,7 +514,7 @@ function ExtractionFunnelSvg({
 
       {/* Collection flask below funnel */}
       <path
-        d="M 142 258 L 178 258 L 214 334 Q 216 342 206 342 L 114 342 Q 104 342 106 334 Z"
+        d="M 142 258 L 178 258 L 220 334 Q 222 342 212 342 L 108 342 Q 98 342 100 334 Z"
         fill={isNaoh ? 'var(--success-soft)' : 'var(--glass-fill)'}
         stroke="var(--glass)"
         strokeWidth={2.4}
@@ -529,7 +530,7 @@ function ExtractionFunnelSvg({
           </text>
         </g>
       ) : (
-        <text x={160} y={310} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg-muted)">
+        <text x={160} y={324} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg-muted)">
           Flask empty
         </text>
       )}
@@ -543,7 +544,7 @@ function ExtractionFunnelSvg({
         {isNeutral ? 'Amine + neutral R′−H' : 'Neutral R′−H only'}
       </text>
 
-      <line x1={206} y1={174} x2={266} y2={174} stroke="var(--accent)" strokeWidth={1.8} />
+      <line x1={228} y1={174} x2={266} y2={174} stroke="var(--accent)" strokeWidth={1.8} />
       <text x={274} y={168} fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
         Water layer (bottom)
       </text>

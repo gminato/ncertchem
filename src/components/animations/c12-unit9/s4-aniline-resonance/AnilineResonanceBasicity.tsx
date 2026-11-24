@@ -83,11 +83,17 @@ function StepFrame({
   )
 }
 
-/** Regular pointy-top hexagon vertices around (cx, cy) with radius r. Index 0 is top (C-1). */
-function hexPts(cx: number, cy: number, r: number): [number, number][] {
+/** Regular hexagon vertices around (cx, cy) with radius r. Pointy-top puts C-1 at top; flat-top puts vertices at left/right. */
+function hexPts(
+  cx: number,
+  cy: number,
+  r: number,
+  orientation: 'pointy' | 'flat' = 'pointy',
+): [number, number][] {
   const pts: [number, number][] = []
+  const offset = orientation === 'pointy' ? -90 : 0
   for (let i = 0; i < 6; i++) {
-    const a = ((i * 60 - 90) * Math.PI) / 180
+    const a = ((i * 60 + offset) * Math.PI) / 180
     pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)])
   }
   return pts
@@ -99,14 +105,16 @@ function MiniBenzene({
   r,
   doubleEdges,
   circle = false,
+  orientation = 'pointy',
 }: {
   cx: number
   cy: number
   r: number
   doubleEdges?: readonly number[]
   circle?: boolean
+  orientation?: 'pointy' | 'flat'
 }) {
-  const pts = hexPts(cx, cy, r)
+  const pts = hexPts(cx, cy, r, orientation)
   const poly = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
   return (
     <g>
@@ -235,14 +243,14 @@ function StepLocalisedVsConjugated() {
 
       {/* Curved delocalisation arrow from N lone pair down into benzene pi ring */}
       <path
-        d="M 464 156 Q 508 188 476 244"
+        d="M 464 156 Q 494 188 474 244"
         fill="none"
         stroke="var(--e-arrow)"
         strokeWidth={2.4}
         strokeDasharray="5 3"
         markerEnd="url(#an-arrow-e)"
       />
-      <text x={524} y={204} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--e-arrow)">
+      <text x={534} y={200} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--e-arrow)">
         π overlap
       </text>
 
@@ -481,9 +489,9 @@ function StepSpacerAndSubstituents() {
         Phenylmethanamine (pKb = {ANILINE_COMPARISON_DATA.phenylmethanamine.printed}) vs NH₃ ({ANILINE_COMPARISON_DATA.ammonia.printed})
       </text>
 
-      {/* Ring - CH2 - NH2 */}
-      <MiniBenzene cx={86} cy={156} r={34} circle />
-      <line x1={116} y1={156} x2={152} y2={156} stroke="var(--fg)" strokeWidth={2.4} />
+      {/* Ring - CH2 - NH2 (flat-top hexagon so bond meets right ring vertex at cx + r) */}
+      <MiniBenzene cx={86} cy={156} r={34} circle orientation="flat" />
+      <line x1={120} y1={156} x2={154} y2={156} stroke="var(--fg)" strokeWidth={2.4} />
 
       {/* Highlighted -CH2- conjugation wall */}
       <rect x={154} y={134} width={76} height={44} rx={8} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={1.6} />

@@ -288,7 +288,7 @@ export const SUBSTITUTED_ANILINES: readonly SubstitutedAnilineCase[] = [
     exampleName: 'Methoxy-substituted aniline',
     productFormula: 'CH₃O−C₆H₄−NH₂',
     effectClass: 'releasing',
-    effectTags: 'Electron-releasing (+R, +I)',
+    effectTags: 'Electron-releasing (+R, −I)',
     basicityShift: 'stronger',
     relativeRank: 1,
     relativeLabel: 'Stronger than aniline (pKb < 9.38)',
