@@ -78,7 +78,7 @@ function TitrationCurveSvg({
         : profile.pKaCooh
   const zHigh =
     profile.sideChain.kind === 'acidic' && profile.sideChain.pKa !== null
-      ? profile.sideChain.pKa
+      ? Math.min(profile.pKaNh3, profile.sideChain.pKa)
       : profile.sideChain.kind === 'basic' && profile.sideChain.pKa !== null
         ? Math.max(profile.pKaNh3, profile.sideChain.pKa)
         : profile.pKaNh3

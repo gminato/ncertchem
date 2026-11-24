@@ -104,8 +104,24 @@ for (const scheme of ['light', 'dark'] as const) {
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-lys-dication-${scheme}.png` })
       await expectCleanSim(sim, `lys-dication (${scheme})`)
 
-      // State 6: All (20) -> Tryptophan (bicyclic indole ring) at pH 7.0
+      // State 6: Basic +1 cation & Arg at pH 12.0 zwitterion + Tyr dianion & Titration band
       await sim.getByRole('button', { name: 'All (20)', exact: true }).click()
+      await sim.getByRole('button', { name: 'Reset to pH 7.0', exact: true }).click()
+      await sim.getByRole('button', { name: /Arginine/ }).click()
+      await page.waitForTimeout(150)
+      await expect(sim.locator('[aria-live="polite"]')).toContainText('Arg(0) + H⁺ ⇌ Arg(+1 cation)')
+      await sim.getByRole('button', { name: 'Strong Base (pH 12.0)', exact: true }).click()
+      await page.waitForTimeout(150)
+      await expect(sim.locator('[aria-live="polite"]')).toContainText('Arg(+1) + OH⁻ ⇌ Arg(0 zwitterion) + H₂O')
+
+      await sim.getByRole('button', { name: /Tyrosine/ }).click()
+      await page.waitForTimeout(200)
+      await expect(sim.locator('[aria-live="polite"]')).toContainText('Dianion (−2)')
+      await expect(sim.locator('[aria-live="polite"]')).toContainText('Tyr(−1) + OH⁻ ⇌ Tyr(−2 dianion) + H₂O')
+      await sim.screenshot({ path: `test-results/screens/${TAG}-sim-tyr-dianion-${scheme}.png` })
+      await expectCleanSim(sim, `tyr-dianion (${scheme})`)
+
+      // State 7: All (20) -> Tryptophan (bicyclic indole ring) at pH 7.0
       await sim.getByRole('button', { name: 'Reset to pH 7.0', exact: true }).click()
       await sim.getByRole('button', { name: /Tryptophan/ }).click()
       await page.waitForTimeout(200)
@@ -113,17 +129,19 @@ for (const scheme of ['light', 'dark'] as const) {
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-trp-ionic-${scheme}.png` })
       await expectCleanSim(sim, `trp-ionic (${scheme})`)
 
-      // State 7: Fischer L-Projection & Chirality on Proline (cyclic Footnote a) and Glycine (mirror plane)
+      // State 8: Fischer L-Projection & Chirality on Proline (cyclic Footnote a) and Glycine (mirror plane)
       await sim.getByRole('radio', { name: 'Fischer L-Projection & Chirality', exact: true }).click()
       await sim.getByRole('button', { name: /Proline/ }).click()
       await page.waitForTimeout(200)
       await expect(sim.locator('[aria-live="polite"]')).toContainText('L-configuration')
+      await expect(sim.getByTestId('amino-acid-structure-svg')).toContainText('COO⁻ᵃ')
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-pro-fischer-${scheme}.png` })
       await expectCleanSim(sim, `pro-fischer (${scheme})`)
 
       await sim.getByRole('button', { name: /Glycine/ }).click()
       await page.waitForTimeout(200)
       await expect(sim.locator('[aria-live="polite"]')).toContainText('Achiral')
+      await expect(sim.getByTestId('amino-acid-structure-svg')).toContainText('COO⁻')
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-gly-fischer-${scheme}.png` })
       await expectCleanSim(sim, `gly-fischer (${scheme})`)
 

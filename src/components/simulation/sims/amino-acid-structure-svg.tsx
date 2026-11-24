@@ -781,7 +781,9 @@ function FischerView({
   snapshot: IonisationSnapshot
 }) {
   const isNhProt = snapshot.alphaNhCharge === 1
+  const isCoohDeprot = snapshot.alphaCoohCharge === -1
   const nhLabel = isNhProt ? 'H₃N⁺' : 'H₂N'
+  const coohLabel = isCoohDeprot ? 'COO⁻' : 'COOH'
 
   if (!aa.opticallyActive) {
     // Glycine with mirror symmetry plane
@@ -798,7 +800,7 @@ function FischerView({
           Cα
         </text>
         <text x={lx} y={116} textAnchor="middle" fontSize={18} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
-          COOH
+          {coohLabel}
         </text>
         <text x={lx} y={270} textAnchor="middle" fontSize={18} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
           H
@@ -824,7 +826,7 @@ function FischerView({
           Cα
         </text>
         <text x={rx} y={116} textAnchor="middle" fontSize={18} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
-          COOH
+          {coohLabel}
         </text>
         <text x={rx} y={270} textAnchor="middle" fontSize={18} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
           H
@@ -866,7 +868,7 @@ function FischerView({
         </text>
 
         <text x={cx} y={96} textAnchor="middle" fontSize={18} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
-          COOHᵃ
+          {isCoohDeprot ? 'COO⁻ᵃ' : 'COOHᵃ'}
         </text>
         <text x={360} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
           H
@@ -886,7 +888,7 @@ function FischerView({
     )
   }
 
-  // Standard 18 chiral L-amino acids: COOH top, H2N/H3N+ left, H right, R bottom
+  // Standard 18 chiral L-amino acids: COOH/COO- top, H2N/H3N+ left, H right, R bottom
   const cx = 250
   const cy = 148
   return (
@@ -900,7 +902,7 @@ function FischerView({
       </text>
 
       <text x={cx} y={88} textAnchor="middle" fontSize={18} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
-        COOH
+        {coohLabel}
       </text>
 
       <rect x={cx - 134} y={cy - 18} width={68} height={36} rx={18} fill="var(--accent-soft)" stroke="var(--atom-n)" strokeWidth={1.6} />

@@ -418,8 +418,8 @@ function StepSaltLikePhysics() {
 
       {/* Water dipoles */}
       {[
-        { cx: 368, cy: 162, text: 'O(δ−) H₂' },
-        { cx: 368, cy: 318, text: 'O(δ−) H₂' },
+        { cx: 368, cy: 162, text: 'H₂ O(δ−)' },
+        { cx: 368, cy: 318, text: 'H₂ O(δ−)' },
         { cx: 520, cy: 162, text: 'H₂(δ+) O' },
         { cx: 520, cy: 318, text: 'H₂(δ+) O' },
       ].map((w, idx) => (

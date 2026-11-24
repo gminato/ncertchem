@@ -309,30 +309,65 @@ function buildAmphotericEquation(
   lastReagent: ReagentAction
 ): string {
   const isProline = aa.threeLetter === 'Pro'
-  if (netCharge >= 1 || lastReagent === 'acid') {
+  const profile = getPkaProfile(aa)
+  const hasAcidicSideChain = profile.sideChain.kind === 'acidic'
+  const isBasic = aa.acidBaseClass === 'basic'
+
+  if (netCharge >= 1) {
     if (isProline) {
       return 'Pro(−NH₂⁺, −COO⁻) + H⁺ ⇌ Pro(−NH₂⁺, −COOH)  [+1 cation]'
     }
-    if (aa.acidBaseClass === 'basic' && netCharge === 2) {
+    if (isBasic && netCharge === 2) {
       return `${aa.threeLetter}(+1) + H⁺ ⇌ ${aa.threeLetter}(+2 dication)`
+    }
+    if (isBasic && netCharge === 1) {
+      return `${aa.threeLetter}(0) + H⁺ ⇌ ${aa.threeLetter}(+1 cation)`
     }
     if (aa.acidBaseClass === 'acidic' && netCharge === 1) {
       return `${aa.threeLetter}(0 zwitterion) + H⁺ ⇌ ${aa.threeLetter}(+1 cation)`
     }
     return 'R−CH(NH₃⁺)−COO⁻ + H⁺ ⇌ R−CH(NH₃⁺)−COOH'
   }
-  if (netCharge <= -1 || lastReagent === 'base') {
+
+  if (netCharge <= -1) {
     if (isProline) {
       return 'Pro(−NH₂⁺, −COO⁻) + OH⁻ ⇌ Pro(−NH, −COO⁻) + H₂O  [−1 anion]'
     }
-    if (aa.acidBaseClass === 'acidic' && netCharge === -2) {
+    if (hasAcidicSideChain && netCharge === -2) {
       return `${aa.threeLetter}(−1) + OH⁻ ⇌ ${aa.threeLetter}(−2 dianion) + H₂O`
     }
-    if (aa.acidBaseClass === 'acidic' && netCharge === -1) {
+    if ((hasAcidicSideChain || isBasic) && netCharge === -1) {
       return `${aa.threeLetter}(0) + OH⁻ ⇌ ${aa.threeLetter}(−1 anion) + H₂O`
     }
     return 'R−CH(NH₃⁺)−COO⁻ + OH⁻ ⇌ R−CH(NH₂)−COO⁻ + H₂O'
   }
+
+  if (lastReagent === 'acid') {
+    if (isProline) {
+      return 'Pro(−NH₂⁺, −COO⁻) + H⁺ ⇌ Pro(−NH₂⁺, −COOH)  [+1 cation]'
+    }
+    if (isBasic) {
+      return `${aa.threeLetter}(0) + H⁺ ⇌ ${aa.threeLetter}(+1 cation)`
+    }
+    if (aa.acidBaseClass === 'acidic') {
+      return `${aa.threeLetter}(0 zwitterion) + H⁺ ⇌ ${aa.threeLetter}(+1 cation)`
+    }
+    return 'R−CH(NH₃⁺)−COO⁻ + H⁺ ⇌ R−CH(NH₃⁺)−COOH'
+  }
+
+  if (lastReagent === 'base') {
+    if (isProline) {
+      return 'Pro(−NH₂⁺, −COO⁻) + OH⁻ ⇌ Pro(−NH, −COO⁻) + H₂O  [−1 anion]'
+    }
+    if (isBasic) {
+      return `${aa.threeLetter}(+1) + OH⁻ ⇌ ${aa.threeLetter}(0 zwitterion) + H₂O`
+    }
+    if (hasAcidicSideChain) {
+      return `${aa.threeLetter}(0) + OH⁻ ⇌ ${aa.threeLetter}(−1 anion) + H₂O`
+    }
+    return 'R−CH(NH₃⁺)−COO⁻ + OH⁻ ⇌ R−CH(NH₂)−COO⁻ + H₂O'
+  }
+
   if (isProline) {
     return 'Pro(−NH, −COOH) ⇌ Pro(−NH₂⁺, −COO⁻)  [internal proton transfer]'
   }
