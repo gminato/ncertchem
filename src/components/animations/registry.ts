@@ -233,6 +233,22 @@ import { CarbonylPhysicalScrolly } from './c12-unit8/physical/CarbonylPhysicalSc
 import { AcidDerivativesScrolly } from './c12-unit8/cooh/AcidDerivativesScrolly'
 import { CannizzaroScrolly } from './c12-unit8/cannizzaro/CannizzaroScrolly'
 import { CarboxylGroupScrolly } from './c12-unit8/carboxyl/CarboxylGroupScrolly'
+import { AminePyramidalClassification } from './c12-unit9/s1-structure-classification/AminePyramidalClassification'
+import { AmineNomenclatureRules } from './c12-unit9/s1-nomenclature/AmineNomenclatureRules'
+import { AmineNitroAndAmmonolysis } from './c12-unit9/s2-nitro-ammonolysis/AmineNitroAndAmmonolysis'
+import { AmineCarbonChainRoutes } from './c12-unit9/s2-carbon-routes/AmineCarbonChainRoutes'
+import { AmineHBondNetwork } from './c12-unit9/s3-hbond-network/AmineHBondNetwork'
+import { AmineBpSolubilityTrends } from './c12-unit9/s3-bp-solubility/AmineBpSolubilityTrends'
+import { AmineAqueousBasicityBalance } from './c12-unit9/s4-aqueous-basicity/AmineAqueousBasicityBalance'
+import { AnilineResonanceBasicity } from './c12-unit9/s4-aniline-resonance/AnilineResonanceBasicity'
+import { AmineAlkylationAcylation } from './c12-unit9/s5-alkylation-acylation/AmineAlkylationAcylation'
+import { AmineDiagnosticTests } from './c12-unit9/s5-diagnostic-tests/AmineDiagnosticTests'
+import { AnilineBrominationProtection } from './c12-unit9/s6-eas/AnilineBrominationProtection'
+import { AnilineAcidLewisTraps } from './c12-unit9/s6-eas/AnilineAcidLewisTraps'
+import { DiazoniumResonanceStability } from './c12-unit9/s7-resonance-stability/DiazoniumResonanceStability'
+import { DiazotisationPathway } from './c12-unit9/s7-diazotisation-pathway/DiazotisationPathway'
+import { DiazoniumN2Displacement } from './c12-unit9/s8-displacement/DiazoniumN2Displacement'
+import { AzoCouplingAndSynthesis } from './c12-unit9/s8-coupling-synthesis/AzoCouplingAndSynthesis'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -476,6 +492,22 @@ export const animations = {
   'acid-derivatives': AcidDerivativesScrolly,
   'cannizzaro-and-ring': CannizzaroScrolly,
   'carboxyl-group': CarboxylGroupScrolly,
+  'amine-pyramidal-classification': AminePyramidalClassification,
+  'amine-nomenclature-rules': AmineNomenclatureRules,
+  'amine-nitro-and-ammonolysis': AmineNitroAndAmmonolysis,
+  'amine-carbon-chain-routes': AmineCarbonChainRoutes,
+  'amine-hbond-network': AmineHBondNetwork,
+  'amine-bp-solubility-trends': AmineBpSolubilityTrends,
+  'amine-aqueous-basicity-balance': AmineAqueousBasicityBalance,
+  'aniline-resonance-basicity': AnilineResonanceBasicity,
+  'amine-alkylation-acylation': AmineAlkylationAcylation,
+  'amine-diagnostic-tests': AmineDiagnosticTests,
+  'aniline-bromination-protection': AnilineBrominationProtection,
+  'aniline-acid-lewis-traps': AnilineAcidLewisTraps,
+  'diazonium-resonance-stability': DiazoniumResonanceStability,
+  'diazotisation-pathway': DiazotisationPathway,
+  'diazonium-n2-displacement': DiazoniumN2Displacement,
+  'azo-coupling-and-synthesis': AzoCouplingAndSynthesis,
 } as const
 
 export type AnimationName = keyof typeof animations

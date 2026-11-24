@@ -151,6 +151,14 @@ import { AldolBuilder } from './sims/aldol-builder'
 import { CarbonylBpLadder } from './sims/carbonyl-bp-ladder'
 import { AcidDerivativeBench } from './sims/acid-derivative-bench'
 import { CarbonylFateSorter } from './sims/carbonyl-fate-sorter'
+import { AmineClassifierNamer } from './sims/amine-classifier-namer'
+import { AminePrepWorkbench } from './sims/amine-prep-workbench'
+import { AminePropertiesLab } from './sims/amine-properties-lab'
+import { AmineBasicityLab } from './sims/amine-basicity-lab'
+import { AmineReactionWorkbench } from './sims/amine-reaction-workbench'
+import { AnilineEasLab } from './sims/aniline-eas-lab'
+import { DiazoniumPrepAndStabilityLab } from './sims/diazonium-prep-and-stability-lab'
+import { DiazoniumReactionWorkbench } from './sims/diazonium-reaction-workbench'
 
 export interface SimulationProps {
   /** True when the Learner has asked the OS for reduced motion. Skip tweens and loops when set. */
@@ -316,4 +324,12 @@ export const simulations: Record<string, ComponentType<SimulationProps>> = {
   'acid-derivative-bench': AcidDerivativeBench,
   'carbonyl-fate-sorter': CarbonylFateSorter,
   'acid-namer': AcidNamer,
+  'amine-classifier-namer': AmineClassifierNamer,
+  'amine-prep-workbench': AminePrepWorkbench,
+  'amine-properties-lab': AminePropertiesLab,
+  'amine-basicity-lab': AmineBasicityLab,
+  'amine-reaction-workbench': AmineReactionWorkbench,
+  'aniline-eas-lab': AnilineEasLab,
+  'diazonium-prep-and-stability-lab': DiazoniumPrepAndStabilityLab,
+  'diazonium-reaction-workbench': DiazoniumReactionWorkbench,
 }

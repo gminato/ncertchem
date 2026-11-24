@@ -88,9 +88,27 @@ test.describe('Unit navigation', () => {
   })
 
   test('a Unit with no Sections yet shows a calm empty state', async ({ page }) => {
+    await page.goto('/class-12/unit-10')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Biomolecules')
+    await expect(page.getByText('The Sections of this Unit are being written.')).toBeVisible()
+  })
+
+  test('Class 12 Unit 9 lists its eight Sections in order', async ({ page }) => {
     await page.goto('/class-12/unit-9')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Amines')
-    await expect(page.getByText('The Sections of this Unit are being written.')).toBeVisible()
+    const links = page.locator('a[href^="/class-12/unit-9/"]')
+    await expect(links).toHaveCount(8)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-9-1-structure-classification-and-nomenclature',
+      '12-9-4-preparation-of-amines',
+      '12-9-5-physical-properties',
+      '12-9-6-1-basic-character-of-amines',
+      '12-9-6-2-reactions-of-amines',
+      '12-9-6-7-electrophilic-substitution',
+      '12-9-7-diazonium-salts-and-stability',
+      '12-9-9-reactions-of-diazonium-salts',
+    ])
   })
 
   test('Class 12 Unit 8 lists its fourteen Sections in order', async ({ page }) => {
