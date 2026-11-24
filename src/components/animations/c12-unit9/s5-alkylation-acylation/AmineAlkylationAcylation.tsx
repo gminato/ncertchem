@@ -33,7 +33,7 @@ const BOND = 'var(--bond)'
 
 function BenzeneHex({ cx, cy, r = 24 }: { cx: number; cy: number; r?: number }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
-    const a = ((-90 + i * 60) * Math.PI) / 180
+    const a = ((i * 60) * Math.PI) / 180
     return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`
   }).join(' ')
   return (
@@ -122,7 +122,7 @@ function StepAlkylation() {
       <text x={162} y={150} textAnchor="middle" fontSize={20} fontWeight={700} fill={ATOM_N}>
         N
       </text>
-      <text x={182} y={150} textAnchor="start" fontSize={18} fontWeight={600} fill={INK}>
+      <text x={171} y={150} textAnchor="start" fontSize={18} fontWeight={600} fill={INK}>
         H₂
       </text>
       <LonePairDots cx={162} cy={118} />
@@ -184,7 +184,7 @@ function StepAlkylation() {
             </text>
           ) : (
             <text x={item.x} y={319} textAnchor="middle" fontSize={14} fontWeight={600} fill={ACCENT}>
-              0 lone pair
+              0 lone pairs
             </text>
           )}
           {idx < 3 && (
@@ -254,7 +254,7 @@ function StepAcylationMechanism() {
       </text>
 
       <CurvedArrow from={{ x: 108, y: 146 }} to={{ x: 136, y: 168 }} bend={-0.38} headSize={9} />
-      <CurvedArrow from={{ x: 150, y: 194 }} to={{ x: 155, y: 214 }} bend={0.45} headSize={8} />
+      <CurvedArrow from={{ x: 149, y: 190 }} to={{ x: 157, y: 211 }} bend={0.5} headSize={8} />
 
       <text x={107} y={272} textAnchor="middle" fontSize={14} fontWeight={600} fill={INK}>
         Ethanamine + CH₃COCl
@@ -327,27 +327,27 @@ function StepAcylationMechanism() {
         3. Amide Product
       </text>
 
-      <text x={432} y={178} textAnchor="middle" fontSize={14} fontWeight={600} fill={INK}>
+      <text x={429} y={178} textAnchor="middle" fontSize={14} fontWeight={600} fill={INK}>
         C₂H₅
       </text>
-      <line x1={452} y1={173} x2={464} y2={173} stroke={BOND} strokeWidth={2} />
-      <text x={474} y={178} textAnchor="middle" fontSize={17} fontWeight={700} fill={ATOM_N}>
+      <line x1={448} y1={173} x2={460} y2={173} stroke={BOND} strokeWidth={2} />
+      <text x={470} y={178} textAnchor="middle" fontSize={17} fontWeight={700} fill={ATOM_N}>
         N
       </text>
-      <text x={474} y={204} textAnchor="middle" fontSize={14} fontWeight={600} fill={INK}>
+      <text x={470} y={204} textAnchor="middle" fontSize={14} fontWeight={600} fill={INK}>
         H
       </text>
-      <line x1={484} y1={173} x2={498} y2={173} stroke={BOND} strokeWidth={2.2} />
-      <text x={508} y={178} textAnchor="middle" fontSize={17} fontWeight={700} fill={INK}>
+      <line x1={480} y1={173} x2={494} y2={173} stroke={BOND} strokeWidth={2.2} />
+      <text x={504} y={178} textAnchor="middle" fontSize={17} fontWeight={700} fill={INK}>
         C
       </text>
-      <line x1={505} y1={184} x2={505} y2={204} stroke={BOND} strokeWidth={2} />
-      <line x1={511} y1={184} x2={511} y2={204} stroke={BOND} strokeWidth={2} />
-      <text x={508} y={222} textAnchor="middle" fontSize={16} fontWeight={700} fill={ATOM_O}>
+      <line x1={501} y1={184} x2={501} y2={204} stroke={BOND} strokeWidth={2} />
+      <line x1={507} y1={184} x2={507} y2={204} stroke={BOND} strokeWidth={2} />
+      <text x={504} y={222} textAnchor="middle" fontSize={16} fontWeight={700} fill={ATOM_O}>
         O
       </text>
-      <line x1={518} y1={173} x2={528} y2={173} stroke={BOND} strokeWidth={2} />
-      <text x={542} y={178} textAnchor="middle" fontSize={14} fontWeight={600} fill={INK}>
+      <line x1={514} y1={173} x2={524} y2={173} stroke={BOND} strokeWidth={2} />
+      <text x={539} y={178} textAnchor="middle" fontSize={14} fontWeight={600} fill={INK}>
         CH₃
       </text>
 
@@ -407,17 +407,18 @@ function StepPyridineAndExamples() {
       <text x={153} y={238} textAnchor="middle" fontSize={15} fontWeight={700} fill={INK}>
         Aniline + (CH₃CO)₂O
       </text>
-      <BenzeneHex cx={68} cy={292} r={22} />
-      <line x1={90} y1={292} x2={104} y2={292} stroke={BOND} strokeWidth={2} />
-      <text x={122} y={297} textAnchor="middle" fontSize={14} fontWeight={700} fill={ATOM_N}>
+      <BenzeneHex cx={60} cy={292} r={20} />
+      <line x1={80} y1={292} x2={93} y2={292} stroke={BOND} strokeWidth={2} />
+      <text x={111} y={297} textAnchor="middle" fontSize={14} fontWeight={700} fill={ATOM_N}>
         NH₂
       </text>
 
-      <line x1={144} y1={292} x2={166} y2={292} stroke={MUTED} strokeWidth={2} />
-      <polygon points="172,292 164,287 164,297" fill={MUTED} />
+      <line x1={132} y1={292} x2={152} y2={292} stroke={MUTED} strokeWidth={2} />
+      <polygon points="158,292 150,287 150,297" fill={MUTED} />
 
-      <BenzeneHex cx={206} cy={292} r={22} />
-      <text x={253} y={297} textAnchor="middle" fontSize={14} fontWeight={700} fill={ATOM_N}>
+      <BenzeneHex cx={188} cy={292} r={20} />
+      <line x1={208} y1={292} x2={221} y2={292} stroke={BOND} strokeWidth={2} />
+      <text x={225} y={297} textAnchor="start" fontSize={14} fontWeight={700} fill={ATOM_N}>
         NHAc
       </text>
 
@@ -434,19 +435,19 @@ function StepPyridineAndExamples() {
         Benzoylation (C₆H₅COCl)
       </text>
 
-      <text x={354} y={288} textAnchor="middle" fontSize={15} fontWeight={700} fill={ATOM_N}>
+      <text x={346} y={288} textAnchor="middle" fontSize={15} fontWeight={700} fill={ATOM_N}>
         CH₃NH₂
       </text>
-      <text x={354} y={314} textAnchor="middle" fontSize={14} fill={MUTED}>
+      <text x={346} y={314} textAnchor="middle" fontSize={14} fill={MUTED}>
         + C₆H₅COCl
       </text>
 
-      <line x1={402} y1={294} x2={428} y2={294} stroke={MUTED} strokeWidth={2} />
-      <polygon points="434,294 426,289 426,299" fill={MUTED} />
+      <line x1={390} y1={294} x2={408} y2={294} stroke={MUTED} strokeWidth={2} />
+      <polygon points="414,294 406,289 406,299" fill={MUTED} />
 
-      <BenzeneHex cx={456} cy={294} r={19} />
-      <line x1={475} y1={294} x2={486} y2={294} stroke={BOND} strokeWidth={2} />
-      <text x={490} y={299} textAnchor="start" fontSize={14} fontWeight={700} fill={INK}>
+      <BenzeneHex cx={439} cy={294} r={19} />
+      <line x1={458} y1={294} x2={469} y2={294} stroke={BOND} strokeWidth={2} />
+      <text x={473} y={299} textAnchor="start" fontSize={14} fontWeight={700} fill={INK}>
         CONHMe
       </text>
 
@@ -493,9 +494,10 @@ function StepBoundaries() {
       <text x={153} y={266} textAnchor="middle" fontSize={15} fontWeight={600} fill={INK}>
         + CH₃COCl
       </text>
-      <line x1={116} y1={288} x2={190} y2={288} stroke={CAUTION} strokeWidth={2.4} />
-      <line x1={142} y1={276} x2={164} y2={300} stroke={CAUTION} strokeWidth={3} strokeLinecap="round" />
-      <line x1={164} y1={276} x2={142} y2={300} stroke={CAUTION} strokeWidth={3} strokeLinecap="round" />
+      <line x1={114} y1={288} x2={188} y2={288} stroke={CAUTION} strokeWidth={2.4} />
+      <polygon points="195,288 185,283 185,293" fill={CAUTION} />
+      <line x1={140} y1={276} x2={162} y2={300} stroke={CAUTION} strokeWidth={3} strokeLinecap="round" />
+      <line x1={162} y1={276} x2={140} y2={300} stroke={CAUTION} strokeWidth={3} strokeLinecap="round" />
 
       <text x={153} y={334} textAnchor="middle" fontSize={16} fontWeight={700} fill={INK}>
         No Acylation

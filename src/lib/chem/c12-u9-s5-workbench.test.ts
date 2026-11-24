@@ -73,4 +73,14 @@ describe('c12-u9-s5-workbench', () => {
     expect(p3After.reacts).toBe(false)
     expect(p3After.vesselVisual).toBe('no-reaction')
   })
+
+  it('gives stoichiometrically consistent quaternary salts on alkylation and HCl trapping on benzoylation', () => {
+    expect(evaluateWorkbench('ethanamine', 'alkylation', DEFAULT_CONDITIONS).productFormula).toBe('C₂H₅NR₃⁺X⁻')
+    expect(evaluateWorkbench('diethylamine', 'alkylation', DEFAULT_CONDITIONS).productFormula).toBe('(C₂H₅)₂NR₂⁺X⁻')
+    expect(evaluateWorkbench('triethylamine', 'alkylation', DEFAULT_CONDITIONS).productFormula).toBe('(C₂H₅)₃NR⁺X⁻')
+
+    const benzNoPy = evaluateWorkbench('methanamine', 'benzoylation', { ...DEFAULT_CONDITIONS, pyridineScavenger: false })
+    expect(benzNoPy.statusKind).toBe('partial')
+    expect(benzNoPy.equation).toContain('Amine·HCl')
+  })
 })

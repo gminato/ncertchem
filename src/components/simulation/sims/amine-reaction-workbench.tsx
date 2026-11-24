@@ -44,7 +44,7 @@ const BOND = 'var(--bond)'
 
 function BenzeneHex({ cx, cy, r = 24 }: { cx: number; cy: number; r?: number }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
-    const a = ((-90 + i * 60) * Math.PI) / 180
+    const a = ((i * 60) * Math.PI) / 180
     return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`
   }).join(' ')
   return (
@@ -377,7 +377,7 @@ export function AmineReactionWorkbench() {
                 <BenzeneHex cx={474} cy={154} r={24} />
                 <text x={474} y={210} textAnchor="middle" fontSize={15} fontWeight={700} fill={INK}>
                   {outcome.productFormula.length > 16
-                    ? outcome.productFormula.replace('C₂H₅', 'Et')
+                    ? outcome.productFormula.replace('(C₂H₅)', '(Et)').replace('(C₆H₅)', '(Ph)')
                     : outcome.productFormula}
                 </text>
               </g>
@@ -407,8 +407,15 @@ export function AmineReactionWorkbench() {
 
             {/* Bottom balanced equation bar */}
             <rect x={16} y={332} width={548} height={72} rx={10} fill={RAISED} stroke={BORDER} strokeWidth={1.2} />
-            <text x={290} y={362} textAnchor="middle" fontSize={16} fontWeight={700} fill={INK}>
-              {outcome.equation.length > 56 ? `${outcome.productName}` : outcome.equation}
+            <text
+              x={290}
+              y={362}
+              textAnchor="middle"
+              fontSize={outcome.equation.length > 52 ? 14.5 : 16}
+              fontWeight={700}
+              fill={INK}
+            >
+              {outcome.equation}
             </text>
             <text x={290} y={390} textAnchor="middle" fontSize={16} fill={MUTED}>
               {outcome.highlightHalideOrder

@@ -189,12 +189,14 @@ export function evaluateWorkbench(
   const sub = getSubstrate(substrateId)
 
   if (reagentId === 'alkylation') {
-    const quatFormula =
-      sub.id === 'aniline'
-        ? 'C₆H₅NR₃⁺X⁻'
-        : sub.id === 'methanamine'
-          ? 'CH₃NR₃⁺X⁻'
-          : '(C₂H₅)₄N⁺X⁻'
+    const quatBySubstrate: Record<WorkbenchSubstrateId, string> = {
+      ethanamine: 'C₂H₅NR₃⁺X⁻',
+      aniline: 'C₆H₅NR₃⁺X⁻',
+      diethylamine: '(C₂H₅)₂NR₂⁺X⁻',
+      triethylamine: '(C₂H₅)₃NR⁺X⁻',
+      methanamine: 'CH₃NR₃⁺X⁻',
+    }
+    const quatFormula = quatBySubstrate[sub.id]
     return {
       statusLabel: 'Reacts to Quaternary Salt',
       statusKind: 'positive',
@@ -328,7 +330,7 @@ export function evaluateWorkbench(
         productName: `${entry.name} + Amine·HCl`,
         productFormula: entry.formula,
         byProducts: 'HCl protonates unreacted amine',
-        equation: `${sub.formula} + C₆H₅COCl ⇌ ${entry.formula} + HCl`,
+        equation: `2 ${sub.formula} + C₆H₅COCl ⇌ ${entry.formula} + Amine·HCl`,
         labSignal: 'HCl builds up and converts unreacted amine to its hydrochloride salt.',
         mechanismReason:
           'A base stronger than the amine (such as pyridine) is needed to neutralise HCl and drive benzoylation forward.',

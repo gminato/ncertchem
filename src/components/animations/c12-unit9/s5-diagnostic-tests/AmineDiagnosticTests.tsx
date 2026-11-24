@@ -51,7 +51,7 @@ function StepHeader({ title, badge }: { title: string; badge: string }) {
 
 function BenzeneHex({ cx, cy, r = 24 }: { cx: number; cy: number; r?: number }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
-    const a = ((-90 + i * 60) * Math.PI) / 180
+    const a = ((i * 60) * Math.PI) / 180
     return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`
   }).join(' ')
   return (
@@ -393,7 +393,7 @@ function StepHinsbergPrimary() {
         H
       </text>
       <line x1={458} y1={150} x2={474} y2={150} stroke={BOND} strokeWidth={2} />
-      <text x={504} y={156} textAnchor="middle" fontSize={15} fontWeight={600} fill={INK}>
+      <text x={480} y={156} textAnchor="start" fontSize={15} fontWeight={600} fill={INK}>
         C₂H₅
       </text>
 

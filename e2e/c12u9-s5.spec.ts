@@ -96,6 +96,14 @@ for (const scheme of ['light', 'dark'] as const) {
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-3deg-no-acyl-${scheme}.png` })
       await expectCleanSim(sim, `3deg-no-acyl (${scheme})`)
 
+      // State 5: Aniline + Hinsberg + KOH (addAlkali remains ON from State 1; soluble salt C6H5SO2N-(Ph) K+)
+      await radio(sim, 'Substrate Amine', 'C₆H₅NH₂ (1° Ar)').click()
+      await radio(sim, 'Reagent System', 'Hinsberg Test (C₆H₅SO₂Cl)').click()
+      await expect(sim.getByRole('switch', { name: /Add Aqueous Alkali/i })).toBeChecked()
+      await expect(sim.getByTestId('workbench-status')).toContainText('Soluble in Aqueous Alkali')
+      await page.waitForTimeout(300)
+      await expectCleanSim(sim, `hinsberg-aniline-${scheme}`)
+
       expect(errors).toEqual([])
     })
   })
