@@ -131,15 +131,15 @@ export function PolysaccharideHaworthView({
   // Branched (Amylopectin, Glycogen, or synthetic-beta-branched)
   const isBeta = kind === 'synthetic-beta-branched'
   const ringVariant = isBeta ? 'beta-glucose' : 'alpha-glucose'
-  const s = 0.48
-  const lowY = 214 + offsetY
-  const upY = 98 + offsetY
+  const s = 0.54
+  const lowY = 210 + offsetY
+  const upY = 102 + offsetY
 
-  const low1 = getPyranoseAnchors(144, lowY, s)
-  const low2 = getPyranoseAnchors(302, lowY, s)
-  const low3 = getPyranoseAnchors(460, lowY, s)
-  const up1 = getPyranoseAnchors(136, upY, s)
-  const up2 = getPyranoseAnchors(258, upY, s)
+  const low1 = getPyranoseAnchors(140, lowY, s)
+  const low2 = getPyranoseAnchors(306, lowY, s)
+  const low3 = getPyranoseAnchors(470, lowY, s)
+  const up1 = getPyranoseAnchors(122, upY, s)
+  const up2 = getPyranoseAnchors(244, upY, s)
 
   const lowBridgeY = lowY + 24
   const upBridgeY = upY + 24
@@ -147,19 +147,19 @@ export function PolysaccharideHaworthView({
   const lowMid23 = (low2.c1.x + low3.c4.x) / 2
   const upMid = (up1.c1.x + up2.c4.x) / 2
   const branchX = low2.c5.x
-  const branchTopY = up2.c1.y + 18
-  const branchOxygenY = 156 + offsetY
+  const branchTopY = up2.c1.y + 14
+  const branchOxygenY = 140 + offsetY
 
   return (
     <g>
       {/* Main chain */}
-      <HaworthPyranose cx={144} cy={lowY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected fontSize={fontSize} />
-      <HaworthPyranose cx={302} cy={lowY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected c6Branched fontSize={fontSize} />
-      <HaworthPyranose cx={460} cy={lowY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected fontSize={fontSize} />
+      <HaworthPyranose cx={140} cy={lowY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected fontSize={fontSize} />
+      <HaworthPyranose cx={306} cy={lowY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected c6Branched fontSize={fontSize} />
+      <HaworthPyranose cx={470} cy={lowY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected fontSize={fontSize} />
 
       {/* Upper branch chain */}
-      <HaworthPyranose cx={136} cy={upY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected fontSize={fontSize} />
-      <HaworthPyranose cx={258} cy={upY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected fontSize={fontSize} />
+      <HaworthPyranose cx={122} cy={upY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected fontSize={fontSize} />
+      <HaworthPyranose cx={244} cy={upY} scale={s} variant={ringVariant} detail="chain" c1Connected c4Connected fontSize={fontSize} />
 
       {/* Main chain continuation ends */}
       <path d={`M 62 ${lowBridgeY} L ${low1.c4.x} ${lowBridgeY} L ${low1.c4.x} ${low1.c4.y}`} fill="none" stroke={CARB_COLORS.atomO} strokeWidth={2} strokeLinejoin="round" />
@@ -200,18 +200,18 @@ export function PolysaccharideHaworthView({
 
       {/* C1-O-C6 Branch junction */}
       <path
-        d={`M ${up2.c1.x} ${up2.c1.y} L ${up2.c1.x} ${branchTopY} L ${branchX} ${branchTopY} L ${branchX} ${branchOxygenY - 12}`}
+        d={`M ${up2.c1.x} ${up2.c1.y} L ${up2.c1.x} ${branchTopY} L ${branchX} ${branchTopY} L ${branchX} ${branchOxygenY - 11}`}
         fill="none"
         stroke={CARB_COLORS.ox}
         strokeWidth={2.5}
         strokeLinejoin="round"
       />
-      <line x1={branchX} y1={branchOxygenY + 12} x2={branchX} y2={low2.c5.y - 26} stroke={CARB_COLORS.ox} strokeWidth={2.5} />
-      <circle cx={branchX} cy={branchOxygenY} r={11.5} fill={CARB_COLORS.highlight} stroke={CARB_COLORS.ox} strokeWidth={1.7} />
+      <line x1={branchX} y1={branchOxygenY + 11} x2={branchX} y2={low2.c5.y - 32} stroke={CARB_COLORS.ox} strokeWidth={2.5} />
+      <circle cx={branchX} cy={branchOxygenY} r={11} fill={CARB_COLORS.highlight} stroke={CARB_COLORS.ox} strokeWidth={1.7} />
       <text x={branchX} y={branchOxygenY} textAnchor="middle" dominantBaseline="central" fontSize={fontSize} fontWeight={700} fontFamily={CARB_FONT} fill={CARB_COLORS.ox}>
         O
       </text>
-      <text x={branchX + 22} y={branchOxygenY} textAnchor="start" dominantBaseline="central" fontSize={fontSize} fontWeight={700} fontFamily={CARB_FONT} fill={CARB_COLORS.ox}>
+      <text x={branchX + 18} y={branchOxygenY} textAnchor="start" dominantBaseline="central" fontSize={fontSize} fontWeight={700} fontFamily={CARB_FONT} fill={CARB_COLORS.ox}>
         {isBeta ? 'β-1,6 branch at C-6' : 'α-1,6 branch at C-6'}
       </text>
     </g>
@@ -244,6 +244,8 @@ export function PolysaccharideMacroVisual({
 
   if (kind === 'amylose') {
     // Smooth helical coil made of looping ellipses/waves + glucose beads
+    const coilCy = cy - 8
+    const amp = 18
     const loops = 6
     const startX = x + 22
     const span = w - 44
@@ -251,7 +253,7 @@ export function PolysaccharideMacroVisual({
     for (let i = 0; i <= 60; i++) {
       const t = i / 60
       const px = startX + t * span
-      const py = cy + SMath.sin(t * loops * Math.PI * 2) * 24
+      const py = coilCy + SMath.sin(t * loops * Math.PI * 2) * amp
       pts.push(`${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`)
     }
     return (
@@ -261,14 +263,14 @@ export function PolysaccharideMacroVisual({
           <circle
             key={i}
             cx={startX + t * span}
-            cy={cy + SMath.sin(t * loops * Math.PI * 2) * 24}
+            cy={coilCy + SMath.sin(t * loops * Math.PI * 2) * amp}
             r={5}
             fill={CARB_COLORS.surface}
             stroke={CARB_COLORS.accent}
             strokeWidth={2}
           />
         ))}
-        <text x={x + w / 2} y={y + h - 16} textAnchor="middle" dominantBaseline="central" fontSize={fontSize} fontWeight={600} fontFamily={CARB_FONT} fill={CARB_COLORS.accent}>
+        <text x={x + w / 2} y={y + h - 14} textAnchor="middle" dominantBaseline="central" fontSize={fontSize} fontWeight={600} fontFamily={CARB_FONT} fill={CARB_COLORS.accent}>
           Unbranched helix (200–1000 units)
         </text>
       </g>
@@ -276,7 +278,7 @@ export function PolysaccharideMacroVisual({
   }
 
   if (kind === 'cellulose') {
-    const rows = [cy - 34, cy - 6, cy + 22]
+    const rows = [cy - 32, cy - 11, cy + 10]
     return (
       <g>
         {rows.map((ry, idx) => (
@@ -329,14 +331,14 @@ export function PolysaccharideMacroVisual({
 
   if (kind === 'amylopectin' || kind === 'synthetic-beta-branched') {
     const color = kind === 'synthetic-beta-branched' ? CARB_COLORS.caution : CARB_COLORS.ox
-    const base = cy + 14
+    const base = cy + 8
     return (
       <g>
-        <path d={`M ${x + 24} ${base} Q ${x + w / 2} ${base - 14} ${x + w - 24} ${base}`} fill="none" stroke={color} strokeWidth={3.4} strokeLinecap="round" />
+        <path d={`M ${x + 24} ${base} Q ${x + w / 2} ${base - 12} ${x + w - 24} ${base}`} fill="none" stroke={color} strokeWidth={3.4} strokeLinecap="round" />
         {/* 3 moderate branches */}
-        <path d={`M ${x + w * 0.28} ${base - 5} L ${x + w * 0.38} ${base - 40} L ${x + w * 0.56} ${base - 40}`} fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" />
-        <path d={`M ${x + w * 0.62} ${base - 6} L ${x + w * 0.72} ${base - 44} L ${x + w * 0.88} ${base - 44}`} fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" />
-        <path d={`M ${x + w * 0.44} ${base - 40} L ${x + w * 0.5} ${base - 64}`} fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+        <path d={`M ${x + w * 0.28} ${base - 5} L ${x + w * 0.38} ${base - 30} L ${x + w * 0.56} ${base - 30}`} fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" />
+        <path d={`M ${x + w * 0.62} ${base - 6} L ${x + w * 0.72} ${base - 34} L ${x + w * 0.88} ${base - 34}`} fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" />
+        <path d={`M ${x + w * 0.44} ${base - 30} L ${x + w * 0.5} ${base - 48}`} fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
         <circle cx={x + w * 0.28} cy={base - 5} r={4.5} fill={CARB_COLORS.highlight} stroke={color} strokeWidth={1.8} />
         <circle cx={x + w * 0.62} cy={base - 6} r={4.5} fill={CARB_COLORS.highlight} stroke={color} strokeWidth={1.8} />
         <text x={x + w / 2} y={y + h - 14} textAnchor="middle" dominantBaseline="central" fontSize={fontSize} fontWeight={600} fontFamily={CARB_FONT} fill={color}>
@@ -347,7 +349,7 @@ export function PolysaccharideMacroVisual({
   }
 
   // Glycogen: dense multi-branched tree with rapid release terminal tips
-  const base = cy + 16
+  const base = cy + 12
   const branches = [
     `M ${x + 22} ${base} L ${x + w - 22} ${base}`,
     `M ${x + w * 0.2} ${base} L ${x + w * 0.28} ${base - 24} L ${x + w * 0.45} ${base - 24}`,

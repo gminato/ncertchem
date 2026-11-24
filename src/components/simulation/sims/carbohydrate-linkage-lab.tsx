@@ -452,7 +452,7 @@ function PolysaccharideStage({ analysis }: { analysis: PolysaccharideAnalysis })
 
       {/* Top Haworth zoom card (translate +20 horizontally to center 600-unit content inside 640px stage) */}
       <rect x={16} y={44} width={608} height={240} rx={12} fill={CARB_COLORS.surface} stroke={accent} strokeWidth={1.6} />
-      <text x={320} y={62} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={CARB_FONT} fill={accent}>
+      <text x={320} y={59} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={CARB_FONT} fill={accent}>
         {analysis.monomerLabel} · {analysis.chainLinkage}
       </text>
       <g transform="translate(20, 0)">
@@ -464,7 +464,7 @@ function PolysaccharideStage({ analysis }: { analysis: PolysaccharideAnalysis })
       <text x={178} y={316} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={CARB_FONT} fill={CARB_COLORS.muted}>
         Macromolecular Shape
       </text>
-      <PolysaccharideMacroVisual kind={kind} x={22} y={324} w={312} h={100} fontSize={16} />
+      <PolysaccharideMacroVisual kind={kind} x={22} y={326} w={312} h={102} fontSize={16} />
 
       <rect x={354} y={296} width={270} height={136} rx={12} fill={CARB_COLORS.surface} stroke={accent} strokeWidth={1.5} />
       <text x={489} y={326} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={CARB_FONT} fill={accent}>
@@ -522,7 +522,7 @@ export function CarbohydrateLinkageLab({ reducedMotion }: SimulationProps) {
     mode === 'fructose'
       ? `${fructoseAnalysis.title}. ${fructoseAnalysis.monosaccharideClass}, ${fructoseAnalysis.formula}. ${fructoseAnalysis.c2Orientation}. ${fructoseAnalysis.comparisonSummary}.`
       : mode === 'disaccharides'
-        ? `${disaccharideAnalysis.record.name}. ${disaccharideAnalysis.reducingVerdict}. ${disaccharideAnalysis.freeAnomericCarbons} free anomeric carbons. ${disaccharideAnalysis.opticalLabel}. ${disaccharideAnalysis.linkageLabel}.`
+        ? `${disaccharideAnalysis.record.name}. ${disaccharideAnalysis.reducingVerdict}. ${disaccharideAnalysis.freeAnomericCarbons} free anomeric ${disaccharideAnalysis.freeAnomericCarbons === 1 ? 'carbon' : 'carbons'}. ${disaccharideAnalysis.opticalLabel}. ${disaccharideAnalysis.linkageLabel}.`
         : `${polyAnalysis.name}. ${polyAnalysis.monomerLabel}. ${polyAnalysis.chainLinkage}. ${polyAnalysis.branchLinkage}. ${polyAnalysis.starchPercentLabel}. ${polyAnalysis.solubilityLabel}.`
 
   return (

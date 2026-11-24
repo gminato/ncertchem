@@ -399,7 +399,7 @@ export function HaworthPyranose({
       {/* C-5: CH2OH (or CH2 when branched at C6) UP, H DOWN */}
       <line x1={a.c5.x} y1={a.c5.y} x2={a.c5.x} y2={a.c5.y - stick} stroke={ringStroke} strokeWidth={1.8 * s} />
       <text
-        x={a.c5.x}
+        x={isGalactose && c4EpimerHighlight ? a.c5.x + 5 : a.c5.x}
         y={a.c5.y - stick - 10}
         textAnchor="middle"
         dominantBaseline="central"
@@ -439,7 +439,16 @@ export function HaworthPyranose({
             strokeWidth={c4EpimerHighlight ? 2.4 * s : 1.8 * s}
           />
           {c4EpimerHighlight && (
-            <circle cx={a.c4.x} cy={a.c4.y - stick - 11} r={17} fill={CARB_COLORS.highlight} stroke={CARB_COLORS.ox} strokeWidth={1.5} />
+            <rect
+              x={a.c4.x - 14}
+              y={a.c4.y - stick - 22}
+              width={28}
+              height={22}
+              rx={8}
+              fill={CARB_COLORS.highlight}
+              stroke={CARB_COLORS.ox}
+              strokeWidth={1.5}
+            />
           )}
           <text
             x={a.c4.x}
@@ -542,7 +551,7 @@ export function HaworthPyranose({
         <>
           <line x1={a.c3.x} y1={a.c3.y} x2={a.c3.x} y2={a.c3.y - innerStick} stroke={ringStroke} strokeWidth={1.6 * s} />
           <text
-            x={a.c3.x}
+            x={s < 0.6 ? a.c3.x + 7 : s <= 0.62 ? a.c3.x + 4 : a.c3.x}
             y={a.c3.y - innerStick - 9}
             textAnchor="middle"
             dominantBaseline="central"

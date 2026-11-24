@@ -131,6 +131,13 @@ const SIM_STATES: { name: string; act: (sim: Locator) => Promise<void>; says: st
     },
     says: 'Cellulose',
   },
+  {
+    name: 'mode3-synthetic-beta-branched',
+    act: async (sim) => {
+      await sim.getByRole('radio', { name: 'Moderate C1-C6' }).click()
+    },
+    says: 'Synthetic β-Branched Contrast',
+  },
 ]
 
 for (const scheme of ['light', 'dark'] as const) {

@@ -59,12 +59,14 @@ describe('c12-u10-s2-carbs helpers', () => {
   it('maps anomer and C1-C6 branching combinations to amylose, amylopectin, glycogen, and cellulose', () => {
     const amylose = analyzePolysaccharide('alpha', 'unbranched')
     expect(amylose.presetId).toBe('amylose')
+    expect(amylose.alias).toBe('Soluble starch fraction')
     expect(amylose.starchPercentLabel).toContain('15–20%')
     expect(amylose.unitRangeLabel).toContain('200–1000')
     expect(amylose.solubilityLabel).toBe('Water-soluble')
 
     const amylopectin = analyzePolysaccharide('alpha', 'moderate')
     expect(amylopectin.presetId).toBe('amylopectin')
+    expect(amylopectin.alias).toBe('Insoluble starch fraction')
     expect(amylopectin.starchPercentLabel).toContain('80–85%')
     expect(amylopectin.solubilityLabel).toBe('Water-insoluble')
 
@@ -81,5 +83,7 @@ describe('c12-u10-s2-carbs helpers', () => {
     const synthetic = analyzePolysaccharide('beta', 'high')
     expect(synthetic.presetId).toBeNull()
     expect(synthetic.isNcertNatural).toBe(false)
+    expect(synthetic.starchPercentLabel.length).toBeLessThanOrEqual(28)
+    expect(synthetic.solubilityLabel.length).toBeLessThanOrEqual(28)
   })
 })

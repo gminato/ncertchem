@@ -81,7 +81,7 @@ const STEP_META: readonly StepMeta[] = [
     macroTitle: 'Cell-Wall Fibre Bundle',
     factLines: [
       'Exclusively in plants',
-      'Most abundant plant organic',
+      'Most abundant plant polymer',
       'Wood & cotton fibre walls',
     ],
     pillLeft: 'Linkage: C1–C4 β-glycosidic',
@@ -119,13 +119,13 @@ export function PolysaccharideArchitecture({ step }: { step: number; reducedMoti
       <text x={175} y={306} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily={CARB_FONT} fill={CARB_COLORS.muted}>
         {meta.macroTitle}
       </text>
-      <PolysaccharideMacroVisual kind={meta.kind} x={22} y={312} w={306} h={98} />
+      <PolysaccharideMacroVisual kind={meta.kind} x={22} y={316} w={306} h={96} />
 
       <rect x={346} y={288} width={236} height={128} rx={12} fill={CARB_COLORS.surface} stroke={meta.accent} strokeWidth={1.5} />
       <text x={464} y={316} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily={CARB_FONT} fill={meta.accent}>
         {meta.factLines[0]}
       </text>
-      <text x={464} y={350} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={600} fontFamily={CARB_FONT} fill={CARB_COLORS.fg}>
+      <text x={464} y={350} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily={CARB_FONT} fill={CARB_COLORS.fg}>
         {meta.factLines[1]}
       </text>
       <text x={464} y={384} textAnchor="middle" dominantBaseline="central" fontSize={15} fontFamily={CARB_FONT} fill={CARB_COLORS.muted}>
