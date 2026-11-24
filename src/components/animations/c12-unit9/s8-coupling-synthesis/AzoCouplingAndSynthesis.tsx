@@ -84,7 +84,7 @@ function Step0() {
 
       {/* Left: Benzenediazonium cation */}
       <DiazoniumStick cx={88} cy={196} radius={32} counterion={null} cleaving={false} />
-      <text x={200} y={166} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--delta-plus)">
+      <text x={196} y={160} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--delta-plus)">
         {deltaText('δ+')}
       </text>
 
@@ -105,13 +105,13 @@ function Step0() {
       <text x={334} y={230} textAnchor="end" dominantBaseline="central" fontSize={15.5} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
         H
       </text>
-      <text x={364} y={168} textAnchor="end" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--delta-minus)">
+      <text x={364} y={160} textAnchor="end" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--delta-minus)">
         {deltaText('δ−')}
       </text>
 
       {/* Curved electron-pushing arrows */}
-      <CurvedArrow from={{ x: 358, y: 184 }} to={{ x: 204, y: 184 }} bend={0.44} />
-      <CurvedArrow from={{ x: 168, y: 206 }} to={{ x: 148, y: 206 }} bend={-0.55} />
+      <CurvedArrow from={{ x: 368, y: 184 }} to={{ x: 190, y: 184 }} bend={0.36} />
+      <CurvedArrow from={{ x: 174, y: 205 }} to={{ x: 146, y: 202 }} bend={-0.48} gap={2} headSize={9} strokeWidth={2.2} />
 
       <text x={286} y={288} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
         π electrons of partner ring form new C-N bond

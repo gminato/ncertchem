@@ -10,6 +10,7 @@ import {
   evaluateDiazoniumReaction,
   findNcertDiazoniumReaction,
   getSynthesisChallenge,
+  wrapSvgLines,
 } from './c12-u9-s8-diazonium'
 import { NCERT_9_9_DIAZONIUM_REACTIONS } from './ncert-c12-unit9-data'
 
@@ -126,6 +127,75 @@ describe('Class 12 Unit 9 Section 9.9-9.10 diazonium chemistry model', () => {
 
     const tol = getSynthesisChallenge('toluidine-dibromotoluene')
     expect(tol.targetNode.name).toBe('3,5-Dibromotoluene')
+    expect(tol.steps[1].productNode.name).toBe('2,6-Dibromo-4-methylbenzenediazonium Cl⁻')
+    expect(tol.steps[1].options.find((o) => o.id === 's2-warm-water')?.detourName).toBe('2,6-Dibromo-4-methylphenol')
+  })
+
+  it('emits HBF4 rather than HCl for fluoroborate substrate in reduction and thermal hydrolysis', () => {
+    const bf4H3po2 = evaluateDiazoniumReaction('fluoroborate', 'replacement-h-hypophosphorous', 'cold')
+    expect(bf4H3po2.byProducts).toContain('HBF₄')
+    expect(bf4H3po2.byProducts).not.toContain('HCl')
+    expect(bf4H3po2.equation).toContain('HBF₄')
+    expect(bf4H3po2.equation).not.toContain('HCl')
+
+    const bf4Etoh = evaluateDiazoniumReaction('fluoroborate', 'replacement-h-ethanol', 'cold')
+    expect(bf4Etoh.byProducts).toContain('HBF₄')
+    expect(bf4Etoh.byProducts).not.toContain('HCl')
+    expect(bf4Etoh.equation).toContain('HBF₄')
+    expect(bf4Etoh.equation).not.toContain('HCl')
+
+    const bf4HydrolysisHeat = evaluateDiazoniumReaction('fluoroborate', 'replacement-oh-hydrolysis', 'heat')
+    expect(bf4HydrolysisHeat.stateKind).toBe('product')
+    expect(bf4HydrolysisHeat.byProducts).toBe('N₂↑ + HBF₄')
+    expect(bf4HydrolysisHeat.equation).toContain('HBF₄')
+    expect(bf4HydrolysisHeat.equation).not.toContain('HCl')
+
+    const clH3po2 = evaluateDiazoniumReaction('chloride', 'replacement-h-hypophosphorous', 'cold')
+    expect(clH3po2.byProducts).toContain('HCl')
+    expect(clH3po2.equation).toContain('HCl')
+  })
+
+  it('wraps hyphenated SVG labels cleanly without truncating bench notes, detour names, or planner headers', () => {
+    expect(wrapSvgLines('2,6-Dibromo-4-methylbenzenediazonium Cl⁻', 26, 2)).toEqual([
+      '2,6-Dibromo-4-',
+      'methylbenzenediazonium Cl⁻',
+    ])
+    expect(wrapSvgLines('Unchanged 2,6-dibromo-4-methylaniline', 22, 2)).toEqual([
+      'Unchanged 2,6-dibromo-',
+      '4-methylaniline',
+    ])
+
+    for (const sub of SUBSTRATES) {
+      for (const r of REAGENTS) {
+        for (const t of TEMPERATURES) {
+          const out = evaluateDiazoniumReaction(sub.id, r.id, t.id)
+          const noteText = out.thermalWarning ?? out.syntheticImportanceNote
+          const lines = wrapSvgLines(noteText, 72, 2)
+          expect(lines.join(' ')).not.toContain('...')
+          expect(out.thermalWarning ?? '').not.toMatch(/[—–]/)
+        }
+      }
+    }
+
+    for (const ch of SYNTHESIS_CHALLENGES) {
+      expect(`Why diazonium? ${ch.shortGoalReason}`.length).toBeLessThanOrEqual(74)
+      for (const s of ch.steps) {
+        if (s.productNode.name.length > 26) {
+          const nodeLines = wrapSvgLines(s.productNode.name, 26, 2)
+          expect(nodeLines.join(' ')).not.toContain('...')
+          for (const line of nodeLines) expect(line.length).toBeLessThanOrEqual(26)
+        }
+        for (const opt of s.options) {
+          if (opt.detourName) {
+            const detourLines = wrapSvgLines(opt.detourName, 22, 2)
+            expect(detourLines.join(' ')).not.toContain('...')
+            for (const line of detourLines) expect(line.length).toBeLessThanOrEqual(22)
+          }
+          const fbLines = wrapSvgLines(opt.feedback, 70, 2)
+          expect(fbLines.join(' ')).not.toContain('...')
+        }
+      }
+    }
   })
 
   it('clamps Scrolly step indices safely', () => {

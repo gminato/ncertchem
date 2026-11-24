@@ -97,6 +97,57 @@ export function clampStep(step: number, total: number): number {
   return Math.min(total - 1, Math.max(0, Math.round(step)))
 }
 
+interface WrapPiece {
+  text: string
+  spaceBefore: boolean
+}
+
+function tokenizeForWrap(text: string, maxChars: number): WrapPiece[] {
+  const words = text.split(/\s+/).filter(Boolean)
+  const pieces: WrapPiece[] = []
+  for (let wi = 0; wi < words.length; wi++) {
+    const w = words[wi]
+    // Split long hyphenated chemical names at internal hyphens so they wrap cleanly inside SVG slots.
+    if (w.length > maxChars && /[^-]-[^-]/.test(w)) {
+      const subParts = w.split(/(?<=[^-]-)/)
+      for (let si = 0; si < subParts.length; si++) {
+        pieces.push({ text: subParts[si], spaceBefore: wi > 0 && si === 0 })
+      }
+    } else {
+      pieces.push({ text: w, spaceBefore: wi > 0 })
+    }
+  }
+  return pieces
+}
+
+export function wrapSvgLines(text: string, maxChars: number, maxLines = 2): string[] {
+  const pieces = tokenizeForWrap(text, maxChars)
+  const lines: string[] = []
+  let current = ''
+  let truncated = false
+  for (const piece of pieces) {
+    const sep = current && piece.spaceBefore ? ' ' : ''
+    const candidate = current ? `${current}${sep}${piece.text}` : piece.text
+    if (candidate.length <= maxChars) {
+      current = candidate
+    } else {
+      if (current) lines.push(current)
+      if (lines.length >= maxLines) {
+        current = ''
+        truncated = true
+        break
+      }
+      current = piece.text
+    }
+  }
+  if (current && lines.length < maxLines) lines.push(current)
+  if (truncated && lines.length > 0) {
+    const last = lines[lines.length - 1]
+    lines[lines.length - 1] = last.length > maxChars - 3 ? `${last.slice(0, maxChars - 3)}...` : `${last}...`
+  }
+  return lines
+}
+
 export const DISPLACEMENT_STEP_TITLES = [
   'Cold chloride in solution vs room-temp fluoroborate solid',
   'Sandmeyer Cu(I) salts vs Gattermann Cu powder routes',
@@ -351,7 +402,7 @@ const PRODUCT_BY_REAGENT: Record<DiazoniumReagentId, ProductTemplate> = {
     phenylFormula: 'C₆H₅CN',
     tolylName: '4-Methylbenzonitrile',
     tolylFormula: 'p-CH₃C₆H₄CN',
-    syntheticImportance: NCERT_9_10_DIAZONIUM_SYNTHESIS_IMPORTANCE.keyAdvantages[1],
+    syntheticImportance: 'Chlorobenzene resists nucleophilic CN⁻ substitution, whereas Sandmeyer cyanation yields benzonitrile cleanly.',
   },
   'gattermann-cl': {
     substituent: 'Cl',
@@ -506,6 +557,8 @@ export function evaluateDiazoniumReaction(
       }
     }
 
+    const acidByProduct = substrate.counterion === 'BF₄⁻' ? 'HBF₄' : 'HCl'
+
     return {
       substrate,
       reagent,
@@ -513,18 +566,26 @@ export function evaluateDiazoniumReaction(
       record,
       stateKind: 'product',
       categoryLabel: 'Category A: Displacement of N₂',
-      namedReactionTag: 'Aqueous hydrolysis (283 K)',
+      namedReactionTag:
+        substrate.id === 'fluoroborate'
+          ? 'Thermal hydrolysis (Δ)'
+          : temperatureId === 'warm'
+            ? 'Aqueous hydrolysis (283 K)'
+            : 'Aqueous hydrolysis (Δ)',
       productLabel,
       productFormula,
       productSubstituent: 'OH',
       isAzoDimer: false,
       azoPartnerGroup: null,
-      byProducts: 'N₂↑ + HCl',
+      byProducts: `N₂↑ + ${acidByProduct}`,
       n2Evolved: true,
       precipitatePresent: false,
       dyeAppearance: 'colourless',
-      equation: `${reactantFormula} + H₂O (${temperatureId === 'warm' ? '283 K' : 'Δ'}) → ${productFormula} + N₂↑ + HCl`,
-      yieldAndMechanismNote: 'Allowing aqueous arenediazonium chloride to warm up to 283 K hydrolyses the C-N bond cleanly with H₂O, releasing N₂ gas.',
+      equation: `${reactantFormula} + H₂O (${temperatureId === 'warm' ? '283 K' : 'Δ'}) → ${productFormula} + N₂↑ + ${acidByProduct}`,
+      yieldAndMechanismNote:
+        substrate.id === 'fluoroborate'
+          ? 'Insoluble C₆H₅N₂⁺BF₄⁻ resists cold and 283 K water, requiring strong heating (Δ) to hydrolyse into phenol, N₂, and HBF₄.'
+          : 'Allowing aqueous arenediazonium chloride to warm up to 283 K hydrolyses the C-N bond cleanly with H₂O, releasing N₂ gas.',
       syntheticImportanceNote: template.syntheticImportance,
       thermalWarning: null,
     }
@@ -580,7 +641,10 @@ export function evaluateDiazoniumReaction(
       n2Evolved: false,
       precipitatePresent: true,
       dyeAppearance: 'colourless',
-      equation: `${reactantFormula} + HBF₄ → ${pptFormula}↓ (needs NaNO₂, Cu, Δ for Ar-NO₂)`,
+      equation:
+        substrate.id === 'fluoroborate'
+          ? `${pptFormula} (${temperature.badge}) → Stable precipitate; needs NaNO₂, Cu, Δ for Ar-NO₂`
+          : `${reactantFormula} + HBF₄ → ${pptFormula}↓ (needs NaNO₂, Cu, Δ for Ar-NO₂)`,
       yieldAndMechanismNote: 'The precipitated fluoroborate must be heated (Δ) with aqueous NaNO₂ in the presence of Cu to form Ar-NO₂.',
       syntheticImportanceNote: 'Switch temperature to Δ (strong heat) to complete the copper-mediated nitro substitution.',
       thermalWarning: 'Apply Δ (strong heat) with aqueous NaNO₂ and Cu to replace -N₂⁺ with -NO₂.',
@@ -595,7 +659,7 @@ export function evaluateDiazoniumReaction(
     const medium = isPhenol ? 'OH⁻' : 'H⁺'
     const thermalWarning =
       substrate.id !== 'fluoroborate' && temperatureId !== 'cold'
-        ? 'Caution: warming aqueous ArN₂⁺Cl⁻ above 278 K causes competing hydrolysis to phenol — run coupling cold.'
+        ? 'Caution: warming aqueous ArN₂⁺Cl⁻ above 278 K causes competing hydrolysis to phenol; run coupling cold.'
         : null
 
     return {
@@ -625,10 +689,13 @@ export function evaluateDiazoniumReaction(
   }
 
   // Case 5: Category A Displacement reactions (all evolve N2 gas)
+  const acidByProduct = substrate.counterion === 'BF₄⁻' ? 'HBF₄' : 'HCl'
   let byProducts = record.byProducts
   if (reagentId === 'replacement-iodide') byProducts = `${substrate.counterion === 'BF₄⁻' ? 'KBF₄' : 'KCl'} + N₂↑`
   if (reagentId === 'replacement-fluoride') byProducts = 'BF₃ + N₂↑'
   if (reagentId === 'replacement-no2') byProducts = 'NaBF₄ + N₂↑'
+  if (reagentId === 'replacement-h-hypophosphorous') byProducts = `N₂ + H₃PO₃ (phosphorous acid) + ${acidByProduct}`
+  if (reagentId === 'replacement-h-ethanol') byProducts = `N₂ + CH₃CHO (ethanal) + ${acidByProduct}`
 
   const equation = (() => {
     switch (reagentId) {
@@ -649,9 +716,9 @@ export function evaluateDiazoniumReaction(
           ? `${reactantFormula} → [Δ] ${productFormula} + BF₃ + N₂↑`
           : `${reactantFormula} + HBF₄ → ArN₂⁺BF₄⁻ → [Δ] ${productFormula} + BF₃ + N₂↑`
       case 'replacement-h-hypophosphorous':
-        return `${reactantFormula} + H₃PO₂ + H₂O → ${productFormula} + N₂↑ + H₃PO₃ + HCl`
+        return `${reactantFormula} + H₃PO₂ + H₂O → ${productFormula} + N₂↑ + H₃PO₃ + ${acidByProduct}`
       case 'replacement-h-ethanol':
-        return `${reactantFormula} + CH₃CH₂OH → ${productFormula} + N₂↑ + CH₃CHO + HCl`
+        return `${reactantFormula} + CH₃CH₂OH → ${productFormula} + N₂↑ + CH₃CHO + ${acidByProduct}`
       case 'replacement-no2':
         return substrate.id === 'fluoroborate'
           ? `${reactantFormula} → [NaNO₂(aq), Cu, Δ] ${productFormula} + N₂↑ + NaBF₄`
@@ -760,6 +827,7 @@ export interface SynthesisChallenge {
   buttonLabel: string
   title: string
   goalReason: string
+  shortGoalReason: string
   startNode: SynthesisNodeSpec
   targetNode: SynthesisNodeSpec
   steps: readonly [SynthesisStepSpec, SynthesisStepSpec, SynthesisStepSpec]
@@ -776,6 +844,7 @@ export const SYNTHESIS_CHALLENGES: readonly SynthesisChallenge[] = [
     buttonLabel: 'p-Toluidine → 3,5-Dibromotoluene',
     title: 'Temporary -NH₂ directing to build 3,5-dibromotoluene',
     goalReason: 'Direct bromination of toluene targets ortho/para positions (2 and 4), never 3,5-dibromotoluene cleanly.',
+    shortGoalReason: 'Direct Br₂ targets o/p on toluene, never 3,5- cleanly.',
     startNode: {
       name: 'p-Toluidine',
       formula: 'p-CH₃C₆H₄NH₂',
@@ -836,7 +905,7 @@ export const SYNTHESIS_CHALLENGES: readonly SynthesisChallenge[] = [
         prompt: 'Step 2: Convert -NH₂ into a leaving group',
         correctReagent: 'NaNO₂ + HCl (273-278 K)',
         productNode: {
-          name: '2,6-Dibromo-4-methyldiazonium Cl⁻',
+          name: '2,6-Dibromo-4-methylbenzenediazonium Cl⁻',
           formula: 'ArN₂⁺Cl⁻',
           substituents: [
             { position: 1, label: 'CH₃' },
@@ -856,7 +925,7 @@ export const SYNTHESIS_CHALLENGES: readonly SynthesisChallenge[] = [
             id: 's2-warm-water',
             label: 'NaNO₂ + HCl (283 K)',
             isCorrect: false,
-            detourName: '3,5-Dibromo-4-methylphenol',
+            detourName: '2,6-Dibromo-4-methylphenol',
             feedback: 'Allowing temperature to rise to 283 K hydrolyses the diazonium salt into a phenol instead of keeping -N₂⁺ intact.',
           },
           {
@@ -911,6 +980,7 @@ export const SYNTHESIS_CHALLENGES: readonly SynthesisChallenge[] = [
     buttonLabel: 'Nitrobenzene → Benzonitrile',
     title: 'Overcoming aryl chloride inertness to make benzonitrile',
     goalReason: 'Chlorobenzene resists nucleophilic substitution by CN⁻; Sandmeyer cyanation solves this cleanly.',
+    shortGoalReason: 'Chlorobenzene resists CN⁻; Sandmeyer cyanation works.',
     startNode: {
       name: 'Nitrobenzene',
       formula: 'C₆H₅NO₂',
@@ -1025,6 +1095,7 @@ export const SYNTHESIS_CHALLENGES: readonly SynthesisChallenge[] = [
     buttonLabel: 'Aniline → Fluorobenzene',
     title: 'Installing -F via room-temp-stable fluoroborate salt',
     goalReason: 'Direct fluorination of benzene fails; precipitating and heating ArN₂⁺BF₄⁻ installs -F cleanly.',
+    shortGoalReason: 'Direct fluorination of benzene fails; ArN₂⁺BF₄⁻/Δ works.',
     startNode: {
       name: 'Aniline',
       formula: 'C₆H₅NH₂',
@@ -1139,6 +1210,7 @@ export const SYNTHESIS_CHALLENGES: readonly SynthesisChallenge[] = [
     buttonLabel: 'Nitrobenzene → p-Hydroxyazobenzene',
     title: 'Building an extended conjugated orange azo dye',
     goalReason: 'Coupling retains both nitrogens in a -N=N- bridge linking two aromatic rings into a visible dye.',
+    shortGoalReason: 'Coupling retains -N=N- to link both rings as a dye.',
     startNode: {
       name: 'Nitrobenzene',
       formula: 'C₆H₅NO₂',

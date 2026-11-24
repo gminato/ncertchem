@@ -216,8 +216,8 @@ function Step2({ reducedMotion }: { reducedMotion: boolean }) {
       <text x={32} y={74} dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
         Replacement by iodide (I⁻)
       </text>
-      <rect x={392} y={61} width={176} height={26} rx={13} fill="var(--accent-soft)" />
-      <text x={480} y={74} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--accent)">
+      <rect x={380} y={61} width={192} height={26} rx={13} fill="var(--accent-soft)" />
+      <text x={476} y={74} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--accent)">
         No Cu catalyst needed
       </text>
 
@@ -289,8 +289,8 @@ function Step3({ reducedMotion }: { reducedMotion: boolean }) {
       <text x={32} y={74} dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
         Hydrolysis by warming to 283 K
       </text>
-      <rect x={410} y={61} width={158} height={26} rx={13} fill="var(--caution-soft)" />
-      <text x={489} y={74} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--caution)">
+      <rect x={402} y={61} width={168} height={26} rx={13} fill="var(--caution-soft)" />
+      <text x={486} y={74} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--caution)">
         283 K breaks C-N
       </text>
 
@@ -318,8 +318,8 @@ function Step3({ reducedMotion }: { reducedMotion: boolean }) {
       <text x={32} y={258} dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
         Replacement by nitro group (-NO₂)
       </text>
-      <rect x={392} y={245} width={176} height={26} rx={13} fill="var(--accent-soft)" />
-      <text x={480} y={258} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--accent)">
+      <rect x={384} y={245} width={188} height={26} rx={13} fill="var(--accent-soft)" />
+      <text x={478} y={258} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--accent)">
         NaNO₂(aq) + Cu + Δ
       </text>
 
@@ -379,9 +379,9 @@ function Step4() {
       <text x={212} y={78} dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
         Hypophosphorous acid (H₃PO₂)
       </text>
-      <ChemArrow x1={212} x2={326} y={148} above="H₃PO₂ + H₂O" below="Reduces -N₂⁺" />
+      <ChemArrow x1={210} x2={318} y={148} above="H₃PO₂ + H₂O" below="Reduces -N₂⁺" />
       <ArylHexagon
-        cx={372}
+        cx={366}
         cy={152}
         radius={22}
         orientation="pointy"
@@ -390,14 +390,14 @@ function Step4() {
         caption="Arene (Ar-H)"
         captionYOffset={42}
       />
-      <rect x={428} y={102} width={142} height={96} rx={10} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
-      <text x={499} y={124} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
+      <rect x={418} y={102} width={154} height={96} rx={10} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
+      <text x={495} y={124} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
         Reductant oxidised:
       </text>
-      <text x={499} y={150} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--accent)">
+      <text x={495} y={150} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--accent)">
         H₃PO₂ → H₃PO₃
       </text>
-      <text x={499} y={176} textAnchor="middle" dominantBaseline="central" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg)">
+      <text x={495} y={176} textAnchor="middle" dominantBaseline="central" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg)">
         + N₂↑ + HCl
       </text>
 
@@ -406,9 +406,9 @@ function Step4() {
       <text x={212} y={270} dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
         Ethanol (CH₃CH₂OH)
       </text>
-      <ChemArrow x1={212} x2={326} y={340} above="CH₃CH₂OH" below="Reduces -N₂⁺" />
+      <ChemArrow x1={210} x2={318} y={340} above="CH₃CH₂OH" below="Reduces -N₂⁺" />
       <ArylHexagon
-        cx={372}
+        cx={366}
         cy={344}
         radius={22}
         orientation="pointy"
@@ -417,14 +417,14 @@ function Step4() {
         caption="Arene (Ar-H)"
         captionYOffset={42}
       />
-      <rect x={428} y={294} width={142} height={96} rx={10} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
-      <text x={499} y={316} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
+      <rect x={418} y={294} width={154} height={96} rx={10} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
+      <text x={495} y={316} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
         Reductant oxidised:
       </text>
-      <text x={499} y={342} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--accent)">
+      <text x={495} y={342} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--accent)">
         C₂H₅OH → CH₃CHO
       </text>
-      <text x={499} y={368} textAnchor="middle" dominantBaseline="central" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg)">
+      <text x={495} y={368} textAnchor="middle" dominantBaseline="central" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg)">
         + N₂↑ + HCl
       </text>
     </Frame>

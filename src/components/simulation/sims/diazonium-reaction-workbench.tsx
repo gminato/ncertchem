@@ -12,6 +12,7 @@ import {
   TEMPERATURES,
   evaluateDiazoniumReaction,
   getSynthesisChallenge,
+  wrapSvgLines,
   type DiazoniumReagentId,
   type DiazoniumSubstrateId,
   type EvaluatedReactionOutcome,
@@ -46,33 +47,6 @@ const GROUP_ORDER: readonly ReagentGroupId[] = [
   'direct-redox-hydrolysis',
   'azo-coupling',
 ]
-
-function wrapSvgLines(text: string, maxChars: number, maxLines = 2): string[] {
-  const words = text.split(/\s+/).filter(Boolean)
-  const lines: string[] = []
-  let current = ''
-  let truncated = false
-  for (const w of words) {
-    const candidate = current ? `${current} ${w}` : w
-    if (candidate.length <= maxChars) {
-      current = candidate
-    } else {
-      if (current) lines.push(current)
-      if (lines.length >= maxLines) {
-        current = ''
-        truncated = true
-        break
-      }
-      current = w
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(current)
-  if (truncated && lines.length > 0) {
-    const last = lines[lines.length - 1]
-    lines[lines.length - 1] = last.length > maxChars - 3 ? `${last.slice(0, maxChars - 3)}...` : `${last}...`
-  }
-  return lines
-}
 
 function BenchFeatureStrip({ outcome }: { outcome: EvaluatedReactionOutcome }) {
   const id = outcome.reagent.id
@@ -147,7 +121,7 @@ function BenchFeatureStrip({ outcome }: { outcome: EvaluatedReactionOutcome }) {
   }
 
   const noteText = outcome.thermalWarning ?? outcome.syntheticImportanceNote
-  const noteLines = wrapSvgLines(noteText, 68, 2)
+  const noteLines = wrapSvgLines(noteText, 72, 2)
 
   return (
     <g>
@@ -229,7 +203,7 @@ function ReactionBenchSvg({
             radius={19}
             paraGroup={outcome.substrate.paraGroup}
             counterion={outcome.substrate.counterion}
-            showDetails={false}
+            showDetails
           />
           <text x={244} y={104} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
             +
@@ -360,8 +334,8 @@ function SynthesisNodeDrawing({
 
   const hasBottom = node.substituents.some((s) => s.position === 4)
   const captionLines =
-    node.name.length > 22
-      ? wrapSvgLines(node.name, 22, 2)
+    node.name.length > 26
+      ? wrapSvgLines(node.name, 26, 2)
       : node.name
 
   return (
@@ -385,7 +359,7 @@ function SynthesisNodeDrawing({
 function shortPillLabel(node: SynthesisNodeSpec): string {
   if (node.formula.length <= 13) return node.formula
   if (node.name === '2,6-Dibromo-4-methylaniline') return '2,6-Br₂-ArNH₂'
-  if (node.name === '2,6-Dibromo-4-methyldiazonium Cl⁻') return 'ArN₂⁺Cl⁻'
+  if (node.name === '2,6-Dibromo-4-methylbenzenediazonium Cl⁻') return 'ArN₂⁺Cl⁻'
   if (node.name === '3,5-Dibromotoluene') return '3,5-Br₂-tol'
   if (node.name === 'p-Hydroxyazobenzene') return 'Orange dye'
   return node.formula.slice(0, 12)
@@ -489,15 +463,31 @@ function SynthesisPlannerSvg({
       />
 
       {chosenOption && !chosenOption.isCorrect ? (
-        <g>
-          <rect x={390} y={148} width={198} height={100} rx={12} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={1.4} />
-          <text x={489} y={184} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--caution)">
-            Wrong detour!
-          </text>
-          <text x={489} y={214} textAnchor="middle" dominantBaseline="central" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg)">
-            {chosenOption.detourName ?? 'Off-target product'}
-          </text>
-        </g>
+        (() => {
+          const detourLines = wrapSvgLines(chosenOption.detourName ?? 'Off-target product', 22, 2)
+          return (
+            <g>
+              <rect x={384} y={144} width={210} height={108} rx={12} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={1.4} />
+              <text x={489} y={174} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--caution)">
+                Wrong detour!
+              </text>
+              {detourLines.map((line, i) => (
+                <text
+                  key={`detour-${i}`}
+                  x={489}
+                  y={(detourLines.length === 1 ? 212 : 202) + i * 21}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={15}
+                  fontFamily="var(--font-sans)"
+                  fill="var(--fg)"
+                >
+                  {line}
+                </text>
+              ))}
+            </g>
+          )
+        })()
       ) : (
         <SynthesisNodeDrawing node={stepSpec.productNode} cx={476} cy={196} />
       )}
@@ -515,8 +505,8 @@ function SynthesisPlannerSvg({
       />
       <text x={32} y={332} dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill={allSolved ? 'var(--success)' : 'var(--fg)'}>
         {allSolved
-          ? wrapSvgLines(`Solved: ${challenge.startNode.name} → ${challenge.targetNode.name}`, 66, 1)[0]
-          : wrapSvgLines(`Why diazonium? ${challenge.goalReason}`, 66, 1)[0]}
+          ? `Solved: ${challenge.startNode.name} → ${challenge.targetNode.name}`
+          : `Why diazonium? ${challenge.shortGoalReason}`}
       </text>
       {(chosenOption
         ? wrapSvgLines(chosenOption.feedback, 70, 2)
