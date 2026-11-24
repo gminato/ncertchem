@@ -39,11 +39,11 @@ function StepNitroReduction({ reducedMotion }: { reducedMotion: boolean }) {
     <g>
       {/* Row 1: Nitrobenzene -> Aniline */}
       <SvgCard x={16} y={72} width={548} height={92} tone="neutral" />
-      <PointyBenzene cx={60} cy={118} r={22} mode="circle" />
-      <line x1={79} y1={118} x2={98} y2={118} stroke="var(--fg)" strokeWidth={2.2} strokeLinecap="round" />
+      <PointyBenzene cx={60} cy={105} r={22} mode="circle" />
+      <line x1={79} y1={105} x2={98} y2={105} stroke="var(--fg)" strokeWidth={2.2} strokeLinecap="round" />
       <text
         x={102}
-        y={118}
+        y={105}
         textAnchor="start"
         dominantBaseline="central"
         fontSize={16}
@@ -53,21 +53,21 @@ function StepNitroReduction({ reducedMotion }: { reducedMotion: boolean }) {
       >
         NO₂
       </text>
-      <CarbonBadge cx={60} cy={150} label="6 C" tone="neutral" width={48} />
+      <CarbonBadge cx={60} cy={149} label="6 C" tone="neutral" width={48} />
 
       <ChemArrow
         x1={154}
         x2={336}
-        y={118}
+        y={105}
         topLabel="H₂ / Pd (EtOH) or Fe + HCl"
         bottomLabel="6 [H] · 0 C change"
       />
 
-      <PointyBenzene cx={378} cy={118} r={22} mode="circle" />
-      <line x1={397} y1={118} x2={416} y2={118} stroke="var(--fg)" strokeWidth={2.2} strokeLinecap="round" />
+      <PointyBenzene cx={378} cy={105} r={22} mode="circle" />
+      <line x1={397} y1={105} x2={416} y2={105} stroke="var(--fg)" strokeWidth={2.2} strokeLinecap="round" />
       <text
         x={420}
-        y={118}
+        y={105}
         textAnchor="start"
         dominantBaseline="central"
         fontSize={16}
@@ -77,10 +77,10 @@ function StepNitroReduction({ reducedMotion }: { reducedMotion: boolean }) {
       >
         NH₂
       </text>
-      <LonePairDots cx={428} cy={118} angleDeg={-90} radius={16} spreadPx={4} dotR={2.3} />
+      <LonePairDots cx={428} cy={105} angleDeg={-90} radius={16} spreadPx={4} dotR={2.3} />
       <text
         x={470}
-        y={118}
+        y={105}
         textAnchor="start"
         dominantBaseline="central"
         fontSize={15}
@@ -90,7 +90,7 @@ function StepNitroReduction({ reducedMotion }: { reducedMotion: boolean }) {
       >
         + 2 H₂O
       </text>
-      <CarbonBadge cx={378} cy={150} label="6 C" tone="success" width={48} />
+      <CarbonBadge cx={378} cy={149} label="6 C" tone="success" width={48} />
 
       {/* Row 2: 1-Nitropropane -> Propan-1-amine */}
       <SvgCard x={16} y={174} width={548} height={82} tone="neutral" />

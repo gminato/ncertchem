@@ -284,7 +284,7 @@ export function ChemArrow({
       {topLabel ? (
         <text
           x={midX}
-          y={y - 16}
+          y={y - (blocked ? 23 : 16)}
           textAnchor="middle"
           dominantBaseline="central"
           fontSize={15}
@@ -298,7 +298,7 @@ export function ChemArrow({
       {bottomLabel ? (
         <text
           x={midX}
-          y={y + 20}
+          y={y + (blocked ? 23 : 20)}
           textAnchor="middle"
           dominantBaseline="central"
           fontSize={15}

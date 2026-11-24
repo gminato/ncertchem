@@ -178,7 +178,7 @@ function MechanismStrip({
           ) : null}
         </path>
         <polygon points="110,325 105,335 115,335" fill="var(--success)" />
-        <rect x={160} y={338} width={260} height={28} rx={14} fill="var(--surface)" stroke="var(--success)" strokeWidth={1.2} />
+        <rect x={140} y={338} width={300} height={28} rx={14} fill="var(--surface)" stroke="var(--success)" strokeWidth={1.2} />
         <text x={290} y={352} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--success)">
           FeCl₂ + 2 H₂O → Fe(OH)₂ + 2 HCl
         </text>
