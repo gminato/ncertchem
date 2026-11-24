@@ -235,6 +235,8 @@ import { CannizzaroScrolly } from './c12-unit8/cannizzaro/CannizzaroScrolly'
 import { CarboxylGroupScrolly } from './c12-unit8/carboxyl/CarboxylGroupScrolly'
 import { AminePyramidalClassification } from './c12-unit9/s1-structure-classification/AminePyramidalClassification'
 import { AmineNomenclatureRules } from './c12-unit9/s1-nomenclature/AmineNomenclatureRules'
+import { AmineNitroAndAmmonolysis } from './c12-unit9/s2-nitro-ammonolysis/AmineNitroAndAmmonolysis'
+import { AmineCarbonChainRoutes } from './c12-unit9/s2-carbon-routes/AmineCarbonChainRoutes'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -480,6 +482,8 @@ export const animations = {
   'carboxyl-group': CarboxylGroupScrolly,
   'amine-pyramidal-classification': AminePyramidalClassification,
   'amine-nomenclature-rules': AmineNomenclatureRules,
+  'amine-nitro-and-ammonolysis': AmineNitroAndAmmonolysis,
+  'amine-carbon-chain-routes': AmineCarbonChainRoutes,
 } as const
 
 export type AnimationName = keyof typeof animations
