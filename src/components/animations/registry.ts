@@ -239,6 +239,8 @@ import { AmineNitroAndAmmonolysis } from './c12-unit9/s2-nitro-ammonolysis/Amine
 import { AmineCarbonChainRoutes } from './c12-unit9/s2-carbon-routes/AmineCarbonChainRoutes'
 import { AmineHBondNetwork } from './c12-unit9/s3-hbond-network/AmineHBondNetwork'
 import { AmineBpSolubilityTrends } from './c12-unit9/s3-bp-solubility/AmineBpSolubilityTrends'
+import { AmineAqueousBasicityBalance } from './c12-unit9/s4-aqueous-basicity/AmineAqueousBasicityBalance'
+import { AnilineResonanceBasicity } from './c12-unit9/s4-aniline-resonance/AnilineResonanceBasicity'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -488,6 +490,8 @@ export const animations = {
   'amine-carbon-chain-routes': AmineCarbonChainRoutes,
   'amine-hbond-network': AmineHBondNetwork,
   'amine-bp-solubility-trends': AmineBpSolubilityTrends,
+  'amine-aqueous-basicity-balance': AmineAqueousBasicityBalance,
+  'aniline-resonance-basicity': AnilineResonanceBasicity,
 } as const
 
 export type AnimationName = keyof typeof animations
