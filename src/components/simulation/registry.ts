@@ -151,6 +151,7 @@ import { AldolBuilder } from './sims/aldol-builder'
 import { CarbonylBpLadder } from './sims/carbonyl-bp-ladder'
 import { AcidDerivativeBench } from './sims/acid-derivative-bench'
 import { CarbonylFateSorter } from './sims/carbonyl-fate-sorter'
+import { AminePropertiesLab } from './sims/amine-properties-lab'
 
 export interface SimulationProps {
   /** True when the Learner has asked the OS for reduced motion. Skip tweens and loops when set. */
@@ -316,4 +317,5 @@ export const simulations: Record<string, ComponentType<SimulationProps>> = {
   'acid-derivative-bench': AcidDerivativeBench,
   'carbonyl-fate-sorter': CarbonylFateSorter,
   'acid-namer': AcidNamer,
+  'amine-properties-lab': AminePropertiesLab,
 }
