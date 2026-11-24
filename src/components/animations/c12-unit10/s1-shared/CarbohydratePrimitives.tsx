@@ -641,7 +641,7 @@ export function HaworthFructofuranose({
   const c4 = { x: cx - 0.52 * rx, y: cy + ry }
   const c3 = { x: cx + 0.52 * rx, y: cy + ry }
 
-  const bondLenOut = Math.round(ry * 0.58)
+  const bondLenOut = Math.round(ry * 0.62)
   const bondLenIn = Math.round(ry * 0.44)
   const labelOffOut = bondLenOut + 12
   const labelOffIn = bondLenIn + 11
@@ -684,7 +684,7 @@ export function HaworthFructofuranose({
       {/* C5: HOH2C (6) up, H down */}
       <line x1={c5.x} y1={c5.y} x2={c5.x} y2={c5.y - bondLenOut} stroke={BIO_COLORS.bond} strokeWidth={1.9} />
       <text
-        x={c5.x - 8}
+        x={c5.x}
         y={c5.y - labelOffOut}
         textAnchor="middle"
         dominantBaseline="central"
@@ -697,7 +697,7 @@ export function HaworthFructofuranose({
       </text>
       <line x1={c5.x} y1={c5.y} x2={c5.x} y2={c5.y + bondLenOut} stroke={BIO_COLORS.bond} strokeWidth={1.8} />
       <text
-        x={c5.x - 4}
+        x={c5.x}
         y={c5.y + labelOffOut}
         textAnchor="middle"
         dominantBaseline="central"
@@ -785,9 +785,9 @@ export function HaworthFructofuranose({
         strokeWidth={anomer === 'beta' ? 2.4 : 1.9}
       />
       <text
-        x={c2.x + 8}
+        x={anomer === 'alpha' ? c2.x - 6 : c2.x - 5}
         y={c2.y - labelOffOut}
-        textAnchor="middle"
+        textAnchor="start"
         dominantBaseline="central"
         fontSize={fontSize}
         fontWeight={700}
@@ -806,9 +806,9 @@ export function HaworthFructofuranose({
         strokeWidth={anomer === 'alpha' ? 2.4 : 1.9}
       />
       <text
-        x={c2.x + 8}
+        x={anomer === 'beta' ? c2.x - 6 : c2.x - 5}
         y={c2.y + labelOffOut}
-        textAnchor="middle"
+        textAnchor="start"
         dominantBaseline="central"
         fontSize={fontSize}
         fontWeight={700}
@@ -822,7 +822,7 @@ export function HaworthFructofuranose({
       {showNumbers && (
         <g fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.locant}>
           <text
-            x={c2.x + 8}
+            x={c2.x + 14}
             y={anomer === 'alpha' ? c2.y - labelOffOut - 20 : c2.y + labelOffOut + 20}
             textAnchor="middle"
             dominantBaseline="central"
@@ -841,7 +841,7 @@ export function HaworthFructofuranose({
           <text x={c5.x - 15} y={c5.y} textAnchor="end" dominantBaseline="central">
             5
           </text>
-          <text x={c5.x - 8} y={c5.y - labelOffOut - 20} textAnchor="middle" dominantBaseline="central">
+          <text x={c5.x} y={c5.y - labelOffOut - 20} textAnchor="middle" dominantBaseline="central">
             6
           </text>
         </g>

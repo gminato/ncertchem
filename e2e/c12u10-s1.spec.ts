@@ -87,7 +87,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-eq-371k-${scheme}.png` })
       await expectCleanSim(sim, `eq-371k (${scheme})`)
 
-      // State 4: Fructose beta-D-(-)-Fructofuranose
+      // State 4: Fructose beta-D-(-)-Fructofuranose & Equilibrium
       await radio(sim, 'Sugar Selector', 'D-(−)-Fructose (Ketohexose)').click()
       await radio(sim, 'Form Selector', 'β-Anomer (Cyclic)').click()
       await expect(sim.getByTestId('readout-name')).toContainText('β-D-(−)-Fructofuranose')
@@ -95,6 +95,12 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.waitForTimeout(250)
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-beta-fru-${scheme}.png` })
       await expectCleanSim(sim, `beta-fru (${scheme})`)
+
+      await radio(sim, 'Form Selector', 'Equilibrium & Crystallisation').click()
+      await expect(sim.getByTestId('readout-name')).toContainText('Fructofuranose')
+      await page.waitForTimeout(250)
+      await sim.screenshot({ path: `test-results/screens/${TAG}-sim-eq-fru-${scheme}.png` })
+      await expectCleanSim(sim, `eq-fru (${scheme})`)
 
       // State 5: D/L-Glyceraldehyde Reference
       await radio(sim, 'Sugar Selector', 'D/L-Glyceraldehyde Reference').click()
@@ -111,13 +117,19 @@ for (const scheme of ['light', 'dark'] as const) {
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-reagent-hi-${scheme}.png` })
       await expectCleanSim(sim, `reagent-hi (${scheme})`)
 
-      // State 7: Reagent Mode — Glucose Pentaacetate + NH2OH -> No Reaction
+      // State 7: Reagent Mode — Glucose Pentaacetate + NH2OH -> No Reaction; + HI -> Harsh Acid Hydrolysis
       await radio(sim, 'Substrate', 'Glucose Pentaacetate').click()
       await radio(sim, 'Reagent Selector', 'NH₂OH (hydroxylamine)').click()
       await expect(sim.getByTestId('lab-status')).toContainText('No Free –CHO')
       await page.waitForTimeout(250)
       await sim.screenshot({ path: `test-results/screens/${TAG}-sim-penta-nh2oh-${scheme}.png` })
       await expectCleanSim(sim, `penta-nh2oh (${scheme})`)
+
+      await radio(sim, 'Reagent Selector', 'HI, Δ (prolonged heating)').click()
+      await expect(sim.getByTestId('lab-status')).toContainText('Ester Hydrolysis')
+      await page.waitForTimeout(250)
+      await sim.screenshot({ path: `test-results/screens/${TAG}-sim-penta-hi-${scheme}.png` })
+      await expectCleanSim(sim, `penta-hi (${scheme})`)
 
       // State 8: Reagent Mode — Glucose + Br2 water -> Gluconic acid
       await radio(sim, 'Substrate', 'D-(+)-Glucose').click()

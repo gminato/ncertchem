@@ -318,10 +318,10 @@ export function evaluateReagentTest(
         return {
           fullName: `D-(+)-Glucose + ${ac2o.reagentUnicode}`,
           monosaccharideClass: 'Aldohexose (five esterifiable –OH groups)',
-          ringAndParent: 'Caps all 5 –OH groups as stable –OCOCH₃ esters',
-          anomerOrientation: 'C-1 becomes cyclic ester in pentaacetate',
+          ringAndParent: 'Caps 5 –OH as –OCOCH₃ (cyclic pyranose ester in isolated product)',
+          anomerOrientation: 'Point 5 maps 5 –OH on C-2 to C-6; in the cyclic product, C-1 –OH is esterified',
           meltingAndCrystal: 'Stable pentaacetate solid',
-          reducingStatus: 'Product pentaacetate locks ring shut',
+          reducingStatus: 'Isolated cyclic pentaacetate locks ring shut',
           deduction: ac2o.structuralInference,
           reacts: true,
           statusKind: 'positive',
@@ -445,23 +445,61 @@ export function evaluateReagentTest(
         evidenceTag: 'Point 5 check',
         vesselMode: 'ester',
       }
-    default:
+    case 'hi':
       return {
-        fullName: `Glucose Pentaacetate + ${REAGENT_TEST_OPTIONS.find((r) => r.id === reagent)?.shortFormula ?? reagent}`,
-        monosaccharideClass: 'Locked cyclic pyranose pentaester',
+        fullName: 'Glucose Pentaacetate + HI, Δ',
+        monosaccharideClass: 'Cyclic pentaester under harsh acid & heat',
+        ringAndParent: 'Prolonged hot HI hydrolyses all 5 –OCOCH₃ esters and opens the ring',
+        anomerOrientation: 'C-1 ester lock does not survive hot concentrated aqueous HI',
+        meltingAndCrystal: 'Cleaves 5 CH₃COOH before reducing C1–C6 skeleton',
+        reducingStatus: 'Only mild probes (NH₂OH, Schiff\'s) test C-1 locking without ester cleavage',
+        deduction: 'Prolonged hot HI hydrolyses ester protecting groups and reduces the released glucose to n-hexane; NCERT uses mild NH₂OH (Anomaly 2) so the esters remain intact.',
+        reacts: true,
+        statusKind: 'caution',
+        statusLabel: 'Harsh Acid: Ester Hydrolysis + Reduction',
+        productName: 'n-Hexane (after ester hydrolysis)',
+        productFormula: 'CH₃–(CH₂)₄–CH₃ + 5 CH₃COOH (hydrolysed)',
+        equation: 'Pentaacetate + HI (Δ) → Ester hydrolysis + n-hexane',
+        evidenceTag: 'Harsh Hydrolysis',
+        vesselMode: 'flame',
+      }
+    case 'hno3':
+      return {
+        fullName: 'Glucose Pentaacetate + HNO₃',
+        monosaccharideClass: 'Cyclic pentaester under strong acid & oxidant',
+        ringAndParent: 'Strong aqueous HNO₃ hydrolyses –OCOCH₃ esters and opens the ring',
+        anomerOrientation: 'C-1 ester lock is cleaved under vigorous acidic oxidation',
+        meltingAndCrystal: 'Hydrolyses ester caps before oxidising C-1 and C-6',
+        reducingStatus: 'Only mild probes (NH₂OH, Schiff\'s) test C-1 locking without ester cleavage',
+        deduction: 'Strong HNO₃ hydrolyses ester groups and oxidises the carbohydrate chain; NCERT uses mild NH₂OH (Anomaly 2) to probe C-1 ring locking cleanly.',
+        reacts: true,
+        statusKind: 'caution',
+        statusLabel: 'Harsh Acid: Ester Hydrolysis + Oxidation',
+        productName: 'Saccharic acid (after ester hydrolysis)',
+        productFormula: 'COOH–(CHOH)₄–COOH (after ester cleavage)',
+        equation: 'Pentaacetate + HNO₃ → Ester hydrolysis + oxidation',
+        evidenceTag: 'Harsh Oxidation',
+        vesselMode: 'nitric',
+      }
+    default: {
+      const shortFormula = REAGENT_TEST_OPTIONS.find((r) => r.id === reagent)?.shortFormula ?? reagent
+      return {
+        fullName: `Glucose Pentaacetate + ${shortFormula}`,
+        monosaccharideClass: 'Locked cyclic pyranose pentaester (mild C-1 probe)',
         ringAndParent: 'C-1 hemiacetal –OH is blocked as –OCOCH₃ ester',
         anomerOrientation: 'Ring cannot open spontaneously into open-chain –CHO',
         meltingAndCrystal: 'Requires prior ester hydrolysis to regenerate free glucose',
-        reducingStatus: 'C-1 aldehyde group masked in cyclic ester',
-        deduction: 'Capping the anomeric C-1 –OH prevents spontaneous ring opening, demonstrating why pentaacetate lacks free-aldehyde reactivity (contrast with free D-(+)-glucose).',
+        reducingStatus: 'C-1 aldehyde group masked under mild C-1 carbonyl probe',
+        deduction: 'Capping the anomeric C-1 –OH prevents spontaneous ring opening under mild carbonyl probes (contrast with free D-(+)-glucose).',
         reacts: false,
         statusKind: 'caution',
-        statusLabel: 'Masked: C-1 Locked as Acetate Ester',
-        productName: 'Direct C-1 aldehyde reaction blocked',
-        productFormula: 'Cyclic pentaacetate intact (requires deacetylation first)',
-        equation: `Glucose pentaacetate + ${REAGENT_TEST_OPTIONS.find((r) => r.id === reagent)?.shortFormula ?? reagent} → C-1 masked`,
-        evidenceTag: 'Ring-Lock Contrast',
+        statusLabel: 'Mild Probe Blocked: C-1 Locked as Acetate',
+        productName: 'Direct C-1 carbonyl reaction blocked',
+        productFormula: 'Cyclic pentaacetate intact under mild probe (needs deacetylation first)',
+        equation: `Glucose pentaacetate + ${shortFormula} → C-1 masked`,
+        evidenceTag: 'Mild C-1 Probe',
         vesselMode: 'blocked',
       }
+    }
   }
 }

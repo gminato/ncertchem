@@ -146,38 +146,38 @@ function Step1CarbonylTests() {
       </text>
 
       {/* Top branch: NH2OH -> Oxime */}
-      <path d="M 210 156 L 290 124" fill="none" stroke={BIO_COLORS.accent} strokeWidth={2.4} />
-      <polygon points="298,120 286,120 291,130" fill={BIO_COLORS.accent} />
-      <text x={248} y={114} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
+      <path d="M 208 156 L 280 124" fill="none" stroke={BIO_COLORS.accent} strokeWidth={2.4} />
+      <polygon points="288,120 276,120 281,130" fill={BIO_COLORS.accent} />
+      <text x={242} y={114} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
         NH₂OH
       </text>
 
-      <rect x={304} y={66} width={278} height={124} rx={12} fill={BIO_COLORS.accentSoft} stroke={BIO_COLORS.accent} strokeWidth={1.6} />
-      <text x={443} y={92} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
+      <rect x={294} y={66} width={288} height={124} rx={12} fill={BIO_COLORS.accentSoft} stroke={BIO_COLORS.accent} strokeWidth={1.6} />
+      <text x={438} y={92} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
         Glucose Oxime
       </text>
-      <text x={443} y={128} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
-        CH=N-OH — (CHOH)₄ — CH₂OH
+      <text x={438} y={128} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+        CH=N-OH-(CHOH)₄-CH₂OH
       </text>
-      <text x={443} y={164} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={BIO_FONT} fill={BIO_COLORS.muted}>
+      <text x={438} y={164} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={BIO_FONT} fill={BIO_COLORS.muted}>
         Condensation at C-1 (-H₂O)
       </text>
 
       {/* Bottom branch: HCN -> Cyanohydrin */}
-      <path d="M 210 232 L 290 264" fill="none" stroke={BIO_COLORS.success} strokeWidth={2.4} />
-      <polygon points="298,268 291,258 286,268" fill={BIO_COLORS.success} />
-      <text x={248} y={272} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.success}>
+      <path d="M 208 232 L 280 264" fill="none" stroke={BIO_COLORS.success} strokeWidth={2.4} />
+      <polygon points="288,268 281,258 276,268" fill={BIO_COLORS.success} />
+      <text x={242} y={272} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.success}>
         HCN
       </text>
 
-      <rect x={304} y={208} width={278} height={124} rx={12} fill={BIO_COLORS.successSoft} stroke={BIO_COLORS.success} strokeWidth={1.6} />
-      <text x={443} y={234} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.success}>
+      <rect x={294} y={208} width={288} height={124} rx={12} fill={BIO_COLORS.successSoft} stroke={BIO_COLORS.success} strokeWidth={1.6} />
+      <text x={438} y={234} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.success}>
         Glucose Cyanohydrin
       </text>
-      <text x={443} y={270} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
-        CH(OH)(CN) — (CHOH)₄ — CH₂OH
+      <text x={438} y={270} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+        CH(OH)(CN)-(CHOH)₄-CH₂OH
       </text>
-      <text x={443} y={306} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={BIO_FONT} fill={BIO_COLORS.muted}>
+      <text x={438} y={306} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={BIO_FONT} fill={BIO_COLORS.muted}>
         Addition across C-1 &gt;C=O
       </text>
 

@@ -463,34 +463,34 @@ function Step4FructoseFuranose() {
       <BioHeader title="Fructose Folds Into 5-Membered Furanose Rings" badge="4 C + 1 O" width={W} />
 
       {/* Left inset: Parent Furan + Ketohexose note */}
-      <rect x={18} y={64} width={132} height={142} rx={12} fill={BIO_COLORS.raised} stroke={BIO_COLORS.border} />
-      <FuranParentRing cx={84} cy={126} r={32} label="Furan (4C+1O)" />
+      <rect x={18} y={64} width={122} height={142} rx={12} fill={BIO_COLORS.raised} stroke={BIO_COLORS.border} />
+      <FuranParentRing cx={79} cy={126} r={32} label="Furan (4C+1O)" />
 
-      <rect x={18} y={216} width={132} height={138} rx={12} fill={BIO_COLORS.surface} stroke={BIO_COLORS.border} />
-      <text x={84} y={244} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+      <rect x={18} y={216} width={122} height={138} rx={12} fill={BIO_COLORS.surface} stroke={BIO_COLORS.border} />
+      <text x={79} y={244} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
         Ketohexose
       </text>
-      <text x={84} y={274} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
+      <text x={79} y={274} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
         C-5 → C-2
       </text>
-      <text x={84} y={302} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={BIO_FONT} fill={BIO_COLORS.muted}>
+      <text x={79} y={302} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={BIO_FONT} fill={BIO_COLORS.muted}>
         Hemiketal ring
       </text>
-      <text x={84} y={330} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+      <text x={79} y={330} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
         Anomer = C-2
       </text>
 
       {/* Center: alpha-D-(-)-Fructofuranose */}
-      <rect x={164} y={64} width={202} height={290} rx={12} fill={BIO_COLORS.surface} stroke={BIO_COLORS.accent} strokeWidth={1.6} />
-      <HaworthFructofuranose cx={263} cy={208} anomer="alpha" rx={62} ry={44} showNumbers highlightAnomer />
-      <text x={265} y={334} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
+      <rect x={150} y={64} width={211} height={290} rx={12} fill={BIO_COLORS.surface} stroke={BIO_COLORS.accent} strokeWidth={1.6} />
+      <HaworthFructofuranose cx={253} cy={208} anomer="alpha" rx={52} ry={44} showNumbers highlightAnomer />
+      <text x={255.5} y={334} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
         α-D-(−)-Fructofuranose
       </text>
 
       {/* Right: beta-D-(-)-Fructofuranose */}
-      <rect x={380} y={64} width={202} height={290} rx={12} fill={BIO_COLORS.surface} stroke={BIO_COLORS.success} strokeWidth={1.6} />
-      <HaworthFructofuranose cx={479} cy={208} anomer="beta" rx={62} ry={44} showNumbers highlightAnomer />
-      <text x={481} y={334} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.success}>
+      <rect x={371} y={64} width={211} height={290} rx={12} fill={BIO_COLORS.surface} stroke={BIO_COLORS.success} strokeWidth={1.6} />
+      <HaworthFructofuranose cx={474} cy={208} anomer="beta" rx={52} ry={44} showNumbers highlightAnomer />
+      <text x={476.5} y={334} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.success}>
         β-D-(−)-Fructofuranose
       </text>
 

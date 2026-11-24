@@ -711,31 +711,31 @@ function EquilibriumStage({
       <rect
         x={18}
         y={60}
-        width={206}
+        width={214}
         height={272}
         rx={12}
         fill={alphaActive ? BIO_COLORS.accentSoft : BIO_COLORS.surface}
         stroke={BIO_COLORS.accent}
         strokeWidth={alphaActive ? 2.4 : 1.4}
       />
-      <text x={121} y={82} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
+      <text x={125} y={82} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.accent}>
         {isGlc ? 'α-D-(+)-Glucose' : 'α-Fructofuranose'}
       </text>
 
       {isGlc ? (
-        <HaworthGlucopyranose cx={121} cy={196} anomer="alpha" rx={58} ry={44} showNumbers={showNumbering} highlightAnomer fontSize={15.5} />
+        <HaworthGlucopyranose cx={125} cy={196} anomer="alpha" rx={58} ry={44} showNumbers={showNumbering} highlightAnomer fontSize={15.5} />
       ) : (
-        <HaworthFructofuranose cx={121} cy={196} anomer="alpha" rx={60} ry={44} showNumbers={showNumbering} highlightAnomer fontSize={15.5} />
+        <HaworthFructofuranose cx={123} cy={196} anomer="alpha" rx={52} ry={44} showNumbers={showNumbering} highlightAnomer fontSize={15.5} />
       )}
-      <text x={121} y={316} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+      <text x={125} y={316} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
         {isGlc ? 'm.p. 419 K (303 K)' : 'C-2 -OH DOWN'}
       </text>
 
       {/* Center equilibrium column */}
-      <text x={242} y={196} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+      <text x={245} y={196} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
         ⇌
       </text>
-      <rect x={256} y={108} width={88} height={176} rx={10} fill={BIO_COLORS.raised} stroke={BIO_COLORS.border} />
+      <rect x={259} y={108} width={82} height={176} rx={10} fill={BIO_COLORS.raised} stroke={BIO_COLORS.border} />
       <text x={300} y={136} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.muted}>
         Trace
       </text>
@@ -751,31 +751,31 @@ function EquilibriumStage({
       <text x={300} y={266} textAnchor="middle" fontSize={15.5} fontWeight={600} fontFamily={BIO_FONT} fill={BIO_COLORS.muted}>
         &lt;1% open
       </text>
-      <text x={358} y={196} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+      <text x={355} y={196} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
         ⇌
       </text>
 
       {/* Right Wing: beta */}
       <rect
-        x={376}
+        x={368}
         y={60}
-        width={206}
+        width={214}
         height={272}
         rx={12}
         fill={betaActive ? BIO_COLORS.successSoft : BIO_COLORS.surface}
         stroke={BIO_COLORS.success}
         strokeWidth={betaActive ? 2.4 : 1.4}
       />
-      <text x={479} y={82} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.success}>
+      <text x={475} y={82} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.success}>
         {isGlc ? 'β-D-(+)-Glucose' : 'β-Fructofuranose'}
       </text>
 
       {isGlc ? (
-        <HaworthGlucopyranose cx={479} cy={196} anomer="beta" rx={58} ry={44} showNumbers={showNumbering} highlightAnomer fontSize={15.5} />
+        <HaworthGlucopyranose cx={475} cy={196} anomer="beta" rx={58} ry={44} showNumbers={showNumbering} highlightAnomer fontSize={15.5} />
       ) : (
-        <HaworthFructofuranose cx={479} cy={196} anomer="beta" rx={60} ry={44} showNumbers={showNumbering} highlightAnomer fontSize={15.5} />
+        <HaworthFructofuranose cx={473} cy={196} anomer="beta" rx={52} ry={44} showNumbers={showNumbering} highlightAnomer fontSize={15.5} />
       )}
-      <text x={479} y={316} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+      <text x={475} y={316} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
         {isGlc ? 'm.p. 423 K (371 K)' : 'C-2 -OH UP'}
       </text>
 
@@ -986,7 +986,11 @@ function ReagentStage({
       {/* Right Zone: Product Outcome Card */}
       <rect x={374} y={62} width={208} height={268} rx={12} fill={statusSoft} stroke={statusColor} strokeWidth={1.7} />
       <text x={478} y={86} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={statusColor}>
-        {outcome.reacts ? 'Product Formed' : 'No Free -CHO'}
+        {isPenta && (reagent === 'hi' || reagent === 'hno3')
+          ? 'Esters Cleaved'
+          : outcome.reacts
+            ? 'Product Formed'
+            : 'No Free -CHO'}
       </text>
 
       {reagent === 'hi' && substrate === 'glucose' ? (
@@ -1042,6 +1046,16 @@ function ReagentStage({
                   : 'C6: CH₂OH'}
           </text>
         </g>
+      ) : isPenta && (reagent === 'hi' || reagent === 'hno3') ? (
+        <g>
+          <rect x={390} y={118} width={176} height={114} rx={10} fill={BIO_COLORS.surface} stroke={statusColor} strokeWidth={1.2} />
+          <text x={478} y={158} textAnchor="middle" fontSize={15.5} fontWeight={700} fontFamily={BIO_FONT} fill={BIO_COLORS.fg}>
+            Esters Hydrolysed
+          </text>
+          <text x={478} y={196} textAnchor="middle" fontSize={15.5} fontWeight={600} fontFamily={BIO_FONT} fill={statusColor}>
+            {reagent === 'hi' ? 'Reduces to n-Hexane' : 'Oxidises C-1 & C-6'}
+          </text>
+        </g>
       ) : (
         <g>
           <rect x={390} y={118} width={176} height={114} rx={10} fill={BIO_COLORS.surface} stroke={statusColor} strokeWidth={1.2} />
@@ -1055,7 +1069,7 @@ function ReagentStage({
                   : 'C-1 Ring Locked'}
           </text>
           <text x={478} y={196} textAnchor="middle" fontSize={15.5} fontWeight={600} fontFamily={BIO_FONT} fill={statusColor}>
-            {isPenta ? 'Blocked at C-1' : 'Hemiacetal masked'}
+            {isPenta ? (reagent === 'ac2o' ? 'Already Acetylated' : 'Blocked at C-1') : 'Hemiacetal masked'}
           </text>
         </g>
       )}
@@ -1065,7 +1079,15 @@ function ReagentStage({
         y={274}
         w={172}
         h={38}
-        text={outcome.reacts ? 'Positive Test' : 'Negative / Masked'}
+        text={
+          isPenta && (reagent === 'hi' || reagent === 'hno3')
+            ? 'Harsh Acid Cleavage'
+            : outcome.reacts
+              ? 'Positive Test'
+              : reagent === 'ac2o' && isPenta
+                ? 'Already Saturated'
+                : 'Negative / Masked'
+        }
         fill={BIO_COLORS.surface}
         stroke={statusColor}
         color={statusColor}

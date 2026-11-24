@@ -60,4 +60,33 @@ describe('c12-u10-s1-monosaccharide-lab', () => {
     expect(tollens.reacts).toBe(true)
     expect(tollens.productFormula).toContain('Cu₂O')
   })
+
+  it('clarifies Point 5 open-chain formula vs cyclic C-1 esterification for glucose + (CH3CO)2O', () => {
+    const ac2o = evaluateReagentTest('glucose', 'ac2o')
+    expect(ac2o.reacts).toBe(true)
+    expect(ac2o.anomerOrientation).toContain('Point 5')
+    expect(ac2o.anomerOrientation).toContain('C-1')
+    expect(ac2o.anomerOrientation).toContain('esterified')
+  })
+
+  it('distinguishes harsh ester-hydrolysing reagents (HI, HNO3) from mild C-1 probes on glucose pentaacetate', () => {
+    const pentaHi = evaluateReagentTest('pentaacetate', 'hi')
+    expect(pentaHi.reacts).toBe(true)
+    expect(pentaHi.statusKind).toBe('caution')
+    expect(pentaHi.statusLabel).toContain('Ester Hydrolysis')
+    expect(pentaHi.vesselMode).toBe('flame')
+
+    const pentaHno3 = evaluateReagentTest('pentaacetate', 'hno3')
+    expect(pentaHno3.reacts).toBe(true)
+    expect(pentaHno3.statusKind).toBe('caution')
+    expect(pentaHno3.statusLabel).toContain('Ester Hydrolysis')
+    expect(pentaHno3.vesselMode).toBe('nitric')
+
+    for (const mildProbe of ['hcn', 'br2', 'tollens-fehling'] as const) {
+      const res = evaluateReagentTest('pentaacetate', mildProbe)
+      expect(res.reacts).toBe(false)
+      expect(res.statusLabel).toContain('Mild Probe Blocked')
+      expect(res.vesselMode).toBe('blocked')
+    }
+  })
 })
