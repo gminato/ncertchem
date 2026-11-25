@@ -260,6 +260,8 @@ import { ZwitterionAmphotericEquilibrium } from './c12-unit10/s3-zwitterion-equi
 import { PeptideBondAssembly } from './c12-unit10/s4-peptide-bond/PeptideBondAssembly'
 import { ProteinHierarchyFolding } from './c12-unit10/s4-protein-hierarchy/ProteinHierarchyFolding'
 import { ProteinDenaturationUnfolding } from './c12-unit10/s4-protein-denaturation/ProteinDenaturationUnfolding'
+import { EnzymeSpecificityAndNaming } from './c12-unit10/s5-specificity-naming/EnzymeSpecificityAndNaming'
+import { EnzymeMechanismAndEa } from './c12-unit10/s5-mechanism-ea/EnzymeMechanismAndEa'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -530,6 +532,8 @@ export const animations = {
   'peptide-bond-assembly': PeptideBondAssembly,
   'protein-hierarchy-folding': ProteinHierarchyFolding,
   'protein-denaturation-unfolding': ProteinDenaturationUnfolding,
+  'enzyme-specificity-and-naming': EnzymeSpecificityAndNaming,
+  'enzyme-mechanism-and-ea': EnzymeMechanismAndEa,
 } as const
 
 export type AnimationName = keyof typeof animations
