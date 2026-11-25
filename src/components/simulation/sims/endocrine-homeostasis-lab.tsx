@@ -125,9 +125,7 @@ function ChemicalClassMotifCard({
         </g>
       ) : null}
       {chemicalClass === 'amino-acid-derivative' ? (
-        <g transform={`translate(${cx}, ${y + 80}) scale(0.68) translate(${-cx}, ${-(y + 80)})`}>
-          <TyrosineThyroxineDiagram cx={cx - 8} cy={y + 82} showFullConversion={false} />
-        </g>
+        <TyrosineThyroxineDiagram cx={cx} cy={y + height / 2} showFullConversion={false} />
       ) : null}
       {chemicalClass === null ? (
         <circle cx={cx} cy={y + 80} r={24} fill="var(--surface)" stroke="var(--border)" strokeDasharray="4 4" strokeWidth={1.6} />
@@ -520,84 +518,86 @@ function GonadsStimulusInstrument({
   return (
     <g>
       {/* Left Organ / Stimulus Visual */}
-      <rect x={14} y={172} width={306} height={236} rx={12} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.2} />
-      <HormoneBadgeText x={167} y={198} label={outcome.activeHormones} tone="fg" size={16} weight={700} />
+      <rect x={14} y={172} width={274} height={236} rx={12} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.2} />
+      <HormoneBadgeText x={151} y={198} label={outcome.activeHormones} tone="fg" size={16} weight={700} />
 
       {id === 'epinephrine-norepinephrine' ? (
         <g>
-          <polygon points="74,236 52,276 70,276 60,312 96,266 76,266" fill="var(--heat)" />
+          <polygon points="62,236 40,276 58,276 48,312 84,266 64,266" fill="var(--heat)" />
           <polyline
-            points="106,276 142,276 158,236 176,316 194,248 210,292 226,276 284,276"
+            points="92,276 126,276 142,236 160,316 178,248 194,292 210,276 264,276"
             fill="none"
             stroke="var(--heat)"
             strokeWidth={3}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx={238} cy={276} r={5.5} fill="var(--heat)">
+          <circle cx={220} cy={276} r={5.5} fill="var(--heat)">
             {!reducedMotion ? (
-              <animate attributeName="cx" values="112;280;112" dur="1.7s" repeatCount="indefinite" />
+              <animate attributeName="cx" values="98;260;98" dur="1.7s" repeatCount="indefinite" />
             ) : null}
           </circle>
-          <HormoneBadgeText x={167} y={350} label="Fast external-stimulus surge" tone="proton" size={15.5} weight={700} />
-          <HormoneBadgeText x={167} y={380} label="Immediate physiological shift" tone="muted" size={15.5} weight={500} />
+          <HormoneBadgeText x={151} y={350} label="Fast external-stimulus surge" tone="proton" size={15.5} weight={700} />
+          <HormoneBadgeText x={151} y={380} label="Immediate physiological shift" tone="muted" size={15.5} weight={500} />
         </g>
       ) : null}
 
       {id === 'testosterone' ? (
         <g>
-          <SteroidRingSkeleton cx={167} cy={276} bondLen={16} stroke="var(--accent)" showRingLetters={false} />
-          <HormoneBadgeText x={167} y={348} label="Androgen from Testes" tone="accent" size={15.5} weight={700} />
-          <HormoneBadgeText x={167} y={378} label="Drives male secondary traits" tone="muted" size={15.5} weight={500} />
+          <SteroidRingSkeleton cx={151} cy={276} bondLen={16} stroke="var(--accent)" showRingLetters={false} />
+          <HormoneBadgeText x={151} y={348} label="Androgen from Testes" tone="accent" size={15.5} weight={700} />
+          <HormoneBadgeText x={151} y={378} label="Drives male secondary traits" tone="muted" size={15.5} weight={500} />
         </g>
       ) : null}
 
       {id === 'estradiol' ? (
         <g>
           {/* Cyclic menstrual wave */}
-          <line x1={40} y1={314} x2={294} y2={314} stroke="var(--border)" strokeWidth={1.6} />
+          <line x1={34} y1={314} x2={268} y2={314} stroke="var(--border)" strokeWidth={1.6} />
           <path
-            d="M 46 312 Q 96 234 146 286 T 246 260 Q 270 248 288 292"
+            d="M 40 312 Q 86 234 132 286 T 224 260 Q 246 248 262 292"
             fill="none"
             stroke="var(--rev)"
             strokeWidth={3.2}
             strokeLinecap="round"
           />
-          <circle cx={146} cy={286} r={6} fill="var(--rev)" />
-          <circle cx={246} cy={260} r={6} fill="var(--accent)" />
-          <HormoneBadgeText x={167} y={348} label="Estrogen from Ovaries" tone="proton" size={15.5} weight={700} />
-          <HormoneBadgeText x={167} y={378} label="Traits & menstrual cycle" tone="muted" size={15.5} weight={500} />
+          <circle cx={132} cy={286} r={6} fill="var(--rev)" />
+          <circle cx={224} cy={260} r={6} fill="var(--accent)" />
+          <HormoneBadgeText x={151} y={348} label="Estrogen from Ovaries" tone="proton" size={15.5} weight={700} />
+          <HormoneBadgeText x={151} y={378} label="Traits & menstrual cycle" tone="muted" size={15.5} weight={500} />
         </g>
       ) : null}
 
       {id === 'progesterone' ? (
         <g>
           <path
-            d="M 96 244 C 96 300 128 310 167 310 C 206 310 238 300 238 244"
+            d="M 86 244 C 86 300 116 310 151 310 C 186 310 216 300 216 244"
             fill="var(--nucleus-glow)"
             stroke="var(--proton)"
             strokeWidth={3.5}
             strokeLinecap="round"
           />
-          <circle cx={167} cy={280} r={10} fill="var(--success)" stroke="var(--surface)" strokeWidth={1.6} />
-          <HormoneBadgeText x={167} y={348} label="Thickened uterine lining" tone="success" size={15.5} weight={700} />
-          <HormoneBadgeText x={167} y={378} label="Fertilised egg implantation" tone="muted" size={15.5} weight={500} />
+          <circle cx={151} cy={280} r={10} fill="var(--success)" stroke="var(--surface)" strokeWidth={1.6} />
+          <HormoneBadgeText x={151} y={348} label="Thickened uterine lining" tone="success" size={15.5} weight={700} />
+          <HormoneBadgeText x={151} y={378} label="Fertilised egg implantation" tone="muted" size={15.5} weight={500} />
         </g>
       ) : null}
 
       {/* Right Target Traits Panel */}
-      <rect x={332} y={172} width={274} height={236} rx={12} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.2} />
-      <HormoneBadgeText x={469} y={198} label="Physiological Targets" tone="fg" size={16} weight={700} />
+      <rect x={300} y={172} width={306} height={236} rx={12} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.2} />
+      <HormoneBadgeText x={453} y={198} label="Physiological Targets" tone="fg" size={16} weight={700} />
 
-      <rect x={346} y={216} width={246} height={32} rx={16} fill="var(--accent-soft)" />
-      <HormoneBadgeText x={469} y={232} label={outcome.timescaleLabel} tone="accent" size={15.5} weight={700} />
+      <g>
+        <rect x={314} y={216} width={278} height={32} rx={16} fill="var(--accent-soft)" />
+        <HormoneBadgeText x={453} y={232} label={outcome.timescaleLabel} tone="accent" size={15.5} weight={700} />
+      </g>
 
       {outcome.targetTraits.slice(0, 3).map((trait, idx) => {
         const py = 264 + idx * 44
         return (
           <g key={trait}>
-            <rect x={346} y={py} width={246} height={34} rx={9} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
-            <HormoneBadgeText x={469} y={py + 17} label={trait} tone="fg" size={15.5} weight={600} />
+            <rect x={314} y={py} width={278} height={34} rx={9} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
+            <HormoneBadgeText x={453} y={py + 17} label={trait} tone="fg" size={15.5} weight={600} />
           </g>
         )
       })}
@@ -1090,9 +1090,17 @@ export function EndocrineHomeostasisLab({ reducedMotion }: SimulationProps) {
                         { value: 'normal', label: 'Normal' },
                         { value: 'high', label: 'High / Hyperthyroid' },
                       ]}
-                      value={thyroidActivity}
-                      onChange={setThyroidActivity}
+                      value={iodineDiet === 'iodine-deficient' ? 'low' : thyroidActivity}
+                      disabled={iodineDiet === 'iodine-deficient'}
+                      onChange={(next) => {
+                        if (iodineDiet !== 'iodine-deficient') setThyroidActivity(next)
+                      }}
                     />
+                    {iodineDiet === 'iodine-deficient' ? (
+                      <span className={styles.controlNote} data-testid="thyroid-lock-note">
+                        Locked to Low / Hypothyroid while iodine is deficient (switch to +NaI salt to unlock).
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               ) : null}

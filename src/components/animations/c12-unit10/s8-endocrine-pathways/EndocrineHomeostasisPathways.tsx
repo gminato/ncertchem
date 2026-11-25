@@ -313,7 +313,7 @@ function Step4GonadsTrio() {
         { y: 352, label: 'General physical constitution' },
       ].map((t) => (
         <g key={t.label}>
-          <rect x={32} y={t.y} width={242} height={44} rx={10} fill="var(--surface)" stroke="var(--accent)" strokeWidth={1.2} />
+          <rect x={26} y={t.y} width={254} height={44} rx={10} fill="var(--surface)" stroke="var(--accent)" strokeWidth={1.2} />
           <HormoneBadgeText x={153} y={t.y + 22} label={t.label} tone="fg" size={15.5} weight={600} />
         </g>
       ))}

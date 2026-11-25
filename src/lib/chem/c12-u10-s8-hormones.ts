@@ -23,7 +23,7 @@ export const HORMONE_CLASSES_STEP_TITLES = [
   'Ductless endocrine secretion directly into the bloodstream',
   'Class 1: Steroids (fused four-ring framework)',
   'Class 2: Polypeptides (-CO-NH- peptide-linked chains)',
-  'Class 3: Amino acid derivatives (modified single residues)',
+  'Class 3: Amino acid derivatives (modified amino acid residues)',
 ] as const
 
 export const ENDOCRINE_PATHWAYS_STEP_TITLES = [
@@ -384,8 +384,8 @@ export const GONAD_STIMULUS_MESSENGERS: readonly {
   {
     id: 'estradiol',
     buttonLabel: 'Estradiol (Ovaries)',
-    timescaleLabel: 'Development & menstrual cycle',
-    traits: ['Secondary female characteristics', 'Menstrual cycle control', 'Main female sex steroid'],
+    timescaleLabel: 'Growth & menstrual cycle',
+    traits: ['Female secondary traits', 'Menstrual cycle control', 'Main female sex steroid'],
   },
   {
     id: 'progesterone',

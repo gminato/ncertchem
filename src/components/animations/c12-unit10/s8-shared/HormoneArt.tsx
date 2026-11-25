@@ -427,7 +427,7 @@ export function PolypeptideChainDiagram({
 }
 
 /**
- * Compact Tyrosine phenolic motif or full Tyrosine -> Thyroxine (4 I atoms) visual.
+ * Compact iodinated tyrosine motif or full Tyrosine -> Thyroxine (4 I atoms) visual.
  */
 export function TyrosineThyroxineDiagram({
   cx,
@@ -447,31 +447,37 @@ export function TyrosineThyroxineDiagram({
       .join(' ')
 
   if (!showFullConversion) {
-    // Compact single-ring tyrosine / catecholamine amino acid derivative card
-    const rx = cx - 34
-    const ry = cy - 4
-    const r = 22
+    // Compact unscaled iodinated-tyrosine motif (all labels >= 15.5 viewBox units)
+    const rx = cx - 30
+    const ry = cy + 4
+    const r = 14
+    const orthoX = rx - 0.5 * r
+    const orthoY = ry - 0.866 * r
+    const iodineX = cx - 41
+    const iodineY = cy - 26
+
     return (
       <g>
-        <polygon points={hexPts(rx, ry, r)} fill="var(--accent-soft)" stroke="var(--fg)" strokeWidth={2.1} />
-        <circle cx={rx} cy={ry} r={11.5} fill="none" stroke="var(--fg)" strokeWidth={1.6} />
+        <polygon points={hexPts(rx, ry, r)} fill="var(--accent-soft)" stroke="var(--fg)" strokeWidth={2} />
+        <circle cx={rx} cy={ry} r={7.5} fill="none" stroke="var(--fg)" strokeWidth={1.4} />
         {/* p-HO */}
-        <line x1={rx - r} y1={ry} x2={rx - r - 14} y2={ry} stroke="var(--atom-o)" strokeWidth={2.2} />
-        <HormoneBadgeText x={rx - r - 30} y={ry} label="HO" tone="o" size={15.5} weight={700} />
+        <line x1={rx - r} y1={ry} x2={rx - r - 8} y2={ry} stroke="var(--atom-o)" strokeWidth={2} />
+        <HormoneBadgeText x={rx - r - 10} y={ry} label="HO" tone="o" size={15.5} weight={700} anchor="end" />
+        {/* Covalently bonded ortho-I substituent */}
+        <line x1={orthoX} y1={orthoY} x2={iodineX} y2={iodineY} stroke="var(--el-I)" strokeWidth={1.9} />
+        <circle cx={iodineX} cy={iodineY} r={10} fill="var(--surface)" stroke="var(--el-I)" strokeWidth={1.9} />
+        <HormoneBadgeText x={iodineX} y={iodineY} label="I" tone="i" size={15.5} weight={700} />
         {/* -CH2-CH(NH2)-COOH */}
         <polyline
-          points={`${rx + r},${ry} ${rx + r + 20},${ry - 12} ${rx + r + 42},${ry + 4} ${rx + r + 64},${ry - 10}`}
+          points={`${rx + r},${ry} ${cx - 3},${cy - 8} ${cx + 10},${ry} ${cx + 23},${cy - 8}`}
           fill="none"
           stroke="var(--fg)"
-          strokeWidth={2.2}
+          strokeWidth={2}
           strokeLinejoin="round"
         />
-        <line x1={rx + r + 42} y1={ry + 4} x2={rx + r + 42} y2={ry + 24} stroke="var(--atom-n)" strokeWidth={2.1} />
-        <HormoneBadgeText x={rx + r + 42} y={ry + 36} label="NH₂" tone="n" size={15.5} weight={700} />
-        <HormoneBadgeText x={rx + r + 88} y={ry - 10} label="COOH" tone="o" size={15.5} weight={700} />
-        {/* Iodine atom badge */}
-        <circle cx={rx + 10} cy={ry - r - 14} r={11} fill="var(--surface)" stroke="var(--el-I)" strokeWidth={2} />
-        <HormoneBadgeText x={rx + 10} y={ry - r - 14} label="I" tone="i" size={15.5} weight={700} />
+        <line x1={cx + 10} y1={ry} x2={cx + 10} y2={cy + 17} stroke="var(--atom-n)" strokeWidth={2} />
+        <HormoneBadgeText x={cx + 10} y={cy + 28} label="NH₂" tone="n" size={15.5} weight={700} />
+        <HormoneBadgeText x={cx + 25} y={cy - 8} label="COOH" tone="o" size={15.5} weight={700} anchor="start" />
       </g>
     )
   }

@@ -64,10 +64,8 @@ function Step0Overview({ reducedMotion }: { reducedMotion: boolean }) {
       {/* Card 3: Amino acid derivatives */}
       <rect x={400} y={256} width={172} height={192} rx={11} fill="var(--surface)" stroke="var(--el-I)" strokeWidth={1.3} />
       <HormoneBadgeText x={486} y={276} label="3. AA Derivatives" tone="i" size={15.5} weight={700} />
-      <g transform="translate(486, 338) scale(0.68) translate(-486, -338)">
-        <TyrosineThyroxineDiagram cx={478} cy={338} showFullConversion={false} />
-      </g>
-      <HormoneBadgeText x={486} y={406} label="Modified 1 AA" tone="fg" size={15.5} weight={600} />
+      <TyrosineThyroxineDiagram cx={486} cy={340} showFullConversion={false} />
+      <HormoneBadgeText x={486} y={406} label="Modified AA" tone="fg" size={15.5} weight={600} />
       <HormoneBadgeText x={486} y={430} label="Thyroxine & Epi." tone="muted" size={15.5} weight={500} />
     </ScrollyFrame>
   )

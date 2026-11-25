@@ -11,10 +11,54 @@ const SCROLLY_CLASSES = 'hormone-classes-and-messengers'
 const SCROLLY_PATHWAYS = 'endocrine-homeostasis-pathways'
 const SIM_NAME = 'endocrine-homeostasis-lab'
 
+async function expectCtmFontSize(svg: Locator, minPx: number, where: string) {
+  const tooSmall = await svg.evaluate((el, min) => {
+    const root = el as SVGSVGElement
+    const bad: string[] = []
+    root.querySelectorAll('text').forEach((t) => {
+      const label = t.textContent?.trim() ?? ''
+      if (!label) return
+      const cs = getComputedStyle(t)
+      if (cs.display === 'none' || cs.visibility === 'hidden') return
+      const ctm = t.getScreenCTM()
+      if (!ctm) return
+      const scaleX = Math.hypot(ctm.a, ctm.b)
+      const scaleY = Math.hypot(ctm.c, ctm.d)
+      const px = parseFloat(cs.fontSize) * Math.min(scaleX, scaleY)
+      if (px < min - 0.05) bad.push(`${px.toFixed(2)} px: ${label}`)
+    })
+    return bad
+  }, minPx)
+  expect(tooSmall, `CTM-scaled SVG text < ${minPx}px at ${where}`).toEqual([])
+}
+
+async function expectAllTextsInsideSiblingRects(svg: Locator, where: string) {
+  const overflows = await svg.evaluate((el) => {
+    const root = el as SVGSVGElement
+    const bad: string[] = []
+    root.querySelectorAll('g').forEach((g) => {
+      const children = Array.from(g.children)
+      const rect = children.find((c) => c.tagName.toLowerCase() === 'rect')
+      const text = children.find((c) => c.tagName.toLowerCase() === 'text')
+      if (!rect || !text || children.length !== 2) return
+      const rBox = rect.getBoundingClientRect()
+      const tBox = text.getBoundingClientRect()
+      if (tBox.width === 0 || rBox.width === 0) return
+      if (tBox.left < rBox.left + 1 || tBox.right > rBox.right - 1) {
+        bad.push(`"${text.textContent?.trim()}" (${tBox.width.toFixed(1)}px) overflows rect (${rBox.width.toFixed(1)}px)`)
+      }
+    })
+    return bad
+  })
+  expect(overflows, `Text overflows enclosing rect at ${where}`).toEqual([])
+}
+
 async function assertCleanSimulation(sim: Locator, where: string) {
   for (const svg of await sim.locator('svg[role="img"]').all()) {
     if (!(await svg.isVisible())) continue
     await expectCleanSvg(svg, { minPx: 14 }, where)
+    await expectCtmFontSize(svg, 14, where)
+    await expectAllTextsInsideSiblingRects(svg, where)
   }
   expect(await smallHtmlText(sim, 13), `Small HTML text at ${where}`).toEqual([])
 }
@@ -46,6 +90,8 @@ for (const scheme of ['light', 'dark'] as const) {
           path: `test-results/screens/c12u10-s8-classes-step${k + 1}-${scheme}.png`,
         })
         await expectCleanSvg(svg, { minPx: 13 }, `Classes Step ${k + 1} (${scheme})`)
+        await expectCtmFontSize(svg, 13, `Classes Step ${k + 1} (${scheme})`)
+        await expectAllTextsInsideSiblingRects(svg, `Classes Step ${k + 1} (${scheme})`)
       }
 
       // 2. Scrolly 2: endocrine-homeostasis-pathways (5 steps)
@@ -64,6 +110,8 @@ for (const scheme of ['light', 'dark'] as const) {
           path: `test-results/screens/c12u10-s8-pathways-step${k + 1}-${scheme}.png`,
         })
         await expectCleanSvg(svg, { minPx: 13 }, `Pathways Step ${k + 1} (${scheme})`)
+        await expectCtmFontSize(svg, 13, `Pathways Step ${k + 1} (${scheme})`)
+        await expectAllTextsInsideSiblingRects(svg, `Pathways Step ${k + 1} (${scheme})`)
       }
 
       // 3. Simulation: endocrine-homeostasis-lab
@@ -95,11 +143,19 @@ for (const scheme of ['light', 'dark'] as const) {
 
       await sim.getByRole('radiogroup', { name: 'Dietary Iodine Source' }).getByRole('radio', { name: 'Iodine-Deficient Diet' }).click()
       await expect(sim.getByTestId('sim-status-badge')).toContainText('Enlarged')
+      const thyroidGroup = sim.getByRole('radiogroup', { name: 'Thyroid Activity' })
+      await expect(thyroidGroup.getByRole('radio', { name: 'Low / Hypothyroid' })).toHaveAttribute('aria-checked', 'true')
+      await expect(thyroidGroup.getByRole('radio', { name: 'Low / Hypothyroid' })).toBeDisabled()
+      await expect(thyroidGroup.getByRole('radio', { name: 'Normal' })).toBeDisabled()
+      await expect(thyroidGroup.getByRole('radio', { name: 'High / Hyperthyroid' })).toBeDisabled()
+      await expect(sim.getByTestId('thyroid-lock-note')).toBeVisible()
       await sim.screenshot({ path: `test-results/screens/c12u10-s8-sim-thyroid-deficient-${scheme}.png` })
       await assertCleanSimulation(sim, `Thyroid iodine-deficient (${scheme})`)
 
       await sim.getByRole('radiogroup', { name: 'Dietary Iodine Source' }).getByRole('radio', { name: 'Iodised Salt (+NaI)' }).click()
-      await sim.getByRole('radiogroup', { name: 'Thyroid Activity' }).getByRole('radio', { name: 'High / Hyperthyroid' }).click()
+      await expect(thyroidGroup.getByRole('radio', { name: 'Normal' })).toHaveAttribute('aria-checked', 'true')
+      await expect(thyroidGroup.getByRole('radio', { name: 'High / Hyperthyroid' })).toBeEnabled()
+      await thyroidGroup.getByRole('radio', { name: 'High / Hyperthyroid' }).click()
       await expect(sim.getByTestId('sim-status-badge')).toContainText('Hyperthyroidism')
       await assertCleanSimulation(sim, `Thyroid hyperthyroid (${scheme})`)
 
@@ -133,6 +189,38 @@ for (const scheme of ['light', 'dark'] as const) {
 
       await sim.getByRole('button', { name: 'Estradiol (Ovaries)' }).click()
       await expect(sim.getByTestId('sim-effect')).toContainText('menstrual')
+      const estradiolTargetsOk = await sim.getByTestId('sandbox-stage-svg').evaluate((el) => {
+        const root = el as SVGSVGElement
+        const pills = Array.from(root.querySelectorAll('rect')).filter((r) => {
+          const w = parseFloat(r.getAttribute('width') ?? '0')
+          const x = parseFloat(r.getAttribute('x') ?? '0')
+          return Math.abs(w - 278) < 1 && x >= 310
+        })
+        if (pills.length !== 4) return [`Expected 4 target pills, got ${pills.length}`]
+        const bad: string[] = []
+        const texts = Array.from(root.querySelectorAll('text')).filter((t) => {
+          const box = t.getBoundingClientRect()
+          return box.left > 0 && parseFloat(t.getAttribute('x') ?? '0') > 400
+        })
+        for (const p of pills) {
+          const pBox = p.getBoundingClientRect()
+          const match = texts.find((t) => {
+            const tBox = t.getBoundingClientRect()
+            return tBox.top >= pBox.top && tBox.bottom <= pBox.bottom
+          })
+          if (!match) {
+            bad.push(`Missing text inside pill at y=${p.getAttribute('y')}`)
+            continue
+          }
+          const tBox = match.getBoundingClientRect()
+          if (tBox.left < pBox.left + 2 || tBox.right > pBox.right - 2) {
+            bad.push(`"${match.textContent?.trim()}" overflows pill (${tBox.left.toFixed(1)}..${tBox.right.toFixed(1)} vs ${pBox.left.toFixed(1)}..${pBox.right.toFixed(1)})`)
+          }
+        }
+        return bad
+      })
+      expect(estradiolTargetsOk, `Estradiol target pills overflow (${scheme})`).toEqual([])
+      await sim.screenshot({ path: `test-results/screens/c12u10-s8-sim-estradiol-${scheme}.png` })
       await assertCleanSimulation(sim, `Gonads estradiol (${scheme})`)
 
       await sim.getByRole('button', { name: 'Progesterone (Ovaries)' }).click()
@@ -149,6 +237,9 @@ for (const scheme of ['light', 'dark'] as const) {
       for (const btnName of caseButtons) {
         await sim.getByRole('button', { name: btnName }).click()
         await sim.getByRole('button', { name: 'Solve Case' }).click()
+        if (btnName === 'Case 2: Neck Swelling') {
+          await sim.screenshot({ path: `test-results/screens/c12u10-s8-sim-classifier-thyroid-${scheme}.png` })
+        }
         await assertCleanSimulation(sim, `Classifier ${btnName} solved (${scheme})`)
       }
       await expect(sim.getByTestId('sim-status-badge')).toContainText('5/5 Cases Solved')

@@ -129,6 +129,8 @@ describe('Homeostasis Sandbox evaluators', () => {
     const estr = evaluateGonadsStimulusAxis('estradiol')
     expect(estr.chemicalClass).toBe('steroid')
     expect(estr.physiologicalEffect).toContain('menstrual')
+    expect(estr.timescaleLabel).toBe('Growth & menstrual cycle')
+    expect(estr.targetTraits).toContain('Female secondary traits')
 
     const prog = evaluateGonadsStimulusAxis('progesterone')
     expect(prog.chemicalClass).toBe('steroid')
