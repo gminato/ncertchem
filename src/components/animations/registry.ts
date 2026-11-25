@@ -262,6 +262,8 @@ import { ProteinHierarchyFolding } from './c12-unit10/s4-protein-hierarchy/Prote
 import { ProteinDenaturationUnfolding } from './c12-unit10/s4-protein-denaturation/ProteinDenaturationUnfolding'
 import { EnzymeSpecificityAndNaming } from './c12-unit10/s5-specificity-naming/EnzymeSpecificityAndNaming'
 import { EnzymeMechanismAndEa } from './c12-unit10/s5-mechanism-ea/EnzymeMechanismAndEa'
+import { VitaminSolubilityStorage } from './c12-unit10/s6-solubility-storage/VitaminSolubilityStorage'
+import { VitaminDeficiencyBodyMap } from './c12-unit10/s6-deficiency-map/VitaminDeficiencyBodyMap'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -534,6 +536,8 @@ export const animations = {
   'protein-denaturation-unfolding': ProteinDenaturationUnfolding,
   'enzyme-specificity-and-naming': EnzymeSpecificityAndNaming,
   'enzyme-mechanism-and-ea': EnzymeMechanismAndEa,
+  'vitamin-solubility-storage': VitaminSolubilityStorage,
+  'vitamin-deficiency-body-map': VitaminDeficiencyBodyMap,
 } as const
 
 export type AnimationName = keyof typeof animations
