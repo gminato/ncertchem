@@ -165,6 +165,7 @@ import { AminoAcidZwitterionLab } from './sims/amino-acid-zwitterion-lab'
 import { ProteinFoldingDenaturationLab } from './sims/protein-folding-denaturation-lab'
 import { EnzymeCatalysisLab } from './sims/enzyme-catalysis-lab'
 import { VitaminClinicDiagnostics } from './sims/vitamin-clinic-diagnostics'
+import { NucleicAcidBuilderAndDuplexLab } from './sims/nucleic-acid-builder-and-duplex-lab'
 
 export interface SimulationProps {
   /** True when the Learner has asked the OS for reduced motion. Skip tweens and loops when set. */
@@ -344,4 +345,5 @@ export const simulations: Record<string, ComponentType<SimulationProps>> = {
   'protein-folding-denaturation-lab': ProteinFoldingDenaturationLab,
   'enzyme-catalysis-lab': EnzymeCatalysisLab,
   'vitamin-clinic-diagnostics': VitaminClinicDiagnostics,
+  'nucleic-acid-builder-and-duplex-lab': NucleicAcidBuilderAndDuplexLab,
 }

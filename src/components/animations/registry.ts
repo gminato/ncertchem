@@ -264,6 +264,8 @@ import { EnzymeSpecificityAndNaming } from './c12-unit10/s5-specificity-naming/E
 import { EnzymeMechanismAndEa } from './c12-unit10/s5-mechanism-ea/EnzymeMechanismAndEa'
 import { VitaminSolubilityStorage } from './c12-unit10/s6-solubility-storage/VitaminSolubilityStorage'
 import { VitaminDeficiencyBodyMap } from './c12-unit10/s6-deficiency-map/VitaminDeficiencyBodyMap'
+import { NucleicAcidBuildingBlocks } from './c12-unit10/s7-building-blocks/NucleicAcidBuildingBlocks'
+import { DnaHelixAndRnaTypes } from './c12-unit10/s7-helix-rna/DnaHelixAndRnaTypes'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -538,6 +540,8 @@ export const animations = {
   'enzyme-mechanism-and-ea': EnzymeMechanismAndEa,
   'vitamin-solubility-storage': VitaminSolubilityStorage,
   'vitamin-deficiency-body-map': VitaminDeficiencyBodyMap,
+  'nucleic-acid-building-blocks': NucleicAcidBuildingBlocks,
+  'dna-helix-and-rna-types': DnaHelixAndRnaTypes,
 } as const
 
 export type AnimationName = keyof typeof animations
