@@ -143,7 +143,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
       await sim.getByRole('switch', { name: 'Hairpin Self-Folding (A=U, G≡C)' }).click()
       await sim.getByRole('radiogroup', { name: 'RNA Functional Class' }).getByRole('radio', { name: 'r-RNA' }).click()
-      await expect(sim.getByTestId('lab-rna-role')).toContainText('ribosomal')
+      await expect(sim.getByTestId('lab-rna-role')).toContainText('ribosomes')
       await sim.screenshot({ path: `test-results/screens/c12u10-s7-sim-rna-rrna-${scheme}.png` })
       await assertCleanSimulation(sim, `Mode 3 r-RNA linear (${scheme})`)
 
