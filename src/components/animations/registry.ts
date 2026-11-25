@@ -255,6 +255,8 @@ import { CyclicPyranoseAndFuranose } from './c12-unit10/s1-cyclic-rings/CyclicPy
 import { FructoseFuranoseCyclisation } from './c12-unit10/s2-fructose/FructoseFuranoseCyclisation'
 import { DisaccharideGlycosidicLinkages } from './c12-unit10/s2-disaccharides/DisaccharideGlycosidicLinkages'
 import { PolysaccharideArchitecture } from './c12-unit10/s2-polysaccharides/PolysaccharideArchitecture'
+import { AminoAcidArchitectureAndChirality } from './c12-unit10/s3-architecture-chirality/AminoAcidArchitectureAndChirality'
+import { ZwitterionAmphotericEquilibrium } from './c12-unit10/s3-zwitterion-equilibrium/ZwitterionAmphotericEquilibrium'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -520,6 +522,8 @@ export const animations = {
   'fructose-furanose-cyclisation': FructoseFuranoseCyclisation,
   'disaccharide-glycosidic-linkages': DisaccharideGlycosidicLinkages,
   'polysaccharide-architecture': PolysaccharideArchitecture,
+  'amino-acid-architecture-and-chirality': AminoAcidArchitectureAndChirality,
+  'zwitterion-amphoteric-equilibrium': ZwitterionAmphotericEquilibrium,
 } as const
 
 export type AnimationName = keyof typeof animations
