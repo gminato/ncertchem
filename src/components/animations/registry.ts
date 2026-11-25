@@ -249,6 +249,9 @@ import { DiazoniumResonanceStability } from './c12-unit9/s7-resonance-stability/
 import { DiazotisationPathway } from './c12-unit9/s7-diazotisation-pathway/DiazotisationPathway'
 import { DiazoniumN2Displacement } from './c12-unit9/s8-displacement/DiazoniumN2Displacement'
 import { AzoCouplingAndSynthesis } from './c12-unit9/s8-coupling-synthesis/AzoCouplingAndSynthesis'
+import { CarbohydrateClassificationMatrix } from './c12-unit10/s1-classification/CarbohydrateClassificationMatrix'
+import { GlucoseStructureAndDl } from './c12-unit10/s1-glucose-structure/GlucoseStructureAndDl'
+import { CyclicPyranoseAndFuranose } from './c12-unit10/s1-cyclic-rings/CyclicPyranoseAndFuranose'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -508,6 +511,9 @@ export const animations = {
   'diazotisation-pathway': DiazotisationPathway,
   'diazonium-n2-displacement': DiazoniumN2Displacement,
   'azo-coupling-and-synthesis': AzoCouplingAndSynthesis,
+  'carbohydrate-classification-matrix': CarbohydrateClassificationMatrix,
+  'glucose-structure-and-dl': GlucoseStructureAndDl,
+  'cyclic-pyranose-and-furanose': CyclicPyranoseAndFuranose,
 } as const
 
 export type AnimationName = keyof typeof animations
