@@ -266,6 +266,8 @@ import { VitaminSolubilityStorage } from './c12-unit10/s6-solubility-storage/Vit
 import { VitaminDeficiencyBodyMap } from './c12-unit10/s6-deficiency-map/VitaminDeficiencyBodyMap'
 import { NucleicAcidBuildingBlocks } from './c12-unit10/s7-building-blocks/NucleicAcidBuildingBlocks'
 import { DnaHelixAndRnaTypes } from './c12-unit10/s7-helix-rna/DnaHelixAndRnaTypes'
+import { HormoneClassesAndMessengers } from './c12-unit10/s8-hormone-classes/HormoneClassesAndMessengers'
+import { EndocrineHomeostasisPathways } from './c12-unit10/s8-endocrine-pathways/EndocrineHomeostasisPathways'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -542,6 +544,8 @@ export const animations = {
   'vitamin-deficiency-body-map': VitaminDeficiencyBodyMap,
   'nucleic-acid-building-blocks': NucleicAcidBuildingBlocks,
   'dna-helix-and-rna-types': DnaHelixAndRnaTypes,
+  'hormone-classes-and-messengers': HormoneClassesAndMessengers,
+  'endocrine-homeostasis-pathways': EndocrineHomeostasisPathways,
 } as const
 
 export type AnimationName = keyof typeof animations

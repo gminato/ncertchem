@@ -137,8 +137,13 @@
     transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
   }
 
-  .segment:hover {
+  .segment:hover:not(:disabled) {
     color: var(--fg);
+  }
+
+  .segment:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   .segment[aria-checked="true"] {
