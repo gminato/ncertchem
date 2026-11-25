@@ -87,10 +87,22 @@ test.describe('Unit navigation', () => {
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Unit 2')
   })
 
-  test('a Unit with no Sections yet shows a calm empty state', async ({ page }) => {
+  test('Class 12 Unit 10 lists its eight Sections in order', async ({ page }) => {
     await page.goto('/class-12/unit-10')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Biomolecules')
-    await expect(page.getByText('The Sections of this Unit are being written.')).toBeVisible()
+    const links = page.locator('a[href^="/class-12/unit-10/"]')
+    await expect(links).toHaveCount(8)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-10-1-carbohydrates-and-glucose',
+      '12-10-1-2-fructose-disaccharides-and-polysaccharides',
+      '12-10-2-1-amino-acids',
+      '12-10-2-3-structure-and-denaturation-of-proteins',
+      '12-10-3-enzymes',
+      '12-10-4-vitamins',
+      '12-10-5-nucleic-acids',
+      '12-10-6-hormones',
+    ])
   })
 
   test('Class 12 Unit 9 lists its eight Sections in order', async ({ page }) => {
