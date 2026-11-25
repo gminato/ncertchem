@@ -160,6 +160,7 @@ import { AnilineEasLab } from './sims/aniline-eas-lab'
 import { DiazoniumPrepAndStabilityLab } from './sims/diazonium-prep-and-stability-lab'
 import { DiazoniumReactionWorkbench } from './sims/diazonium-reaction-workbench'
 import { MonosaccharideStructureRingLab } from './sims/monosaccharide-structure-ring-lab'
+import { CarbohydrateLinkageLab } from './sims/carbohydrate-linkage-lab'
 
 export interface SimulationProps {
   /** True when the Learner has asked the OS for reduced motion. Skip tweens and loops when set. */
@@ -334,4 +335,5 @@ export const simulations: Record<string, ComponentType<SimulationProps>> = {
   'diazonium-prep-and-stability-lab': DiazoniumPrepAndStabilityLab,
   'diazonium-reaction-workbench': DiazoniumReactionWorkbench,
   'monosaccharide-structure-ring-lab': MonosaccharideStructureRingLab,
+  'carbohydrate-linkage-lab': CarbohydrateLinkageLab,
 }
