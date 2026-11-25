@@ -257,6 +257,9 @@ import { DisaccharideGlycosidicLinkages } from './c12-unit10/s2-disaccharides/Di
 import { PolysaccharideArchitecture } from './c12-unit10/s2-polysaccharides/PolysaccharideArchitecture'
 import { AminoAcidArchitectureAndChirality } from './c12-unit10/s3-architecture-chirality/AminoAcidArchitectureAndChirality'
 import { ZwitterionAmphotericEquilibrium } from './c12-unit10/s3-zwitterion-equilibrium/ZwitterionAmphotericEquilibrium'
+import { PeptideBondAssembly } from './c12-unit10/s4-peptide-bond/PeptideBondAssembly'
+import { ProteinHierarchyFolding } from './c12-unit10/s4-protein-hierarchy/ProteinHierarchyFolding'
+import { ProteinDenaturationUnfolding } from './c12-unit10/s4-protein-denaturation/ProteinDenaturationUnfolding'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -524,6 +527,9 @@ export const animations = {
   'polysaccharide-architecture': PolysaccharideArchitecture,
   'amino-acid-architecture-and-chirality': AminoAcidArchitectureAndChirality,
   'zwitterion-amphoteric-equilibrium': ZwitterionAmphotericEquilibrium,
+  'peptide-bond-assembly': PeptideBondAssembly,
+  'protein-hierarchy-folding': ProteinHierarchyFolding,
+  'protein-denaturation-unfolding': ProteinDenaturationUnfolding,
 } as const
 
 export type AnimationName = keyof typeof animations

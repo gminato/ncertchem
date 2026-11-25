@@ -1,0 +1,273 @@
+.root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-family: var(--font-sans);
+  color: var(--fg);
+  font-size: 15px;
+}
+
+.controlsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  width: 100%;
+}
+
+.controlGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.controlLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.wrapSegmented {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.sliderWrap {
+  flex: 1 1 230px;
+  min-width: 210px;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sliderMarks {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 13.5px;
+  color: var(--fg-muted);
+}
+
+.actionsGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cardHeading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.drawing {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.levelsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.levelRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+}
+
+.levelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+
+.levelName {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.levelVal {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.levelValIntact {
+  color: var(--success);
+}
+
+.levelValBroken {
+  color: var(--proton);
+}
+
+.barTrack {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 200ms var(--ease-out);
+}
+
+.barFillIntact {
+  background: var(--success);
+}
+
+.barFillWarn {
+  background: var(--ox);
+}
+
+.barFillBroken {
+  background: var(--proton);
+}
+
+.readoutBox {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.readoutRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+
+.readoutLabel {
+  color: var(--fg-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.readoutVal {
+  color: var(--fg);
+  font-weight: 700;
+  text-align: right;
+}
+
+.mutationBanner {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--caution-soft);
+  border: 1px solid var(--proton);
+  color: var(--proton);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.summaryText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+.forcesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.forceCard {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+}
+
+.forceName {
+  font-weight: 700;
+  color: var(--fg);
+  font-size: 14px;
+}
+
+.forceStatusIntact {
+  color: var(--success);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.forceStatusWeak {
+  color: var(--ox);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.forceStatusBroken {
+  color: var(--proton);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .forcesGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sliderWrap {
+    max-width: 100%;
+  }
+}
