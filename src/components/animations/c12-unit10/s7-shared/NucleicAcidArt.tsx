@@ -744,7 +744,7 @@ export function DoubleHelixGraphic({
                   fontFamily="var(--font-sans)"
                   fill="var(--fg)"
                 >
-                  {`${r.leftBase}${r.hBonds === 2 ? '=' : '≡'}${r.rightBase}`}
+                  {`${lBase}${r.hBonds === 2 ? '=' : '≡'}${rBase}`}
                 </text>
               </>
             )}

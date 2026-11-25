@@ -197,89 +197,92 @@ function BuilderStageSvg({ state }: { state: EvaluatedBuilderState }) {
 
       {state.stage === 'dinucleotide' && (
         <>
-          <rect x={24} y={58} width={356} height={310} rx={10} fill="var(--surface)" stroke="var(--border)" />
+          <rect x={24} y={54} width={356} height={322} rx={10} fill="var(--surface)" stroke="var(--border)" />
           {/* 5' end tag */}
-          <rect x={34} y={66} width={116} height={26} rx={13} fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={92} y={79} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--accent)">
+          <rect x={34} y={60} width={116} height={24} rx={12} fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={92} y={72} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--accent)">
             5&apos; end
           </text>
 
           {/* Top 5' phosphate */}
-          <rect x={34} y={96} width={132} height={34} rx={8} fill="var(--caution-soft)" stroke="var(--atom-p)" />
-          <text x={100} y={113} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-p)">
+          <rect x={34} y={87} width={132} height={30} rx={8} fill="var(--caution-soft)" stroke="var(--atom-p)" />
+          <text x={100} y={102} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-p)">
             ⁻O-PO₂⁻-O
           </text>
-          <line x1={166} y1={113} x2={172} y2={113} stroke="var(--fg)" strokeWidth={2} />
+          <line x1={166} y1={101} x2={174} y2={101} stroke="var(--fg)" strokeWidth={2} />
 
-          {/* Upper pentose: cx=226, scale=0.68 -> C3' at 226 - 30*0.68 = 205.6 */}
+          {/* Upper pentose: cx=226, scale=0.65 -> C3' at 226 - 30*0.65 = 206.5 */}
           <HaworthPentose
             cx={226}
-            cy={138}
+            cy={126}
             kind={state.kind}
-            scale={0.68}
+            scale={0.65}
             showPrimes
             c1Attachment={state.base1.symbol}
             c5Mode="ch2-open"
             c3Mode="bridge-down"
           />
 
-          {/* Phosphodiester capsule along x = 205.6 */}
-          <rect x={128} y={178} width={138} height={64} rx={10} fill="var(--caution-soft)" stroke="var(--atom-p)" strokeWidth={1.4} />
-          <line x1={205.6} y1={174} x2={205.6} y2={184} stroke="var(--fg)" strokeWidth={2.1} />
-          <text x={205.6} y={193} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-o)">
+          {/* Phosphodiester capsule along x = 206.5 */}
+          <rect x={128} y={182} width={142} height={64} rx={10} fill="var(--caution-soft)" stroke="var(--atom-p)" strokeWidth={1.4} />
+          <line x1={206.5} y1={161} x2={206.5} y2={186} stroke="var(--fg)" strokeWidth={2.1} />
+          <text x={206.5} y={194} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-o)">
             O
           </text>
-          <circle cx={205.6} cy={211} r={11} fill="var(--surface)" stroke="var(--atom-p)" strokeWidth={1.4} />
-          <text x={205.6} y={211} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-p)">
+          <circle cx={206.5} cy={214} r={10} fill="var(--surface)" stroke="var(--atom-p)" strokeWidth={1.4} />
+          <text x={206.5} y={214} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-p)">
             P
           </text>
-          <text x={170} y={211} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-o)">
+          <line x1={178} y1={214} x2={196.5} y2={214} stroke="var(--fg)" strokeWidth={1.9} />
+          <text x={164} y={214} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-o)">
             O⁻
           </text>
-          <text x={242} y={211} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-o)">
-            =O
-          </text>
-          <text x={205.6} y={231} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-o)">
+          <line x1={216.5} y1={211.5} x2={239} y2={211.5} stroke="var(--fg)" strokeWidth={1.7} />
+          <line x1={216.5} y1={216.5} x2={239} y2={216.5} stroke="var(--fg)" strokeWidth={1.7} />
+          <text x={250} y={214} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-o)">
             O
           </text>
-          <line x1={205.6} y1={240} x2={205.6} y2={252} stroke="var(--fg)" strokeWidth={2.1} />
+          <text x={206.5} y={234} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-o)">
+            O
+          </text>
+          <line x1={206.5} y1={241} x2={206.5} y2={253} stroke="var(--fg)" strokeWidth={2.1} />
 
-          <text x={78} y={198} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-p)">
+          <text x={78} y={203} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--atom-p)">
             5&apos;-3&apos;
           </text>
-          <text x={78} y={222} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={600} fill="var(--fg)">
+          <text x={78} y={225} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={600} fill="var(--fg)">
             link
           </text>
 
-          {/* Lower pentose: cx=239.6, scale=0.68 -> C4' at 239.6 - 50*0.68 = 205.6! */}
+          {/* Lower pentose: cx=239, scale=0.65 -> C4' at 239 - 50*0.65 = 206.5 */}
           <HaworthPentose
-            cx={239.6}
-            cy={284}
+            cx={239}
+            cy={289}
             kind={state.kind}
-            scale={0.68}
+            scale={0.65}
             showPrimes
             c1Attachment={state.base2.symbol}
             c5Mode="ch2-open"
             c3Mode="OH"
           />
 
-          <rect x={144} y={336} width={150} height={26} rx={13} fill="var(--success-soft)" stroke="var(--success)" />
-          <text x={219} y={349} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--success)">
+          <rect x={144} y={346} width={150} height={24} rx={12} fill="var(--success-soft)" stroke="var(--success)" />
+          <text x={219} y={358} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--success)">
             3&apos; end (-OH)
           </text>
 
           {/* Right base previews */}
-          <rect x={390} y={58} width={186} height={310} rx={10} fill="var(--surface)" stroke="var(--border)" />
-          <text x={483} y={82} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill={BASE_TONE[state.base1.symbol]}>
+          <rect x={390} y={54} width={186} height={322} rx={10} fill="var(--surface)" stroke="var(--border)" />
+          <text x={483} y={79} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill={BASE_TONE[state.base1.symbol]}>
             {`5' Base: ${state.base1.name}`}
           </text>
-          <KekuleBaseStructure symbol={state.base1.symbol} cx={483} cy={140} scale={0.66} />
+          <KekuleBaseStructure symbol={state.base1.symbol} cx={483} cy={138} scale={0.66} />
           <line x1={404} y1={198} x2={562} y2={198} stroke="var(--border)" strokeWidth={1.2} />
           <text x={483} y={220} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill={BASE_TONE[state.base2.symbol]}>
             {`3' Base: ${state.base2.name}`}
           </text>
           <KekuleBaseStructure symbol={state.base2.symbol} cx={483} cy={278} scale={0.66} />
-          <text x={483} y={346} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--fg)">
+          <text x={483} y={350} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--fg)">
             {`5'-${state.base1.symbol}-${state.base2.symbol}-3'`}
           </text>
         </>
@@ -672,12 +675,12 @@ function Mode3RnaSvg({
 
       {rnaClass === 'r-RNA' && (
         <g>
-          <ellipse cx={461} cy={166} rx={72} ry={26} fill="var(--success-soft)" stroke="var(--fwd)" strokeWidth={1.8} />
-          <text x={461} y={166} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--fwd)">
+          <ellipse cx={461} cy={165} rx={80} ry={26} fill="var(--success-soft)" stroke="var(--fwd)" strokeWidth={1.8} />
+          <text x={461} y={165} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={700} fill="var(--fwd)">
             Ribosome Core
           </text>
-          <ellipse cx={461} cy={210} rx={56} ry={18} fill="var(--surface-raised)" stroke="var(--fwd)" strokeWidth={1.5} />
-          <text x={461} y={210} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={600} fill="var(--fg)">
+          <ellipse cx={461} cy={212} rx={76} ry={19} fill="var(--surface-raised)" stroke="var(--fwd)" strokeWidth={1.5} />
+          <text x={461} y={212} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fontWeight={600} fill="var(--fg)">
             r-RNA + Protein
           </text>
           <text x={461} y={258} textAnchor="middle" dominantBaseline="central" fontSize={15.5} fill="var(--fg)">

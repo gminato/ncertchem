@@ -302,7 +302,7 @@ function Step3Nucleotide() {
 
       <rect x={32} y={372} width={336} height={42} rx={10} fill="var(--surface-raised)" stroke="var(--border)" />
       <text x={200} y={393} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
-        Nucleoside + Phosphoric acid → Nucleotide
+        Nucleoside + H₃PO₄ → Nucleotide
       </text>
 
       {/* Right summary cards */}
