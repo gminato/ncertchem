@@ -249,6 +249,25 @@ import { DiazoniumResonanceStability } from './c12-unit9/s7-resonance-stability/
 import { DiazotisationPathway } from './c12-unit9/s7-diazotisation-pathway/DiazotisationPathway'
 import { DiazoniumN2Displacement } from './c12-unit9/s8-displacement/DiazoniumN2Displacement'
 import { AzoCouplingAndSynthesis } from './c12-unit9/s8-coupling-synthesis/AzoCouplingAndSynthesis'
+import { CarbohydrateClassificationMatrix } from './c12-unit10/s1-classification/CarbohydrateClassificationMatrix'
+import { GlucoseStructureAndDl } from './c12-unit10/s1-glucose-structure/GlucoseStructureAndDl'
+import { CyclicPyranoseAndFuranose } from './c12-unit10/s1-cyclic-rings/CyclicPyranoseAndFuranose'
+import { FructoseFuranoseCyclisation } from './c12-unit10/s2-fructose/FructoseFuranoseCyclisation'
+import { DisaccharideGlycosidicLinkages } from './c12-unit10/s2-disaccharides/DisaccharideGlycosidicLinkages'
+import { PolysaccharideArchitecture } from './c12-unit10/s2-polysaccharides/PolysaccharideArchitecture'
+import { AminoAcidArchitectureAndChirality } from './c12-unit10/s3-architecture-chirality/AminoAcidArchitectureAndChirality'
+import { ZwitterionAmphotericEquilibrium } from './c12-unit10/s3-zwitterion-equilibrium/ZwitterionAmphotericEquilibrium'
+import { PeptideBondAssembly } from './c12-unit10/s4-peptide-bond/PeptideBondAssembly'
+import { ProteinHierarchyFolding } from './c12-unit10/s4-protein-hierarchy/ProteinHierarchyFolding'
+import { ProteinDenaturationUnfolding } from './c12-unit10/s4-protein-denaturation/ProteinDenaturationUnfolding'
+import { EnzymeSpecificityAndNaming } from './c12-unit10/s5-specificity-naming/EnzymeSpecificityAndNaming'
+import { EnzymeMechanismAndEa } from './c12-unit10/s5-mechanism-ea/EnzymeMechanismAndEa'
+import { VitaminSolubilityStorage } from './c12-unit10/s6-solubility-storage/VitaminSolubilityStorage'
+import { VitaminDeficiencyBodyMap } from './c12-unit10/s6-deficiency-map/VitaminDeficiencyBodyMap'
+import { NucleicAcidBuildingBlocks } from './c12-unit10/s7-building-blocks/NucleicAcidBuildingBlocks'
+import { DnaHelixAndRnaTypes } from './c12-unit10/s7-helix-rna/DnaHelixAndRnaTypes'
+import { HormoneClassesAndMessengers } from './c12-unit10/s8-hormone-classes/HormoneClassesAndMessengers'
+import { EndocrineHomeostasisPathways } from './c12-unit10/s8-endocrine-pathways/EndocrineHomeostasisPathways'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -508,6 +527,25 @@ export const animations = {
   'diazotisation-pathway': DiazotisationPathway,
   'diazonium-n2-displacement': DiazoniumN2Displacement,
   'azo-coupling-and-synthesis': AzoCouplingAndSynthesis,
+  'carbohydrate-classification-matrix': CarbohydrateClassificationMatrix,
+  'glucose-structure-and-dl': GlucoseStructureAndDl,
+  'cyclic-pyranose-and-furanose': CyclicPyranoseAndFuranose,
+  'fructose-furanose-cyclisation': FructoseFuranoseCyclisation,
+  'disaccharide-glycosidic-linkages': DisaccharideGlycosidicLinkages,
+  'polysaccharide-architecture': PolysaccharideArchitecture,
+  'amino-acid-architecture-and-chirality': AminoAcidArchitectureAndChirality,
+  'zwitterion-amphoteric-equilibrium': ZwitterionAmphotericEquilibrium,
+  'peptide-bond-assembly': PeptideBondAssembly,
+  'protein-hierarchy-folding': ProteinHierarchyFolding,
+  'protein-denaturation-unfolding': ProteinDenaturationUnfolding,
+  'enzyme-specificity-and-naming': EnzymeSpecificityAndNaming,
+  'enzyme-mechanism-and-ea': EnzymeMechanismAndEa,
+  'vitamin-solubility-storage': VitaminSolubilityStorage,
+  'vitamin-deficiency-body-map': VitaminDeficiencyBodyMap,
+  'nucleic-acid-building-blocks': NucleicAcidBuildingBlocks,
+  'dna-helix-and-rna-types': DnaHelixAndRnaTypes,
+  'hormone-classes-and-messengers': HormoneClassesAndMessengers,
+  'endocrine-homeostasis-pathways': EndocrineHomeostasisPathways,
 } as const
 
 export type AnimationName = keyof typeof animations

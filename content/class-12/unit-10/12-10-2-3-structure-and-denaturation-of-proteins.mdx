@@ -1,0 +1,282 @@
+---
+class: 12
+unit: 10
+section: "10.2.3-10.2.4"
+order: 4
+title: "Structure and Denaturation of Proteins"
+slug: "12-10-2-3-structure-and-denaturation-of-proteins"
+access: free
+summary: "Amide peptide linkages string alpha-amino acids into directional chains that fold across four architectural levels into fibrous or globular proteins, and heat or pH shifts unravel those higher folds during denaturation without breaking the primary sequence."
+ncert: "Class 12, Part II, Unit 10, Section 10.2.3-10.2.4"
+---
+
+<Hook>
+Tough, waterproof keratin in a strand of hair and clear, liquid albumin in a raw egg white are built from the exact same twenty $\alpha$-amino acid monomers. Yet heating that raw egg for three minutes turns a transparent fluid into a firm white solid, and souring milk precipitates soft curds, without snapping a single covalent bond along the amino-acid backbone. How do identical chemical links build such dramatically different shapes, and why can gentle heat or mild acid erase a protein's biological activity?
+</Hook>
+
+## Building chains: the peptide linkage
+
+In Section 10.2.1 and 10.2.2, we saw that every $\alpha$-amino acid carries both an acidic carboxyl group ($\ce{-COOH}$) and a basic amino group ($\ce{-NH2}$) attached to the same $\alpha$-carbon, behaving as a dipolar zwitterion in water. Because each monomer is bifunctional, amino acids can link end to end like train cars to build giant polymers.
+
+When two $\alpha$-amino acid molecules react, the carboxyl group ($\ce{-COOH}$) of one combines with the amino group ($\ce{-NH2}$) of the other, eliminating a molecule of water ($\ce{H2O}$) and forging a covalent amide group ($\ce{-CO-NH-}$). In protein chemistry, this amide bond is called a **peptide bond** or **peptide linkage**.
+
+Consider joining **glycine** ($\ce{H2N-CH2-COOH}$, $R = \ce{-H}$) and **alanine** ($\ce{H2N-CH(CH3)-COOH}$, $R = \ce{-CH3}$). When the carboxyl group of glycine condenses with the amino group of alanine, the product is the dipeptide **glycylalanine** (**Gly-Ala**):
+
+$$
+\ce{H2N-CH2-COOH + H2N-CH(CH3)-COOH ->[-H2O] H2N-CH2-CO-NH-CH(CH3)-COOH}
+$$
+
+Notice that the chain has clear directionality: glycine retains a free $-\ce{NH2}$ end on the left (the amino-terminal residue), while alanine retains a free $-\ce{COOH}$ end on the right (the carboxyl-terminal residue). Switching which monomer supplies the carboxyl group yields a different dipeptide, **alanylglycine** (**Ala-Gly**), with the alanine side chain on the left and glycine on the right.
+
+### From dipeptides to proteins
+
+Adding a third $\alpha$-amino acid to a dipeptide introduces a second peptide linkage and gives a **tripeptide**. Continuing this stepwise condensation follows a clean counting rule: a linear chain of $n$ amino acid residues is held together by exactly $n - 1$ peptide linkages.
+
+| Molecular class | Amino acid residues ($n$) | Peptide linkages ($n - 1$) | Notes |
+| :--- | :--- | :--- | :--- |
+| Dipeptide | $2$ | $1$ | Example: glycylalanine (Gly-Ala) |
+| Tripeptide | $3$ | $2$ | Formed when a third amino acid joins a dipeptide |
+| Tetrapeptide | $4$ | $3$ | Four residues linked in sequence |
+| Pentapeptide | $5$ | $4$ | Five residues linked in sequence |
+| Hexapeptide | $6$ | $5$ | Six residues linked in sequence |
+| Polypeptide | More than $10$ | More than $9$ | Extended polymer chain of $\alpha$-amino acids |
+| Protein | Typically $> 100$ (molecular mass $> 10{,}000\text{ u}$) | $> 99$ | Exception: insulin ($51$ amino acids) has a defined protein fold |
+
+Chemists do not draw a razor-sharp wall between a polypeptide and a protein. Although a polypeptide usually needs more than $100$ amino acid residues and a molecular mass above $10{,}000\text{ u}$ to be called a protein, shorter chains still qualify when they adopt a stable, biologically active three-dimensional conformation. **Insulin**, for example, contains **$51$ amino acids**, yet its precise folded shape makes it a classic protein.
+
+{/*
+SCROLLY: peptide-bond-assembly (4 steps)
+Visual layout: Crisp SVG stage using tokens.css palette (>=13px SVG text, light & dark safe). Top shows two/multiple alpha-amino acid building blocks with colour-coded -COOH (carboxyl C=O and -OH) and -NH2 groups plus side-chain badges (R1 = -H for Gly, R2 = -CH3 for Ala, R3, etc.). Bottom strip tracks live residue count (n), peptide linkage count (n - 1), and molecular class pill (Dipeptide -> Tripeptide -> ... -> Polypeptide -> Protein).
+Step 0: Glycine (H2N-CH2-COOH) and Alanine (H2N-CH(CH3)-COOH) positioned side by side; -OH of Gly carboxyl and one -H of Ala amino highlighted inside a dotted condensation halo.
+Step 1: Elimination of H2O molecule drifting upward; formation of the planar amide peptide linkage (-CO-NH-) highlighted in accent colour to yield Gly-Ala (H2N-CH2-CO-NH-CH(CH3)-COOH) with free -NH2 left end and free -COOH right end.
+Step 2: Chain elongation carousel snapping residue 3 (tripeptide, 2 peptide bonds), residue 4 (tetrapeptide, 3 bonds), residue 5 (pentapeptide, 4 bonds), and residue 6 (hexapeptide, 5 bonds), demonstrating the n - 1 linkage count.
+Step 3: Scale comparison ladder comparing short peptides (2-6), polypeptides (>10 residues), proteins (>100 residues, >10,000 u), and a spotlighted 51-residue folded Insulin badge crossing into protein territory via defined 3D conformation.
+*/}
+<Scrolly animation="peptide-bond-assembly">
+  <Step>
+    **Aligning the reactive ends:** Place glycine ($\ce{H2N-CH2-COOH}$) on the left and alanine ($\ce{H2N-CH(CH3)-COOH}$) on the right. The carboxyl $-\ce{OH}$ of glycine faces one hydrogen of alanine's $-\ce{NH2}$ group, ready to condense head to tail.
+  </Step>
+  <Step>
+    **Forging the peptide linkage:** Eliminating one $\ce{H2O}$ molecule joins glycine's carbonyl carbon directly to alanine's nitrogen through an amide $-\ce{CO-NH-}$ group. The resulting dipeptide, **glycylalanine (Gly-Ala)**, still carries a free $-\ce{NH2}$ end and a free $-\ce{COOH}$ end so the chain can keep growing.
+  </Step>
+  <Step>
+    **Counting linkages as the chain grows:** Attaching a third residue yields a tripeptide with two peptide linkages, a fourth gives a tetrapeptide with three, a fifth a pentapeptide with four, and a sixth a hexapeptide with five. Every new amino acid adds one amide link, keeping the count at $n - 1$.
+  </Step>
+  <Step>
+    **Crossing into proteins:** Once the count passes $10$ residues, the chain is a **polypeptide**. Beyond $100$ residues and $10{,}000\text{ u}$, it is normally called a **protein**, though **insulin** proves that just **$51$ amino acids** can earn protein status when they lock into a well-defined 3D conformation.
+  </Step>
+</Scrolly>
+
+## Molecular shapes: fibrous vs globular proteins
+
+Long polypeptide chains do not float around as stiff rods; they pack in space into two broad physical shapes that control whether a protein forms structural tissue or dissolves in body fluids.
+
+| Feature | Fibrous proteins | Globular proteins |
+| :--- | :--- | :--- |
+| Chain arrangement | Polypeptide chains run parallel to each other in bundles | Polypeptide chains coil and fold tightly into a compact sphere |
+| Overall shape | Long, thread-like or fibre-like | Spherical (globular) |
+| Solubility in water | Generally insoluble | Usually soluble |
+| Key stabilising forces | Interchain hydrogen bonds and disulphide ($\ce{-S-S-}$) bonds | Intramolecular H-bonds, disulphide bridges, van der Waals and electrostatic forces |
+| Typical examples | **Keratin** (hair, wool, silk) and **myosin** (muscles) | **Insulin** (hormone) and **albumins** (egg white, plasma) |
+
+Because parallel strands in **fibrous proteins** align like twisted cables held firmly together by cross-chain hydrogen bonds and covalent disulphide bridges, water molecules cannot slip between chains to pull them into solution. In **globular proteins**, by contrast, a folded spherical package presents polar surfaces outward to water while sheltering hydrophobic side chains inside, letting proteins such as insulin and albumins dissolve smoothly in aqueous biological fluids.
+
+## Four levels of protein structure
+
+To understand how a simple linear polymer becomes an enzyme, a hormone, or a muscle fibre, biochemists organise protein architecture into four nested levels (NCERT Figs. 10.1 to 10.4), each building on the level beneath it.
+
+### Primary ($1^\circ$) structure: the amino-acid sequence
+
+A protein may consist of a single polypeptide chain or several chains together. Within each chain, $\alpha$-amino acids are connected covalently in one exact, genetically programmed order. This **specific linear sequence of amino acids** is the **primary ($1^\circ$) structure** of the protein. Changing even a single residue in that order alters the primary structure and creates a **different protein** altogether.
+
+### Secondary ($2^\circ$) structure: local backbone folding
+
+Once the amino-acid sequence is assembled, the repeating $-\ce{CO-NH}-$ peptide backbone folds into regular, repeating local patterns. **Secondary ($2^\circ$) structure** is driven by **hydrogen bonding between the carbonyl oxygen ($\ce{>C=O}$) and amide hydrogen ($\ce{-NH-}$)** of peptide linkages along the backbone, giving two classic motifs:
+
+1. **$\alpha$-Helix (NCERT Fig. 10.1):** A single polypeptide chain twists into a **right-handed screw (helix)**, the most common motif allowing every backbone unit to pair up. In this coil, the $-\ce{NH-}$ group of each amino acid residue forms an **intramolecular hydrogen bond** with the $\ce{>C=O}$ group of an adjacent turn of the helix, running roughly parallel to the helical axis like vertical rungs stabilizing a spiral staircase.
+2. **$\beta$-Pleated sheet (NCERT Fig. 10.2):** Instead of coiling, polypeptide chains stretch out to **nearly maximum extension** and align side by side. **Intermolecular hydrogen bonds** bridge $-\ce{NH-}$ and $\ce{>C=O}$ groups across neighbouring strands, locking the parallel or antiparallel ribbons into an accordion-like surface resembling the **pleated folds of drapery**.
+
+### Tertiary ($3^\circ$) structure: overall 3D folding
+
+**Tertiary ($3^\circ$) structure** describes the **overall three-dimensional folding** of the entire polypeptide chain, folding $\alpha$-helices, $\beta$-pleated sheets, and connecting loops further upon themselves. This overall fold determines whether the protein takes a **fibrous** or **globular** molecular shape.
+
+While the primary structure is held together by covalent peptide bonds, four main forces cooperate to stabilise the **$2^\circ$ and $3^\circ$ structures** of proteins:
+
+- **Hydrogen bonds** (between polar backbone or side-chain groups)
+- **Disulphide linkages** ($\ce{-S-S-}$ covalent cross-links formed between cysteine side chains)
+- **van der Waals forces** (short-range attractions among closely packed nonpolar side chains)
+- **Electrostatic forces of attraction** (attractions between positively and negatively charged side chains)
+
+### Quaternary ($4^\circ$) structure: multi-subunit assembly
+
+Many functional proteins are built from **two or more separate polypeptide chains**, known as **subunits**. The **spatial arrangement of these subunits relative to one another** defines the **quaternary ($4^\circ$) structure**.
+
+NCERT Fig. 10.3 illustrates this progression schematically with coloured amino-acid beads, culminating in a four-subunit assembly containing two subunits of two distinct types. **Haemoglobin** (NCERT Fig. 10.4) is the classic biological example: four folded globular subunits (two of each type), each cradling an iron-containing **haeme group**, pack into a single cooperative oxygen carrier.
+
+{/*
+SCROLLY: protein-hierarchy-folding (5 steps)
+Visual layout: Crisp SVG architectural progression matching NCERT Figs. 10.1-10.4 using tokens.css colours (>=13px SVG text, light & dark theme safe). Top indicator tracks level pills (1° Primary -> 2° α-Helix -> 2° β-Sheet -> 3° Tertiary -> 4° Quaternary) and active bond/force badges.
+Step 0 (1° Primary, Figs. 10.3a & 10.4a): Straight chain of colour-coded amino-acid beads connected by covalent peptide linkages, with a single zoomed residue highlight showing how changing one amino acid produces a different protein.
+Step 1 (2° α-Helix, Fig. 10.1): Ribbon twisting into a right-handed helix (right-hand screw direction arrow at top axis) with atomic overlay showing vertical dashed intramolecular H-bonds between peptide -NH- and >C=O on adjacent helical turns.
+Step 2 (2° β-Pleated sheet, Fig. 10.2): Three stretched zig-zag polypeptide chains aligned side by side in pleated drapery folds, joined by horizontal dashed intermolecular C=O···H-N hydrogen bonds between neighbouring strands.
+Step 3 (3° Tertiary & 4 forces): Helices and sheets folding into a compact globular domain (next to a small fibrous parallel-bundle comparison inset), magnifying callouts for all four stabilising forces: H-bond, covalent -S-S- disulphide linkage, van der Waals contact, and +/- electrostatic attraction.
+Step 4 (4° Quaternary, Figs. 10.3 & 10.4): Four folded subunits (two blue-type and two gold-type, echoing NCERT Fig. 10.3 and haemoglobin Fig. 10.4) docking together, each holding a red haeme group pocket.
+*/}
+<Scrolly animation="protein-hierarchy-folding">
+  <Step>
+    **$1^\circ$ Primary structure (sequence):** Every amino acid sits at a fixed position along the linear chain like coloured beads on a string (NCERT Figs. 10.3 and 10.4). Covalent peptide linkages lock this order in place; replacing even one bead creates a distinct protein.
+  </Step>
+  <Step>
+    **$2^\circ$ $\alpha$-Helix (NCERT Fig. 10.1):** The backbone twists into a **right-handed screw**. Dotted intramolecular hydrogen bonds run parallel to the helix axis, linking each peptide $-\ce{NH-}$ group to a $\ce{>C=O}$ oxygen on an adjacent turn of the same chain.
+  </Step>
+  <Step>
+    **$2^\circ$ $\beta$-Pleated sheet (NCERT Fig. 10.2):** Polypeptide strands pull out to nearly full extension and align side by side. Intermolecular hydrogen bonds bridge $\ce{>C=O}$ and $-\ce{NH-}$ groups across neighbouring chains, forming folds like **pleated drapery**.
+  </Step>
+  <Step>
+    **$3^\circ$ Tertiary structure and its four forces:** Helical segments and pleated sheets fold further into a complete 3D globular or fibrous geometry. Four interactions hold these $2^\circ$ and $3^\circ$ folds together: **hydrogen bonds**, covalent **disulphide linkages** ($\ce{-S-S-}$), **van der Waals forces**, and **electrostatic attractions**.
+  </Step>
+  <Step>
+    **$4^\circ$ Quaternary structure (NCERT Figs. 10.3 and 10.4):** Separate folded polypeptide **subunits** dock against one another in a defined spatial pattern. In haemoglobin, four subunits (two of each type), each carrying a **haeme** group, assemble into one functional quaternary complex.
+  </Step>
+</Scrolly>
+
+## Denaturation of proteins (Section 10.2.4)
+
+Inside a living cell, each functional protein occupies one specific, delicately balanced three-dimensional fold and carries out a defined biological job. Such a biologically active protein in its natural 3D conformation is called a **native protein**.
+
+Because $2^\circ$, $3^\circ$, and $4^\circ$ folds rely heavily on weak hydrogen bonds and non-covalent attractions, mild shifts in the protein's environment can disturb them. Exposing a native protein to a **physical change** (such as raising temperature) or a **chemical change** (such as altering pH) disrupts the hydrogen-bonding network. Without those internal braces, **globules unfold**, **helices uncoil**, and the protein **loses its biological activity**. This unfolding process is called **denaturation**.
+
+Crucially, denaturation **destroys secondary ($2^\circ$) and tertiary ($3^\circ$) structures** (along with any quaternary subunit arrangement), **while leaving the primary ($1^\circ$) structure completely intact**. The covalent $-\ce{CO-NH-}$ peptide bonds along the backbone are far stronger than hydrogen bonds and do not hydrolyse during gentle heating or souring, so the amino-acid sequence survives unchanged even after the 3D architecture collapses.
+
+Two everyday kitchen transformations show denaturation in action:
+
+- **Coagulation of egg white on boiling (thermal denaturation):** Raw egg white is an aqueous solution of globular proteins (chiefly albumins). Boiling supplies thermal kinetic energy that breaks intramolecular hydrogen bonds; the globular chains uncoil, entangle with neighbouring unfolded chains, and coagulate into an opaque, water-insoluble white mass.
+- **Curdling of milk (pH-induced denaturation):** Bacteria naturally present in milk convert milk sugar into **lactic acid**. As lactic acid lowers the pH, protonation shifts disrupt electrostatic attractions and hydrogen bonds inside milk proteins, causing them to unfold and separate as solid curds.
+
+{/*
+SCROLLY: protein-denaturation-unfolding (4 steps)
+Visual layout: Crisp SVG unfolding stage using tokens.css colours (>=13px SVG text, light & dark safe). Left/centre displays a native globular protein (folded alpha-helix & beta-sheet ribbons held by dashed H-bonds and electrostatic bridges) inside an aqueous container with thermometer (K) and pH badge. Bottom bar always keeps a zoomed primary-sequence peptide ribbon intact (1° covalent links = 100%).
+Step 0: Native protein at 310 K, pH 7.0: compact globular fold with intact H-bonds, coiled helices, active 3D pocket glowing, and "Biological activity: 100% Active" badge.
+Step 1: Stress trigger split-view: rising flame/heat thermometer toward 373 K (boiling egg white) or dropping pH toward 4.2 with lactic acid H+ ions (curdling milk), visibly breaking dashed H-bonds and electrostatic bridges.
+Step 2: Unfolding collapse: helices uncoil and globules unravel into tangled extended strands; 2° and 3° status indicators switch to "Destroyed", and biological activity drops to "0% (Lost)".
+Step 3: Zoomed backbone & coagulation: magnifier highlights unbroken -CO-NH- covalent peptide linkages along the unravelled strand ("1° Primary structure: Intact"), while neighbouring unfolded chains tangle into an insoluble coagulated clot/curd.
+*/}
+<Scrolly animation="protein-denaturation-unfolding">
+  <Step>
+    **The native state:** At physiological temperature and neutral pH, hydrogen bonds and non-covalent forces hold the chain in a compact globular fold with intact helices and sheets. Because the 3D geometry is intact, the native protein performs its biological role at full activity.
+  </Step>
+  <Step>
+    **Heat or pH breaks the braces:** Raising temperature (as in boiling an egg) or lowering pH (as lactic acid accumulates in milk) supplies disruptive energy or extra $\ce{H+}$ ions. Delicate hydrogen bonds and electrostatic attractions snap across the folded chain.
+  </Step>
+  <Step>
+    **Unfolding and loss of activity:** Without internal hydrogen bonds, helices uncoil and compact globules unravel into loose, disordered strands. Both **$2^\circ$ and $3^\circ$ structures collapse**, erasing the active 3D shape and halting biological activity.
+  </Step>
+  <Step>
+    **Primary sequence intact, chains coagulated:** Zooming onto the unravelled strand confirms that every covalent $-\ce{CO-NH-}$ peptide bond stays intact, leaving the **$1^\circ$ primary structure untouched**. Meanwhile, exposed unfolded strands tangle into insoluble aggregates, explaining boiled egg-white coagulation and milk curdling.
+  </Step>
+</Scrolly>
+
+## Interactive protein folding and denaturation lab
+
+Experiment with how amino-acid sequence, molecular shape, temperature, and pH govern protein architecture below. Select a protein system, adjust temperature or solution pH into denaturing regimes, and toggle a single amino-acid substitution to compare **denaturation** (which destroys $2^\circ$/$3^\circ$/$4^\circ$ folds while sparing $1^\circ$ sequence) against a **primary-structure change** (which produces a different protein altogether).
+
+{/*
+Simulation spec: protein-folding-denaturation-lab
+Controls:
+  - Protein system preset pills:
+    1. "Egg-white albumin (Globular)"
+    2. "Milk protein (pH curdling)"
+    3. "Haemoglobin (4° Quaternary)"
+    4. "Keratin (Fibrous)"
+  - Temperature slider: 290 K to 380 K (marks 310 K physiological and 373 K boiling)
+  - Solution pH slider: 2.0 to 12.0 (marks pH 7.0 neutral and pH < 4.8 lactic-acid curdling zone)
+  - Action toggles: "Mutate 1 residue in 1° sequence" switch (Native vs Single amino-acid change, e.g. Gly -> Val) + "Reset to Native (310 K, pH 7.0)" button
+Chemistry / Biochemistry rules:
+  - Uses exact structural classifications, forces, and denaturation facts from src/lib/chem/ncert-c12-unit10-data.ts (NCERT_10_2_3_PROTEIN_SHAPES, NCERT_10_2_3_PROTEIN_STRUCTURES, NCERT_10_2_4_DENATURATION):
+  - Egg-white albumin (Globular, soluble when native): native ~290-335 K and pH 5.5-9.0. Heating >= 340 K (or extreme pH < 4.5 or > 9.8) disrupts H-bonds, unfolds 2°/3° helices and globules, coagulates into an insoluble white gel/solid, biological activity -> 0%, 1° primary peptide sequence stays 100% intact.
+  - Milk protein (Globular dispersion): native around neutral pH 6.2-7.8 and moderate temperature. Dropping pH <= 4.8 (simulating lactic acid produced by milk bacteria) or strong heating >= 355 K disrupts electrostatic and H-bond networks, causing unfolding and visible curdling precipitate, 2°/3° destroyed, 1° intact.
+  - Haemoglobin (4° Quaternary globular, NCERT Fig. 10.4): 4 folded subunits (2 alpha-type + 2 beta-type) each cradling a haeme group. Mildly sensitive to heat (> 328 K) or pH shift (< 5.8 or > 8.6): first weakens 4° subunit arrangement, then unfolds 2°/3° folds, dropping O2-transport activity to 0% while keeping all four 1° polypeptide chains 100% intact.
+  - Keratin (Fibrous, insoluble): parallel polypeptide chains stabilised by dense H-bonds plus covalent disulphide (-S-S-) cross-links. Remains water-insoluble in all states and resists mild heat/pH more strongly than globular albumin; extreme heat (> 360 K) or extreme pH (< 3.0 or > 11.0) perturbs H-bonds while covalent -S-S- bridges and 1° peptide links persist.
+  - Mutate 1 residue toggle: explicitly swaps one residue in the primary chain readout (e.g. Glu -> Val), keeping temperature/pH independent and flagging "Primary (1°) sequence altered -> Different protein formed!" so learners clearly separate primary sequence change from denaturation.
+Visual layout:
+  - Left/top responsive SVG stage (tokens.css light/dark safe, >=14px SVG text): dynamic macromolecular conformation view showing folded globular ribbons/alpha-helices/beta-sheets (or 4 subunits with red haeme pockets for haemoglobin; parallel cross-linked strands with -S-S- markers for keratin) smoothly uncoiling and aggregating into coagulated/curdled strands as denaturation rises, with glowing/snapping dashed H-bonds and a live temperature/pH bath gauge.
+  - Bottom structural strip inside stage: linear bead sequence (... - Gly - Ala - Cys - Glu - ...) with explicit covalent -CO-NH- links always showing 100% intact peptide bonds during denaturation, or highlighting the mutated residue when sequence mutation is toggled.
+Readouts:
+  - 4 structural level integrity bars: 1° Primary (100% Intact unless mutated), 2° Secondary (% intact H-bonded helices/sheets), 3° Tertiary (% native 3D fold), 4° Quaternary (Subunit assembly % or N/A).
+  - Molecular shape badge (Fibrous / Globular), Water solubility state (Soluble / Insoluble / Coagulated or Curdled), Biological activity %, Active stabilising forces list (H-bonds, Disulphide -S-S-, van der Waals, Electrostatic), and plain-English state summary (e.g. "Native state", "Thermal coagulation (like boiled egg white)", "Acid curdling (like lactic acid in milk)").
+*/}
+<Simulation name="protein-folding-denaturation-lab" title="Protein Architecture and Denaturation Lab" />
+
+## Check your understanding
+
+<Check
+  n={1}
+  numeric
+  answer={5}
+  tolerance={0}
+  unit="peptide linkages"
+  explanation="Each peptide linkage connects two consecutive amino acid residues, so a linear chain of n amino acids contains n - 1 peptide linkages. A hexapeptide has 6 amino acid residues and 6 - 1 = 5 peptide linkages (-CO-NH-)."
+>
+How many peptide linkages ($\ce{-CO-NH-}$) are present in one molecule of a linear hexapeptide?
+</Check>
+
+<Check
+  n={2}
+  options={[
+    "α-Helix uses intramolecular H-bonds between adjacent turns of a right-handed helix; β-pleated sheet uses intermolecular H-bonds between stretched neighbouring chains",
+    "α-Helix uses disulphide bridges between cysteine residues; β-pleated sheet uses covalent peptide bonds between chains",
+    "α-Helix is held together by intermolecular H-bonds between parallel sheets; β-pleated sheet is coiled into a left-handed screw",
+    "Both α-helix and β-pleated sheet are stabilised strictly by electrostatic forces between side-chain R groups"
+  ]}
+  answer={0}
+  explanation="Secondary structure arises from hydrogen bonding between backbone >C=O and -NH- groups of peptide bonds. In an α-helix (Fig. 10.1), the chain twists into a right-handed screw with intramolecular H-bonds linking -NH- to >C=O on an adjacent turn; in a β-pleated sheet (Fig. 10.2), nearly fully extended chains lie side by side and are joined by intermolecular H-bonds."
+>
+Which statement accurately contrasts the hydrogen-bonding pattern of an $\alpha$-helix with that of a $\beta$-pleated sheet?
+</Check>
+
+<Check
+  n={3}
+  numeric
+  answer={51}
+  tolerance={0}
+  unit="amino acids"
+  explanation="Although polypeptides typically require more than 100 amino acid residues (and molecular mass above 10,000 u) to be termed proteins, shorter chains with a well-defined protein conformation are also classified as proteins. Insulin contains 51 amino acids."
+>
+Insulin has fewer than $100$ residues yet is classified as a protein because it adopts a well-defined 3D conformation. How many amino acids does insulin contain?
+</Check>
+
+<Check
+  n={4}
+  options={[
+    "Insulin and albumins",
+    "Keratin and myosin",
+    "Haemoglobin and insulin",
+    "Albumins and haemoglobin"
+  ]}
+  answer={1}
+  explanation="Fibrous proteins consist of parallel polypeptide chains held together by hydrogen and disulphide bonds, making them generally insoluble in water. Keratin (hair, wool, silk) and myosin (muscles) are fibrous proteins, whereas insulin, albumins, and haemoglobin are globular proteins."
+>
+Which pair consists exclusively of **fibrous** proteins?
+</Check>
+
+<Check
+  n={5}
+  options={[
+    "Primary (1°) structure is destroyed while secondary (2°) and tertiary (3°) structures remain intact",
+    "Only the primary (1°) and secondary (2°) structures are destroyed",
+    "Secondary (2°) and tertiary (3°) structures are destroyed while the primary (1°) structure remains intact",
+    "All four structural levels (1°, 2°, 3°, and 4°) are hydrolysed into free α-amino acids"
+  ]}
+  answer={2}
+  explanation="Heating (as in boiling egg white) or pH changes (as in lactic-acid curdling of milk) disturb hydrogen bonds and non-covalent interactions, causing helices to uncoil and globules to unfold. Secondary and tertiary structures are destroyed and biological activity is lost, but covalent peptide linkages do not snap, leaving the primary (1°) amino-acid sequence intact."
+>
+During denaturation of a native protein, such as coagulation of egg white on boiling or curdling of milk by lactic acid, which structural levels break down and which survives?
+</Check>
+
+<KeyIdeas>
+- A **peptide linkage** ($\ce{-CO-NH-}$) is an amide bond formed with loss of $\ce{H2O}$ between the $-\ce{COOH}$ group of one $\alpha$-amino acid and the $-\ce{NH2}$ group of another; a chain of $n$ residues has $n - 1$ peptide linkages, and polypeptides above $100$ residues (mass $> 10{,}000\text{ u}$) or defined shorter folds such as **insulin** ($51$ residues) are proteins.
+- Proteins adopt two broad shapes: water-insoluble **fibrous proteins** with parallel chains linked by hydrogen and disulphide bonds (keratin, myosin), and usually water-soluble **globular proteins** with coiled spherical chains (insulin, albumins).
+- Protein structure spans four tiers: **$1^\circ$ primary** (exact linear amino-acid sequence), **$2^\circ$ secondary** ($\alpha$-helix right-handed coil and $\beta$-pleated sheet via backbone $\ce{>C=O}\cdots\ce{H-N}$ H-bonds), **$3^\circ$ tertiary** (overall 3D folding stabilised by H-bonds, disulphide linkages, van der Waals forces, and electrostatic attractions), and **$4^\circ$ quaternary** (relative arrangement of multiple polypeptide subunits, as in haemoglobin).
+- **Denaturation** occurs when heat or pH shifts disturb hydrogen bonds, uncoiling helices, unfolding globules, and destroying biological activity (as in boiling egg white or lactic-acid curdling of milk).
+- Denaturation destroys **$2^\circ$ and $3^\circ$ structures** (and $4^\circ$ subunit packing), whereas the covalent **$1^\circ$ primary sequence remains intact**.
+</KeyIdeas>

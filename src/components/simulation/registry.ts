@@ -159,6 +159,14 @@ import { AmineReactionWorkbench } from './sims/amine-reaction-workbench'
 import { AnilineEasLab } from './sims/aniline-eas-lab'
 import { DiazoniumPrepAndStabilityLab } from './sims/diazonium-prep-and-stability-lab'
 import { DiazoniumReactionWorkbench } from './sims/diazonium-reaction-workbench'
+import { MonosaccharideStructureRingLab } from './sims/monosaccharide-structure-ring-lab'
+import { CarbohydrateLinkageLab } from './sims/carbohydrate-linkage-lab'
+import { AminoAcidZwitterionLab } from './sims/amino-acid-zwitterion-lab'
+import { ProteinFoldingDenaturationLab } from './sims/protein-folding-denaturation-lab'
+import { EnzymeCatalysisLab } from './sims/enzyme-catalysis-lab'
+import { VitaminClinicDiagnostics } from './sims/vitamin-clinic-diagnostics'
+import { NucleicAcidBuilderAndDuplexLab } from './sims/nucleic-acid-builder-and-duplex-lab'
+import { EndocrineHomeostasisLab } from './sims/endocrine-homeostasis-lab'
 
 export interface SimulationProps {
   /** True when the Learner has asked the OS for reduced motion. Skip tweens and loops when set. */
@@ -332,4 +340,12 @@ export const simulations: Record<string, ComponentType<SimulationProps>> = {
   'aniline-eas-lab': AnilineEasLab,
   'diazonium-prep-and-stability-lab': DiazoniumPrepAndStabilityLab,
   'diazonium-reaction-workbench': DiazoniumReactionWorkbench,
+  'monosaccharide-structure-ring-lab': MonosaccharideStructureRingLab,
+  'carbohydrate-linkage-lab': CarbohydrateLinkageLab,
+  'amino-acid-zwitterion-lab': AminoAcidZwitterionLab,
+  'protein-folding-denaturation-lab': ProteinFoldingDenaturationLab,
+  'enzyme-catalysis-lab': EnzymeCatalysisLab,
+  'vitamin-clinic-diagnostics': VitaminClinicDiagnostics,
+  'nucleic-acid-builder-and-duplex-lab': NucleicAcidBuilderAndDuplexLab,
+  'endocrine-homeostasis-lab': EndocrineHomeostasisLab,
 }
