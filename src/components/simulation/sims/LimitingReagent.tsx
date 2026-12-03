@@ -27,6 +27,7 @@ import {
 } from './limiting-reagent-plan'
 import { clamp01 } from './limiting-reagent-plan'
 import styles from './LimitingReagent.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** Length of the whole reaction, in seconds, at normal speed. */
 const RUN_SECONDS = 3.6
@@ -183,7 +184,7 @@ export function LimitingReagent({ reducedMotion }: SimulationProps) {
 
         {/* Reaction flash in each cell that reacts */}
         {plan.cells.map((c, i) => {
-          const flash = Math.sin(Math.PI * clamp01((t - PHASE.gatherEnd) / (PHASE.consumeEnd - PHASE.gatherEnd)))
+          const flash = SMath.sin(Math.PI * clamp01((t - PHASE.gatherEnd) / (PHASE.consumeEnd - PHASE.gatherEnd)))
           if (flash <= 0.001) return null
           return (
             <circle

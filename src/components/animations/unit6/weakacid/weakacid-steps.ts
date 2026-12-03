@@ -1,4 +1,5 @@
 import { weakAcidReport, type WeakAcidReport } from '@/lib/chem/weak-acid-lab'
+import { SMath } from '@/lib/stable-math'
 
 /**
  * The weak acid used throughout Section 6.11.3: benzoic acid, C₆H₅COOH, with Ka = 6.5 × 10⁻⁵ from
@@ -53,8 +54,8 @@ export function sciText(value: number, digits = 2): string {
   if (value === 0) return '0'
   const sign = value < 0 ? '−' : ''
   const abs = Math.abs(value)
-  let exp = Math.floor(Math.log10(abs))
-  let mantissa = Number((abs / 10 ** exp).toFixed(digits))
+  let exp = Math.floor(SMath.log10(abs))
+  let mantissa = Number((abs / SMath.pow(10, exp)).toFixed(digits))
   if (mantissa >= 10) {
     mantissa = Number((mantissa / 10).toFixed(digits))
     exp += 1

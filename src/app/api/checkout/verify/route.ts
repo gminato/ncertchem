@@ -7,6 +7,7 @@ import {
   SUBSCRIPTION_CURRENCY,
   computeSubscriptionWindow,
   fetchRazorpayOrder,
+  isMissingReferralCodeColumnError,
   verifyRazorpayPaymentSignature,
 } from '@/lib/payments/razorpay'
 
@@ -150,18 +151,31 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const { starts_at, expires_at } = computeSubscriptionWindow()
-  const { data: inserted, error: insertError } = await adminClient
+  const baseRow = {
+    account_id: user.id,
+    starts_at,
+    expires_at,
+    status: 'active' as const,
+    razorpay_order_id: orderId,
+    razorpay_payment_id: paymentId,
+  }
+  const insertRow = order.referralCode ? { ...baseRow, referral_code: order.referralCode } : baseRow
+
+  let { data: inserted, error: insertError } = await adminClient
     .from('subscriptions')
-    .insert({
-      account_id: user.id,
-      starts_at,
-      expires_at,
-      status: 'active',
-      razorpay_order_id: orderId,
-      razorpay_payment_id: paymentId,
-    })
+    .insert(insertRow)
     .select('*')
     .single()
+
+  if (insertError && order.referralCode && isMissingReferralCodeColumnError(insertError)) {
+    const fallback = await adminClient
+      .from('subscriptions')
+      .insert(baseRow)
+      .select('*')
+      .single()
+    inserted = fallback.data
+    insertError = fallback.error
+  }
 
   if (insertError) {
     if (insertError.code === '23505') {

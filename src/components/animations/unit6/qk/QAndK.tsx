@@ -5,6 +5,7 @@ import { Label } from '@/components/vocab'
 import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
 import { NOCL_K } from './example'
 import { qkSteps } from './qk-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface QAndKProps {
   step: number
@@ -33,8 +34,8 @@ const TITLE = {
 export function QAndK({ step, reducedMotion }: QAndKProps) {
   const index = Math.min(STEPS.length - 1, Math.max(0, Math.round(step)))
   const current = STEPS[index]
-  const logQ = useTweenedNumber(Math.log10(current.Q), reducedMotion, 1.0)
-  const Q = 10 ** logQ
+  const logQ = useTweenedNumber(SMath.log10(current.Q), reducedMotion, 1.0)
+  const Q = SMath.pow(10, logQ)
   const m = current.mixture
 
   return (

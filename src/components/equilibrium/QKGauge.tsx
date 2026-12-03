@@ -1,5 +1,6 @@
 import React, { forwardRef, useId } from 'react'
 import { formatSci, logToPixel, netDirection, powerOfTen } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Drawing size in SVG units. Parents use it as the viewBox. */
 export const QK_GAUGE_SIZE = { width: 560, height: 180 } as const
@@ -55,8 +56,8 @@ export const QKGauge = forwardRef<SVGGElement, QKGaugeProps>(function QKGauge(
   const xK = xOf(K)
   const xQ = xOf(Q)
   const direction = netDirection(Q, K)
-  const zoneLo = xOf(10 ** -3)
-  const zoneHi = xOf(10 ** 3)
+  const zoneLo = xOf(SMath.pow(10, -3))
+  const zoneHi = xOf(SMath.pow(10, 3))
   const mid = (xK + xQ) / 2
   const tone = direction === 'net forward' ? 'var(--fwd)' : direction === 'net reverse' ? 'var(--rev)' : 'var(--fg)'
 
@@ -91,8 +92,8 @@ export const QKGauge = forwardRef<SVGGElement, QKGaugeProps>(function QKGauge(
       <line x1={AXIS.x0} x2={AXIS.x1} y1={AXIS.y} y2={AXIS.y} stroke="var(--fg-muted)" strokeWidth={1.6} />
       {tickExponents.map((e) => (
         <g key={e}>
-          <line x1={xOf(10 ** e)} x2={xOf(10 ** e)} y1={AXIS.y} y2={AXIS.y + 5} stroke="var(--fg-muted)" strokeWidth={1.2} />
-          <text x={xOf(10 ** e)} y={AXIS.y + 19} textAnchor="middle" fontSize={13} fontFamily="var(--font-sans)" fill="var(--fg-muted)" dominantBaseline="central" style={{ userSelect: 'none' }}>
+          <line x1={xOf(SMath.pow(10, e))} x2={xOf(SMath.pow(10, e))} y1={AXIS.y} y2={AXIS.y + 5} stroke="var(--fg-muted)" strokeWidth={1.2} />
+          <text x={xOf(SMath.pow(10, e))} y={AXIS.y + 19} textAnchor="middle" fontSize={13} fontFamily="var(--font-sans)" fill="var(--fg-muted)" dominantBaseline="central" style={{ userSelect: 'none' }}>
             {powerOfTen(e)}
           </text>
         </g>

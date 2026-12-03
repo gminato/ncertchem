@@ -9,6 +9,7 @@
  * Speeds scale with √T (in kelvin) through speedScale() from src/lib/chem/states.
  */
 import { speedScale, waterPhaseFractions, type PhaseFractions } from '@/lib/chem/states'
+import { SMath } from '@/lib/stable-math'
 
 export const PARTICLE_COUNT = 120
 /** Lattice columns and rows that hold the condensed phases (15 × 8 = 120). */
@@ -230,8 +231,8 @@ export function stepParticles(
         // Entering the gas: a fresh direction, with speed set by the temperature.
         const heading = random() * TWO_PI
         const speed = gasSpeed(tC, p.speedFactor)
-        p.vx = Math.cos(heading) * speed
-        p.vy = Math.sin(heading) * speed
+        p.vx = SMath.cos(heading) * speed
+        p.vy = SMath.sin(heading) * speed
       }
       p.x += (p.vx / BOX_ASPECT) * dt
       p.y += p.vy * dt
@@ -260,9 +261,9 @@ export function stepParticles(
         // Vibration about the site: amplitude and speed both grow with √T.
         p.vibPhase += VIBRATION_OMEGA * scale * dt
         const amp = VIBRATION_AMPLITUDE * scale
-        p.ou = amp * Math.cos(p.vibPhase)
-        p.ov = amp * Math.sin(p.vibPhase)
-        p.angle = p.angle + (SOLID_ANGLE - p.angle) * (1 - Math.exp(-ALIGN_RATE * dt))
+        p.ou = amp * SMath.cos(p.vibPhase)
+        p.ov = amp * SMath.sin(p.vibPhase)
+        p.angle = p.angle + (SOLID_ANGLE - p.angle) * (1 - SMath.exp(-ALIGN_RATE * dt))
         p.angle = nearestEquivalent(p.angle, SOLID_ANGLE)
       } else {
         // Liquid: sliding within a small cage around the site.
@@ -272,15 +273,15 @@ export function stepParticles(
           p.turnTimer = 0.6 + random() * 0.8
         }
         const step = WANDER_SPEED * scale * dt
-        p.ou = clamp(p.ou + Math.cos(p.wanderAngle) * step, WANDER_CAP)
-        p.ov = clamp(p.ov + Math.sin(p.wanderAngle) * step, WANDER_CAP)
+        p.ou = clamp(p.ou + SMath.cos(p.wanderAngle) * step, WANDER_CAP)
+        p.ov = clamp(p.ov + SMath.sin(p.wanderAngle) * step, WANDER_CAP)
         p.angle += p.spinSign * 0.9 * scale * dt
       }
       tx = p.site.x + p.ou * sx
       ty = p.site.y + p.ov * sy
 
       if (p.condensing) {
-        const k = 1 - Math.exp(-CONDENSE_RATE * dt)
+        const k = 1 - SMath.exp(-CONDENSE_RATE * dt)
         p.x += (tx - p.x) * k
         p.y += (ty - p.y) * k
         if (Math.hypot((tx - p.x) / sx, (ty - p.y) / sy) < 0.05) p.condensing = false

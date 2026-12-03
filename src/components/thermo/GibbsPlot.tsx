@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react'
 import { Label } from '../vocab/Label'
 import { crossoverTemperature, gibbsEnergy, spontaneousIntervals } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Drawing size in SVG units. Parents use it as the viewBox. */
 export const GIBBS_SIZE = { width: 300, height: 226 } as const
@@ -25,7 +26,7 @@ export interface GibbsPlotProps extends Omit<React.SVGAttributes<SVGGElement>, '
 /** A round step size for `range` split into about `target` intervals (1, 2, 2.5 or 5 times a power of ten). */
 function niceStep(range: number, target: number): number {
   const raw = range / target
-  const mag = Math.pow(10, Math.floor(Math.log10(raw)))
+  const mag = SMath.pow(10, Math.floor(SMath.log10(raw)))
   const f = raw / mag
   const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10
   return nice * mag

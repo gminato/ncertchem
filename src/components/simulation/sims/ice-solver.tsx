@@ -16,6 +16,7 @@ import {
 } from '@/lib/chem/ice-solver'
 import { R_J_PER_MOL_K } from '@/lib/chem/pv-work'
 import styles from './ice-solver.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const T_RANGE = { min: 250, max: 1000 }
 
@@ -31,8 +32,8 @@ function sig(value: number): string {
   if (value === 0) return '0'
   const a = Math.abs(value)
   if (a >= 0.01 && a < 1000) return value.toPrecision(3)
-  const exponent = Math.floor(Math.log10(a))
-  return `${(value / 10 ** exponent).toFixed(2)} × 10${superscript(exponent)}`
+  const exponent = Math.floor(SMath.log10(a))
+  return `${(value / SMath.pow(10, exponent)).toFixed(2)} × 10${superscript(exponent)}`
 }
 
 const SUPERSCRIPTS: Record<string, string> = {
@@ -220,7 +221,7 @@ export function IceSolver(_props: SimulationProps) {
                   onChange={(v) => setTemperatureK(v)}
                 />
                 <p className={styles.formula} data-testid="dg0">
-                  ΔG° = −RT ln {kSymbol} = −({R_J_PER_MOL_K} × {temperatureK} × {trueMinus(Math.log(k).toFixed(3))}) J mol⁻¹ ={' '}
+                  ΔG° = −RT ln {kSymbol} = −({R_J_PER_MOL_K} × {temperatureK} × {trueMinus(SMath.log(k).toFixed(3))}) J mol⁻¹ ={' '}
                   <strong>{signed(problem.deltaG0KJ)} kJ mol⁻¹</strong>
                 </p>
                 <p className={styles.note}>

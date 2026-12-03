@@ -8,6 +8,7 @@ import type { MolGraph } from '@/lib/chem/molecule-graph'
 import { ringOf } from '@/lib/chem/directing'
 import { DIRECTING_STEP_KINDS, extraRow, groupColumns, groupLabel, nitroSpecies, PHENOL, sigmaRow, type DirectingStepKind, type SigmaItem } from './directing-steps'
 import styles from './DirectingGroups.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface DirectingGroupsProps {
   step: number
@@ -230,7 +231,7 @@ function Arenium({ item, cx, cy }: { item: SigmaItem; cx: number; cy: number }) 
   const pos = new Map<number, Point>()
   for (let k = 0; k < 6; k++) {
     const t = (-90 + 60 * k) * DEG
-    pos.set(ring[(ia + k) % 6], { x: cx + SIGMA_R * Math.cos(t), y: cy + SIGMA_R * Math.sin(t) })
+    pos.set(ring[(ia + k) % 6], { x: cx + SIGMA_R * SMath.cos(t), y: cy + SIGMA_R * SMath.sin(t) })
   }
   const bondOf = (a: number, b: number) => g.bonds.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a))
   const edges: React.ReactNode[] = []
@@ -257,7 +258,7 @@ function Arenium({ item, cx, cy }: { item: SigmaItem; cx: number; cy: number }) 
   const u0 = outward(P0, C)
   const rot = (v: { x: number; y: number }, deg: number) => {
     const t = deg * DEG
-    return { x: v.x * Math.cos(t) - v.y * Math.sin(t), y: v.x * Math.sin(t) + v.y * Math.cos(t) }
+    return { x: v.x * SMath.cos(t) - v.y * SMath.sin(t), y: v.x * SMath.sin(t) + v.y * SMath.cos(t) }
   }
   const dN = rot(u0, 32)
   const dH = rot(u0, -32)

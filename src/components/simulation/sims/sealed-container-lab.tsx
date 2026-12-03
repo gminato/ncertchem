@@ -19,6 +19,7 @@ import {
   type VapourSubstance,
 } from '@/lib/chem/sealed-container'
 import styles from './sealed-container-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** Condensation constant, per second. Evaporation is kc × p*, so the box settles at p* whatever kc is. */
 const KC = 0.5
@@ -80,7 +81,7 @@ function crossingPoint(x: number, surface: number, phase: number, rising: boolea
 
 /** Integral of the crossing frequency (CROSS_RATE × p/p*) from 0 to t, so the dot phase is continuous. */
 function returnPhase(t: number): number {
-  return CROSS_RATE * (t - (1 - Math.exp(-KC * t)) / KC)
+  return CROSS_RATE * (t - (1 - SMath.exp(-KC * t)) / KC)
 }
 
 export function SealedContainerLab({ reducedMotion }: SimulationProps) {
@@ -169,7 +170,7 @@ export function SealedContainerLab({ reducedMotion }: SimulationProps) {
   const c0 = dissolvedCO2(tC, co2Bar)
   const cEq = dissolvedCO2(tC, AIR_CO2_BAR)
   const cNow = opened ? relaxToEquilibrium(c0, cEq, t, TAU_SODA) : c0
-  const pHeadspaceNow = opened ? AIR_CO2_BAR + (co2Bar - AIR_CO2_BAR) * Math.exp(-t / TAU_SODA) : co2Bar
+  const pHeadspaceNow = opened ? AIR_CO2_BAR + (co2Bar - AIR_CO2_BAR) * SMath.exp(-t / TAU_SODA) : co2Bar
   const fizz = (cNow - cEq) / (c0 - cEq)
 
   // Particles crossing: dots show the forward and reverse crossings, one pair per arrow.

@@ -12,6 +12,7 @@ import { atomPositionMap, type Molecule3DData } from './molecule-data'
 import type { LewisAtom, LewisBracket, LewisTransfer } from './LewisDiagram'
 import type { LewisBondSpec } from './lewis-geometry'
 import type { Vec3 } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 const DEG = Math.PI / 180
 
@@ -38,16 +39,16 @@ export const WATER_3D: Molecule3DData = (() => {
   return {
     atoms: [
       { id: 'O', element: 'O', position: [0, 0, 0] },
-      { id: 'H1', element: 'H', position: [-Math.sin(half), -Math.cos(half), 0] },
-      { id: 'H2', element: 'H', position: [Math.sin(half), -Math.cos(half), 0] },
+      { id: 'H1', element: 'H', position: [-SMath.sin(half), -SMath.cos(half), 0] },
+      { id: 'H2', element: 'H', position: [SMath.sin(half), -SMath.cos(half), 0] },
     ],
     bonds: [
       { a: 'O', b: 'H1', order: 1 },
       { a: 'O', b: 'H2', order: 1 },
     ],
     lonePairs: [
-      { atom: 'O', direction: [0, Math.cos(lp), Math.sin(lp)] },
-      { atom: 'O', direction: [0, Math.cos(lp), -Math.sin(lp)] },
+      { atom: 'O', direction: [0, SMath.cos(lp), SMath.sin(lp)] },
+      { atom: 'O', direction: [0, SMath.cos(lp), -SMath.sin(lp)] },
     ],
     angleArcs: [{ a: 'H1', centre: 'O', b: 'H2', label: '104.5°' }],
   }
@@ -105,7 +106,7 @@ export const SF4_VIEW: Vec3 = (() => {
   const vx = -sx / len
   const vz = -sz / len
   const a = (40 * Math.PI) / 180
-  return [vx * Math.cos(a) + vz * Math.sin(a), 0.45, -vx * Math.sin(a) + vz * Math.cos(a)]
+  return [vx * SMath.cos(a) + vz * SMath.sin(a), 0.45, -vx * SMath.sin(a) + vz * SMath.cos(a)]
 })()
 
 /** Lewis structure of CO₃²⁻ from the NCERT library, drawn at a larger scale with formal charges. */

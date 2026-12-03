@@ -1,12 +1,27 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAccount, type AccountStatus } from '@/lib/account/account'
-import { accountsConfigured } from '@/lib/account/client'
+import { accountsConfigured, getSupabase } from '@/lib/account/client'
+import {
+  fetchActiveSubscription,
+  isSubscriptionActive,
+  type SubscriptionRow,
+} from '@/lib/account/subscriptions'
+import { BRAND } from '@/lib/brand'
+import { parseReferralCode, readReferralCodeFromSearch } from '@/lib/payments/referral'
 import { GoogleSignInButton } from '@/components/account/GoogleSignInButton'
+import { ShareWithParentButton } from './ShareWithParentButton'
 import styles from './Paywall.module.css'
+
+const noSubscription = () => () => {}
+
+function readUrlReferralCode(): string | null {
+  if (typeof window === 'undefined') return null
+  return readReferralCodeFromSearch(window.location.search)
+}
 
 const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js'
 const ACTIVATION_POLL_DELAYS_MS = [1500, 3500, 6000, 10000]
@@ -136,10 +151,23 @@ type CheckoutPhase = 'idle' | 'creating' | 'open' | 'activating' | 'awaiting-ref
 export function Paywall({ sectionTitle }: PaywallProps) {
   const account = useAccount()
   const router = useRouter()
+  const referralInputId = useId()
+  const referralErrorId = useId()
   const [phase, setPhase] = useState<CheckoutPhase>('idle')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const prevStatusRef = useRef<AccountStatus>(account.status)
+  const unlockedCheckDoneRef = useRef(false)
   const pollTimersRef = useRef<number[]>([])
+
+  const urlReferralCode = useSyncExternalStore(noSubscription, readUrlReferralCode, () => null)
+  const [editedReferral, setEditedReferral] = useState<string | null>(null)
+  const [referralExpanded, setReferralExpanded] = useState<boolean | null>(null)
+  const [referralError, setReferralError] = useState<string | null>(null)
+
+  const referralValue = editedReferral !== null ? editedReferral : (urlReferralCode ?? '')
+  const isReferralOpen = referralExpanded ?? urlReferralCode !== null
+  const parsedReferral = parseReferralCode(referralValue)
+  const validReferralCode = parsedReferral.ok ? parsedReferral.code : null
 
   const clearPollTimers = () => {
     for (const timer of pollTimersRef.current) {
@@ -154,13 +182,34 @@ export function Paywall({ sectionTitle }: PaywallProps) {
     }
   }, [])
 
-  // If a Learner signs in right from this Paywall, refresh the Server Component once so an
-  // Account that already holds an active Subscription unlocks the Section immediately.
+  // If a Learner signs in right from this Paywall, or their browser refreshes a session that
+  // already holds an active Subscription after SSR rendered the Paywall, refresh once to unlock.
   useEffect(() => {
     const previous = prevStatusRef.current
     prevStatusRef.current = account.status
     if (previous === 'signed-out' && account.status === 'signed-in') {
       router.refresh()
+      return
+    }
+    if (account.status !== 'signed-in' || unlockedCheckDoneRef.current) return
+
+    const client = getSupabase()
+    if (!client) return
+
+    unlockedCheckDoneRef.current = true
+    let cancelled = false
+    void fetchActiveSubscription(client)
+      .then((sub) => {
+        if (!cancelled && sub && isSubscriptionActive(sub)) {
+          router.refresh()
+        }
+      })
+      .catch(() => {
+        // Ignore transient network errors; the Paywall remains usable.
+      })
+
+    return () => {
+      cancelled = true
     }
   }, [account.status, router])
 
@@ -184,13 +233,40 @@ export function Paywall({ sectionTitle }: PaywallProps) {
   const handleCheckout = async () => {
     if (phase === 'creating' || phase === 'open' || phase === 'activating') return
 
+    const checkedReferral = parseReferralCode(referralValue)
+    if (!checkedReferral.ok) {
+      setReferralError(checkedReferral.error)
+      return
+    }
+
+    setReferralError(null)
     setPhase('creating')
     setErrorMessage(null)
 
     try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      }
+      const client = getSupabase()
+      if (client) {
+        try {
+          const { data } = await client.auth.getSession()
+          const accessToken = data.session?.access_token
+          if (accessToken) {
+            headers.Authorization = `Bearer ${accessToken}`
+          }
+        } catch {
+          // Proceed with cookie-based auth if reading the session fails.
+        }
+      }
+
       const response = await fetch('/api/checkout/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers,
+        ...(checkedReferral.code
+          ? { body: JSON.stringify({ referralCode: checkedReferral.code }) }
+          : {}),
       })
 
       let payload: CreateOrderResponse = {}
@@ -201,6 +277,10 @@ export function Paywall({ sectionTitle }: PaywallProps) {
       }
 
       if (!response.ok) {
+        if (response.status === 409) {
+          startActivationRefresh()
+          return
+        }
         if (response.status === 503) {
           setErrorMessage(
             payload.error ??
@@ -236,7 +316,7 @@ export function Paywall({ sectionTitle }: PaywallProps) {
         amount,
         currency,
         order_id: orderId,
-        name: 'NCERTCHEM',
+        name: BRAND,
         description: '365-Day All-Access Subscription',
         prefill: {
           name: account.name ?? undefined,
@@ -260,12 +340,19 @@ export function Paywall({ sectionTitle }: PaywallProps) {
             try {
               const verifyRes = await fetch('/api/checkout/verify', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(paymentResponse),
               })
-              if (verifyRes.ok) {
-                router.refresh()
-                return
+              if (verifyRes.status === 200) {
+                const verified = (await verifyRes.json()) as {
+                  verified?: boolean
+                  subscription?: SubscriptionRow | null
+                }
+                if (verified.verified && verified.subscription && isSubscriptionActive(verified.subscription)) {
+                  startActivationRefresh()
+                  return
+                }
               }
             } catch {
               // Fall back to webhook activation polling below.
@@ -342,6 +429,64 @@ export function Paywall({ sectionTitle }: PaywallProps) {
             </p>
           )}
 
+          {isReferralOpen ? (
+            <div className={styles.referralBox}>
+              <label htmlFor={referralInputId} className={styles.referralLabel}>
+                Creator or Teacher code (optional)
+              </label>
+              <div className={styles.referralRow}>
+                <input
+                  id={referralInputId}
+                  type="text"
+                  value={referralValue}
+                  onChange={(event) => {
+                    setEditedReferral(event.target.value)
+                    if (referralError) setReferralError(null)
+                  }}
+                  placeholder="e.g. SHARMA_SIR"
+                  maxLength={32}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  disabled={isBusy}
+                  className={styles.referralInput}
+                  aria-invalid={referralError ? true : undefined}
+                  aria-describedby={referralError ? referralErrorId : undefined}
+                  data-testid="paywall-referral-input"
+                />
+                {referralValue.length > 0 && (
+                  <button
+                    type="button"
+                    className={styles.referralClear}
+                    onClick={() => {
+                      setEditedReferral('')
+                      setReferralError(null)
+                    }}
+                    disabled={isBusy}
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              {referralError && (
+                <p id={referralErrorId} role="alert" className={styles.referralError}>
+                  {referralError}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className={styles.referralToggleRow}>
+              <button
+                type="button"
+                className={styles.referralToggle}
+                onClick={() => setReferralExpanded(true)}
+                aria-expanded={false}
+              >
+                Have a creator or teacher code?
+              </button>
+            </div>
+          )}
+
           <div className={styles.ctaRow}>
             <button
               type="button"
@@ -400,13 +545,21 @@ export function Paywall({ sectionTitle }: PaywallProps) {
             </p>
           )}
 
-          <p className={styles.consentBox}>
-            <strong>For Learners under 18:</strong> Please ask a parent or guardian to review our{' '}
-            <Link href="/terms" className={styles.inlineLink}>
-              Terms
-            </Link>{' '}
-            and complete payment—for example, by scanning the UPI QR code shown in checkout.
-          </p>
+          <div className={styles.consentBox}>
+            <p className={styles.consentText}>
+              <strong>For Learners under 18:</strong> Please ask a parent or guardian to review our{' '}
+              <Link href="/terms" className={styles.inlineLink}>
+                Terms
+              </Link>{' '}
+              and complete payment—for example, by scanning the UPI QR code shown in checkout.
+            </p>
+            <div className={styles.consentActions}>
+              <ShareWithParentButton
+                sectionTitle={sectionTitle}
+                referralCode={validReferralCode}
+              />
+            </div>
+          </div>
 
           <div className={styles.links}>
             <Link href="/pricing" className={styles.link}>
@@ -414,6 +567,9 @@ export function Paywall({ sectionTitle }: PaywallProps) {
             </Link>
             <Link href="/terms" className={styles.link}>
               Terms
+            </Link>
+            <Link href="/privacy" className={styles.link}>
+              Privacy
             </Link>
           </div>
         </>
@@ -432,9 +588,19 @@ export function Paywall({ sectionTitle }: PaywallProps) {
             </p>
           )}
 
+          <div className={styles.parentShareRow}>
+            <ShareWithParentButton sectionTitle={sectionTitle} referralCode={validReferralCode} />
+          </div>
+
           <div className={styles.links}>
             <Link href="/pricing" className={styles.link}>
               See what a Subscription includes
+            </Link>
+            <Link href="/terms" className={styles.link}>
+              Terms
+            </Link>
+            <Link href="/privacy" className={styles.link}>
+              Privacy
             </Link>
           </div>
         </>

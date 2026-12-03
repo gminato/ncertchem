@@ -78,6 +78,117 @@
   color: var(--fg);
 }
 
+.referralToggleRow {
+  margin: 0 0 var(--space-3);
+}
+
+.referralToggle {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.2s var(--ease-out);
+}
+
+.referralToggle:hover {
+  color: var(--accent);
+}
+
+.referralToggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.referralBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 340px;
+  margin: 0 0 var(--space-4);
+}
+
+.referralLabel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.referralRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.referralInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.referralInput::placeholder {
+  font-family: var(--font-sans);
+  text-transform: none;
+  color: var(--fg-subtle);
+}
+
+.referralInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.referralInput:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.referralClear {
+  appearance: none;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+
+.referralClear:hover:not(:disabled) {
+  background: var(--surface-raised);
+  color: var(--fg);
+}
+
+.referralClear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.referralError {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--caution);
+}
+
 .ctaRow {
   display: flex;
   flex-wrap: wrap;
@@ -170,6 +281,9 @@
 }
 
 .consentBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   background: var(--surface-raised);
@@ -180,8 +294,26 @@
   color: var(--fg-muted);
 }
 
+.consentText {
+  margin: 0;
+}
+
 .consentBox strong {
   color: var(--fg);
+}
+
+.consentActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.parentShareRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--space-4);
 }
 
 .links {

@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 export type PiMolecule = 'ethene' | 'ethyne' | 'benzene'
 
@@ -168,14 +169,14 @@ export const PiBondOrbitals = forwardRef<SVGGElement, PiBondOrbitalsProps>(funct
   const R = 100
   const verts = Array.from({ length: 6 }, (_, k) => {
     const th = (k * 60 * Math.PI) / 180
-    return { u: R * Math.cos(th), v: R * Math.sin(th) }
+    return { u: R * SMath.cos(th), v: R * SMath.sin(th) }
   })
   const ringPath = (h: number) => {
     const steps = 96
     const parts: string[] = []
     for (let i = 0; i <= steps; i++) {
       const th = (i / steps) * Math.PI * 2
-      const p = pt(R * Math.cos(th), R * Math.sin(th), h)
+      const p = pt(R * SMath.cos(th), R * SMath.sin(th), h)
       parts.push(`${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)},${p.y.toFixed(2)}`)
     }
     return parts.join(' ') + ' Z'

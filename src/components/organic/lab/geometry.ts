@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Pure helpers for the Unit 8 organic laboratory apparatus.
  * Nothing here touches the DOM, so every function can be checked with unit tests.
@@ -113,12 +115,12 @@ export function layerOrder<T extends DensityLayer>(layers: readonly T[]): T[] {
 export function partitionTopFraction(K: number, Va: number, Vo: number, extractions: number): number {
   if (extractions <= 0) return 0
   const remain = Va / (Va + K * Vo)
-  return 1 - remain ** extractions
+  return 1 - SMath.pow(remain, extractions)
 }
 
 /** Mixing amount of the layers during a shake: 0 at rest, 1 mid-shake, 0 once settled. */
 export function mixAmount(shake: number): number {
-  return Math.sin(Math.PI * clamp01(shake))
+  return SMath.sin(Math.PI * clamp01(shake))
 }
 
 /** How far the solute has partitioned while shaking. It is complete only once settled. */

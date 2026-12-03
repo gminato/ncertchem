@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import PrivacyPage from './privacy/page'
 import TermsPage from './terms/page'
-import PricingPage from './pricing/page'
+import PricingPage, { generateMetadata as generatePricingMetadata } from './pricing/page'
 
 describe('Privacy page', () => {
   const html = renderToStaticMarkup(<PrivacyPage />)
@@ -20,6 +20,7 @@ describe('Privacy page', () => {
     expect(html).toContain('Last Section opened')
     expect(html).toContain('Subscription records')
     expect(html).toContain('Razorpay')
+    expect(html).toContain('optional creator or teacher code you choose to enter at checkout')
   })
 
   it('states what is never stored or tracked', () => {
@@ -143,9 +144,38 @@ describe('Pricing page', () => {
     expect(html).toContain('International cards')
   })
 
-  it('includes pre-payment parental consent notice for Learners under 18', () => {
+  it('includes pre-payment parental consent notice for Learners under 18 and WhatsApp share action', () => {
     expect(html).toContain('Learners under 18')
     expect(html).toContain('parent or legal guardian')
+    expect(html).toContain('Share with a parent on WhatsApp')
+    expect(html).toContain('https://wa.me/?text=')
+  })
+
+  it('publishes complete canonical, Open Graph, and Twitter metadata while preserving parent OG images', async () => {
+    const parent = Promise.resolve({
+      openGraph: { images: [{ url: 'https://ncertchem.com/opengraph-image' }] },
+    }) as unknown as Parameters<typeof generatePricingMetadata>[1]
+    const pricingMetadata = await generatePricingMetadata({}, parent)
+
+    expect(pricingMetadata.description).toContain('₹999')
+    expect(pricingMetadata.alternates?.canonical).toBe('/pricing')
+    expect(pricingMetadata.openGraph).toMatchObject({
+      url: '/pricing',
+      type: 'website',
+      locale: 'en_IN',
+      siteName: 'NCERTCHEM',
+      images: [{ url: 'https://ncertchem.com/opengraph-image' }],
+    })
+    expect(pricingMetadata.twitter).toMatchObject({
+      card: 'summary_large_image',
+      images: [{ url: 'https://ncertchem.com/opengraph-image' }],
+    })
+  })
+
+  it('reflects all 19 published Units across Class 11 and Class 12', () => {
+    expect(html).toContain('all 19 Units')
+    expect(html).not.toContain('as they publish')
+    expect(html).not.toContain('as they are published')
   })
 
   it('explains non-refundable terms with technical-failure protection and links to legal pages', () => {

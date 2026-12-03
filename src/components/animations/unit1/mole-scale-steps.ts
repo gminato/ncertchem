@@ -1,4 +1,5 @@
 import { molesToMass } from '@/lib/chem/mole'
+import { SMath } from '@/lib/stable-math'
 
 /** Number of Steps in the MoleScale Scrolly Animation. */
 export const MOLE_SCALE_STEP_COUNT = 5
@@ -66,5 +67,5 @@ export function massOfOneMole(substance: MoleSubstance): string {
 export const LOG_SCALE_DECADES = 24
 
 export function logScaleFraction(count: number): number {
-  return Math.log10(count) / LOG_SCALE_DECADES
+  return SMath.log10(count) / LOG_SCALE_DECADES
 }

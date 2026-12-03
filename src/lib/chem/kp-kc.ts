@@ -16,6 +16,7 @@ import {
   type Reaction,
   type ReactionTerm,
 } from './equilibrium'
+import { SMath } from '@/lib/stable-math'
 
 /** Phases written in an equation. Only g, aq, l and s are accepted. */
 const PHASE_SUFFIX = /\((g|aq|l|s)\)$/
@@ -129,7 +130,7 @@ export function convertEquilibriumConstant(
     throw new RangeError('Kp is defined only when a species is a gas; this equation has none')
   }
   const rt = R_BAR_L_PER_MOL_K * temperatureK
-  const factor = rt ** inspection.deltaN
+  const factor = SMath.pow(rt, inspection.deltaN)
   const output = from === 'Kc' ? kpFromKc(value, inspection.deltaN, temperatureK) : kcFromKp(value, inspection.deltaN, temperatureK)
   return {
     reaction,

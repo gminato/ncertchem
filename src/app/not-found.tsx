@@ -7,6 +7,10 @@ import styles from './not-found.module.css'
 
 export const metadata: Metadata = {
   title: pageTitle('Page not found'),
+  robots: {
+    index: false,
+    follow: false,
+  },
 }
 
 /** Shown for any address the site does not serve. It stays a real 404 and does not redirect. */

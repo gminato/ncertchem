@@ -43,25 +43,28 @@ test.describe('Syllabus Map and Unit Lock UI', () => {
       const response = await page.goto('/')
       expect(response?.status()).toBe(200)
 
-      const class11Units = page.getByRole('list', { name: 'Class 11 Units' })
-      const unitLinks = class11Units.getByRole('link')
-      const count = await unitLinks.count()
-      expect(count).toBeGreaterThan(0)
+      for (const listName of ['Class 11 Units', 'Class 12 Units'] as const) {
+        const unitList = page.getByRole('list', { name: listName })
+        const unitLinks = unitList.getByRole('link')
+        const count = await unitLinks.count()
+        expect(count).toBeGreaterThan(0)
 
-      for (let i = 0; i < count; i++) {
-        const card = unitLinks.nth(i)
-        const freeBadge = card.locator('[data-access="free"]')
-        const paidBadge = card.locator('[data-access="paid"]')
-        await expect(freeBadge).toBeVisible()
-        await expect(freeBadge).toHaveText(/\d+ Free/)
-        await expect(paidBadge).toBeVisible()
-        await expect(paidBadge).toHaveText(/\d+ Paid/)
-        await expect(paidBadge.locator('svg')).toHaveCount(1)
+        for (let i = 0; i < count; i++) {
+          const card = unitLinks.nth(i)
+          const freeBadge = card.locator('[data-access="free"]')
+          const paidBadge = card.locator('[data-access="paid"]')
+          await expect(freeBadge).toBeVisible()
+          await expect(freeBadge).toHaveText(/\d+ Free/)
+          await expect(paidBadge).toBeVisible()
+          await expect(paidBadge).toHaveText(/\d+ Paid/)
+          await expect(paidBadge.locator('svg')).toHaveCount(1)
+        }
       }
 
-      const footerPricingLink = page.getByRole('contentinfo').getByRole('link', { name: 'Pricing' })
-      await expect(footerPricingLink).toBeVisible()
-      await expect(footerPricingLink).toHaveAttribute('href', '/pricing')
+      const footer = page.getByRole('contentinfo')
+      await expect(footer.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing')
+      await expect(footer.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', '/terms')
+      await expect(footer.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy')
 
       expect(errors).toEqual([])
     })
@@ -162,6 +165,13 @@ test.describe('Server-side gating on Paid Sections', () => {
     )
     expect(html).not.toContain('A 60 kg block is taken to the Moon')
     expect(html).not.toContain('thermometer-trio')
+  })
+
+  test('Class 12 Paid Sections are also server-side gated', async ({ page }) => {
+    const response = await page.goto('/class-12/unit-10/12-10-3-enzymes')
+    expect(response?.status()).toBe(200)
+    await expect(page.getByTestId('paywall')).toBeVisible()
+    await expect(page.locator('[data-simulation]')).toHaveCount(0)
   })
 })
 

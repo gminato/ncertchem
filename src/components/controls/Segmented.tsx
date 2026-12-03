@@ -14,6 +14,7 @@ export interface SegmentedProps<T extends string> {
   options: readonly SegmentedOption<T>[]
   value: T
   onChange: (value: T) => void
+  disabled?: boolean
   className?: string
 }
 
@@ -26,17 +27,20 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  disabled = false,
   className,
 }: SegmentedProps<T>) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
 
   const select = (index: number) => {
+    if (disabled) return
     const next = options[index]
     onChange(next.value)
     buttons.current[index]?.focus()
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (disabled) return
     const last = options.length - 1
     let target: number | null = null
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
@@ -60,7 +64,12 @@ export function Segmented<T extends string>({
   )
 
   return (
-    <div role="radiogroup" aria-label={label} className={`${styles.segmented} ${className ?? ''}`}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      className={`${styles.segmented} ${className ?? ''}`}
+    >
       {options.map((option, index) => {
         const checked = option.value === value
         return (
@@ -72,9 +81,12 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={checked}
+            disabled={disabled}
             tabIndex={index === selectedIndex ? 0 : -1}
             className={styles.segment}
-            onClick={() => onChange(option.value)}
+            onClick={() => {
+              if (!disabled) onChange(option.value)
+            }}
             onKeyDown={(event) => onKeyDown(event, index)}
           >
             {option.label}

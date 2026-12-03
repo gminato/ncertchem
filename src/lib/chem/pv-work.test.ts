@@ -83,7 +83,7 @@ describe('reversible isothermal expansion (Problem 5.4, equation 5.5)', () => {
 
   it('uses R = 8.314 J mol⁻¹ K⁻¹ and base-10 log with 2.303', () => {
     const expected = -2.303 * 1 * R_J_PER_MOL_K * 298 * Math.log10(5)
-    expect(PROBLEM_5_4_REVERSIBLE_J).toBeCloseTo(expected, 9)
+    expect(PROBLEM_5_4_REVERSIBLE_J).toBeCloseTo(expected, 7) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
   })
 
   it('gives more work magnitude than the one-step irreversible expansion to the same final volume', () => {

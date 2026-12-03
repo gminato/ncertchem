@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
-import type { Metadata } from 'next'
+import type { Metadata, ResolvingMetadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import * as runtime from 'react/jsx-runtime'
@@ -15,7 +15,13 @@ import { SectionStatus } from '@/components/progress/SectionStatus'
 import { Simulation } from '@/components/simulation'
 import { findUnit } from '@/content/units'
 import { getServerEntitlement } from '@/lib/account/server'
-import { pageTitle } from '@/lib/brand'
+import { BRAND, SITE_URL } from '@/lib/brand'
+import {
+  absoluteUrl,
+  sectionMetaDescription,
+  sectionPageTitle,
+  serializeJsonLd,
+} from '@/lib/seo'
 import { parseSegment, prevNext, sectionsForUnit } from '@/lib/unit-nav'
 import styles from './section.module.css'
 
@@ -89,16 +95,46 @@ function PagerAccessBadge({ access }: { access: SectionEntry['access'] }) {
   )
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<SectionParams>
-}): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: { params: Promise<SectionParams> },
+  parent?: ResolvingMetadata
+): Promise<Metadata> {
   const section = findSection(await params)
   if (!section) return {}
+
+  const title = sectionPageTitle(section.class, section.section, section.title)
+  const url = `/class-${section.class}/unit-${section.unit}/${section.slug}`
+  const description = sectionMetaDescription({
+    cls: section.class,
+    unit: section.unit,
+    section: section.section,
+    title: section.title,
+    access: section.access,
+    summary: section.summary,
+  })
+  const previousImages = parent ? (await parent).openGraph?.images : undefined
+
   return {
-    title: pageTitle(section.title),
-    description: `Class ${section.class}, Unit ${section.unit}, Section ${section.section}: ${section.title}.`,
+    title,
+    description,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      type: 'article',
+      locale: 'en_IN',
+      siteName: BRAND,
+      url,
+      title,
+      description,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
   }
 }
 
@@ -126,9 +162,77 @@ export default async function SectionPage({
   )
   const hrefFor = (entry: SectionEntry) =>
     `/class-${entry.class}/unit-${entry.unit}/${entry.slug}`
+  const sectionUrl = absoluteUrl(hrefFor(section))
+  const unitUrl = absoluteUrl(unitHref)
+  const unitLabel = unitInfo
+    ? `Class ${section.class} Unit ${section.unit}: ${unitInfo.title}`
+    : `Class ${section.class} Unit ${section.unit}`
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: SITE_URL,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: unitLabel,
+            item: unitUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: `Section ${section.section}: ${section.title}`,
+            item: sectionUrl,
+          },
+        ],
+      },
+      {
+        '@type': 'LearningResource',
+        name: section.title,
+        headline: `Section ${section.section}: ${section.title}`,
+        description: section.summary?.trim() || `${ncertReference}: ${section.title}.`,
+        url: sectionUrl,
+        inLanguage: 'en-IN',
+        educationalLevel: `Class ${section.class}`,
+        learningResourceType: ['Interactive Animation', 'Simulation'],
+        isAccessibleForFree: !isPaid,
+        isPartOf: {
+          '@type': 'Course',
+          name: unitLabel,
+          url: unitUrl,
+        },
+        provider: {
+          '@type': 'EducationalOrganization',
+          name: BRAND,
+          url: SITE_URL,
+        },
+        ...(isPaid
+          ? {
+              hasPart: {
+                '@type': 'WebPageElement',
+                isAccessibleForFree: false,
+                cssSelector: '[data-testid="paywall"]',
+              },
+            }
+          : {}),
+      },
+    ],
+  }
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <SiteHeader />
 
       <article className={styles.article}>

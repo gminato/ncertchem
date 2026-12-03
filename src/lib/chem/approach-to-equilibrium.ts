@@ -18,6 +18,7 @@ import {
   type Reaction,
   type TimeSample,
 } from './equilibrium'
+import { SMath } from '@/lib/stable-math'
 
 /** Table 6.2 concentrations are printed in units of 10⁻² mol L⁻¹. */
 const TABLE_6_2_UNIT = 1e-2
@@ -277,7 +278,7 @@ export function ratesOf(
   kr: number,
   concentrations: Record<string, number>
 ): { forward: number; reverse: number } {
-  const power = (name: string, n: number) => Math.max(concentrations[name] ?? 0, 0) ** n
+  const power = (name: string, n: number) => SMath.pow(Math.max(concentrations[name] ?? 0, 0), n)
   let forward = kf
   for (const term of preset.reaction.reactants) forward *= power(term.species, term.coefficient)
   let reverse = kr

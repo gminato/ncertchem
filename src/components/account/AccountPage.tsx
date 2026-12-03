@@ -225,7 +225,7 @@ export function AccountPage() {
             <p className={styles.subscriptionStatus}>
               Valid until {formatSubscriptionDate(subscriptionView.subscription.expires_at)}
             </p>
-            <p className={styles.bodyText}>365-day All-Access Pass (non-recurring)</p>
+            <p className={styles.bodyText}>365-day All-Access Subscription (non-recurring)</p>
             <div className={styles.actionRow}>
               <Link href="/pricing" className={`${styles.cardCta} ${styles.cardCtaSecondary}`}>
                 View Subscription details
@@ -322,7 +322,13 @@ export function AccountPage() {
           Delete Account
         </h2>
         <p className={styles.bodyText}>
-          This deletes your Account and all its Progress, immediately and permanently. Type DELETE to confirm.
+          This deletes your Account and all its Progress, immediately and permanently
+          {subscriptionView.status === 'ready' &&
+          subscriptionView.subscription &&
+          isSubscriptionActive(subscriptionView.subscription)
+            ? ', and ends your active Subscription Entitlement'
+            : ''}
+          . Type DELETE to confirm.
         </p>
         <div className={styles.deleteForm}>
           <input

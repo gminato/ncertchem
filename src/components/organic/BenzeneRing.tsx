@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react'
 import { benzeneExoAngle, benzeneVertices, kekuleWeights, relativeLocant } from './hydrocarbon-geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Circumradius of the ring in px. */
 export const BENZENE_R = 92
@@ -81,7 +82,7 @@ export const BenzeneRing = forwardRef<SVGGElement, BenzeneRingProps>(function Be
   const exoLabel = (pos: number) => {
     const th = (benzeneExoAngle(pos) * Math.PI) / 180
     const r = R + 30
-    return { x: r * Math.cos(th), y: r * Math.sin(th), th }
+    return { x: r * SMath.cos(th), y: r * SMath.sin(th), th }
   }
 
   return (
@@ -152,13 +153,13 @@ export const BenzeneRing = forwardRef<SVGGElement, BenzeneRingProps>(function Be
           if (!text) return null
           const r = R + 24
           const th = e.th
-          const left = Math.cos(th) < -0.5
-          const right = Math.cos(th) > 0.5
+          const left = SMath.cos(th) < -0.5
+          const right = SMath.cos(th) > 0.5
           return (
             <text
               key={`n-${pos}`}
-              x={r * Math.cos(th)}
-              y={r * Math.sin(th)}
+              x={r * SMath.cos(th)}
+              y={r * SMath.sin(th)}
               textAnchor={left ? 'end' : right ? 'start' : 'middle'}
               dominantBaseline="central"
               fontSize={17}

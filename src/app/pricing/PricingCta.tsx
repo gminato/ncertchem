@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/controls/Button'
 import { GoogleSignInButton } from '@/components/account/GoogleSignInButton'
+import { ShareWithParentButton } from '@/components/paywall/ShareWithParentButton'
 import { useAccount } from '@/lib/account/account'
 import { getSupabase } from '@/lib/account/client'
 import {
@@ -12,7 +13,15 @@ import {
   type SubscriptionRow,
 } from '@/lib/account/subscriptions'
 import { BRAND } from '@/lib/brand'
+import { parseReferralCode, readReferralCodeFromSearch } from '@/lib/payments/referral'
 import styles from './pricing.module.css'
+
+const noSubscription = () => () => {}
+
+function readUrlReferralCode(): string | null {
+  if (typeof window === 'undefined') return null
+  return readReferralCodeFromSearch(window.location.search)
+}
 
 const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js'
 
@@ -117,6 +126,8 @@ function formatExpiryDate(iso: string): string {
 
 export function PricingCta() {
   const account = useAccount()
+  const referralInputId = useId()
+  const referralErrorId = useId()
   const accountKey = account.status === 'signed-in' ? (account.email ?? 'signed-in') : null
   const [loaded, setLoaded] = useState<{ key: string | null; sub: SubscriptionRow | null }>({
     key: null,
@@ -125,6 +136,16 @@ export function PricingCta() {
   const [checkoutBusy, setCheckoutBusy] = useState(false)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const urlReferralCode = useSyncExternalStore(noSubscription, readUrlReferralCode, () => null)
+  const [editedReferral, setEditedReferral] = useState<string | null>(null)
+  const [referralExpanded, setReferralExpanded] = useState<boolean | null>(null)
+  const [referralError, setReferralError] = useState<string | null>(null)
+
+  const referralValue = editedReferral !== null ? editedReferral : (urlReferralCode ?? '')
+  const isReferralOpen = referralExpanded ?? urlReferralCode !== null
+  const parsedReferral = parseReferralCode(referralValue)
+  const validReferralCode = parsedReferral.ok ? parsedReferral.code : null
 
   useEffect(() => {
     if (!accountKey) return
@@ -176,6 +197,13 @@ export function PricingCta() {
 
   const handleSubscribe = async () => {
     if (checkoutBusy) return
+    const checkedReferral = parseReferralCode(referralValue)
+    if (!checkedReferral.ok) {
+      setReferralError(checkedReferral.error)
+      return
+    }
+
+    setReferralError(null)
     setErrorMessage(null)
     setStatusMessage(null)
     setCheckoutBusy(true)
@@ -201,6 +229,9 @@ export function PricingCta() {
         method: 'POST',
         credentials: 'same-origin',
         headers,
+        ...(checkedReferral.code
+          ? { body: JSON.stringify({ referralCode: checkedReferral.code }) }
+          : {}),
       })
 
       let payload: CreateOrderPayload | null = null
@@ -305,6 +336,64 @@ export function PricingCta() {
     }
   }
 
+  const referralField = isReferralOpen ? (
+    <div className={styles.referralBox}>
+      <label htmlFor={referralInputId} className={styles.referralLabel}>
+        Creator or Teacher code (optional)
+      </label>
+      <div className={styles.referralRow}>
+        <input
+          id={referralInputId}
+          type="text"
+          value={referralValue}
+          onChange={(event) => {
+            setEditedReferral(event.target.value)
+            if (referralError) setReferralError(null)
+          }}
+          placeholder="e.g. SHARMA_SIR"
+          maxLength={32}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          disabled={checkoutBusy}
+          className={styles.referralInput}
+          aria-invalid={referralError ? true : undefined}
+          aria-describedby={referralError ? referralErrorId : undefined}
+          data-testid="referral-code-input"
+        />
+        {referralValue.length > 0 && (
+          <button
+            type="button"
+            className={styles.referralClear}
+            onClick={() => {
+              setEditedReferral('')
+              setReferralError(null)
+            }}
+            disabled={checkoutBusy}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      {referralError && (
+        <p id={referralErrorId} role="alert" className={styles.referralError}>
+          {referralError}
+        </p>
+      )}
+    </div>
+  ) : (
+    <div className={styles.referralToggleRow}>
+      <button
+        type="button"
+        className={styles.referralToggle}
+        onClick={() => setReferralExpanded(true)}
+        aria-expanded={false}
+      >
+        Have a creator or teacher code?
+      </button>
+    </div>
+  )
+
   if (account.status === 'loading') {
     return (
       <div className={styles.ctaSection} data-testid="pricing-cta">
@@ -335,7 +424,11 @@ export function PricingCta() {
         <p className={styles.ctaSubtext}>
           Your 365-day Subscription and synced Progress stay tied to your Account across all your devices.
         </p>
-        <GoogleSignInButton />
+        {referralField}
+        <div className={styles.ctaActionRow}>
+          <GoogleSignInButton />
+          <ShareWithParentButton referralCode={validReferralCode} />
+        </div>
       </div>
     )
   }
@@ -380,10 +473,12 @@ export function PricingCta() {
           {errorMessage}
         </p>
       )}
+      {referralField}
       <div className={styles.ctaActionRow}>
         <Button variant="primary" onClick={handleSubscribe} disabled={checkoutBusy}>
           {checkoutBusy ? 'Opening checkout…' : 'Unlock All Sections for ₹999/year'}
         </Button>
+        <ShareWithParentButton referralCode={validReferralCode} />
       </div>
       <p className={styles.ctaSubtext}>
         One-time payment via Razorpay (UPI QR, debit/credit cards, and international cards). If you are under 18,

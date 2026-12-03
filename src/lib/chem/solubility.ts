@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Solubility product, molar solubility, the ionic product and the common-ion effect for NCERT
  * Class 11 Unit 6 (Equilibrium), Section 6.13 (Problems 6.26 to 6.28).
@@ -82,7 +84,7 @@ export function molarSolubility(ksp: number, x: number, y: number): number {
   assertPositive('Ksp', ksp)
   assertPositiveInteger('x', x)
   assertPositiveInteger('y', y)
-  return (ksp / (x ** x * y ** y)) ** (1 / (x + y))
+  return SMath.pow((ksp / (SMath.pow(x, x) * SMath.pow(y, y))), (1 / (x + y)))
 }
 
 /**
@@ -94,7 +96,7 @@ export function kspFromSolubility(s: number, x: number, y: number): number {
   assertPositive('solubility', s)
   assertPositiveInteger('x', x)
   assertPositiveInteger('y', y)
-  return x ** x * y ** y * s ** (x + y)
+  return SMath.pow(x, x) * SMath.pow(y, y) * SMath.pow(s, (x + y))
 }
 
 /**
@@ -108,7 +110,7 @@ export function ionicProduct(cationConc: number, anionConc: number, x: number, y
   assertNonNegative('anion concentration', anionConc)
   assertPositiveInteger('x', x)
   assertPositiveInteger('y', y)
-  return cationConc ** x * anionConc ** y
+  return SMath.pow(cationConc, x) * SMath.pow(anionConc, y)
 }
 
 /**
@@ -155,7 +157,7 @@ export function solubilityWithCommonIon(
   const logRatio = (s: number): number => {
     const cation = which === 'cation' ? commonConc + x * s : x * s
     const anion = which === 'anion' ? commonConc + y * s : y * s
-    return x * Math.log(cation) + y * Math.log(anion) - Math.log(ksp)
+    return x * SMath.log(cation) + y * SMath.log(anion) - SMath.log(ksp)
   }
 
   let low = 0

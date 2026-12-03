@@ -6,6 +6,7 @@ import { deBroglieOnOrbitPm, waveClosesOnItself } from '@/lib/chem/wave-orbit'
 import { useTweenedValues } from './useTweenedValues'
 import { orbitTargets, ORBIT_STEP_COUNT } from './quantum-steps'
 import styles from './visuals.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface DeBroglieOrbitProps {
   step: number
@@ -31,9 +32,9 @@ function wavePath(radius: number, waves: number): string {
   const points: string[] = []
   for (let i = 0; i <= SAMPLES; i++) {
     const theta = (i / SAMPLES) * 2 * Math.PI
-    const rr = radius + amp * Math.cos(waves * theta)
-    const x = CENTRE.x + rr * Math.cos(theta)
-    const y = CENTRE.y + rr * Math.sin(theta)
+    const rr = radius + amp * SMath.cos(waves * theta)
+    const x = CENTRE.x + rr * SMath.cos(theta)
+    const y = CENTRE.y + rr * SMath.sin(theta)
     points.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`)
   }
   return points.join(' ')
@@ -43,12 +44,12 @@ function wavePath(radius: number, waves: number): string {
 function seamEnds(radius: number, waves: number): { start: [number, number]; end: [number, number] } {
   const amp = waveAmplitude(radius)
   const at = (theta: number, rr: number): [number, number] => [
-    CENTRE.x + rr * Math.cos(theta),
-    CENTRE.y + rr * Math.sin(theta),
+    CENTRE.x + rr * SMath.cos(theta),
+    CENTRE.y + rr * SMath.sin(theta),
   ]
   return {
-    start: at(0, radius + amp * Math.cos(0)),
-    end: at(2 * Math.PI, radius + amp * Math.cos(waves * 2 * Math.PI)),
+    start: at(0, radius + amp * SMath.cos(0)),
+    end: at(2 * Math.PI, radius + amp * SMath.cos(waves * 2 * Math.PI)),
   }
 }
 

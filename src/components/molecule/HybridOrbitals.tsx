@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react'
 import { Label } from '../vocab/Label'
 import { cameraBasis, depthOf, norm3, projectOrthographic, type Vec3 } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 export type HybridKind = 'sp' | 'sp2' | 'sp3'
 
@@ -36,15 +37,15 @@ const TETRA: Vec3[] = [
 export function hybridDirections(kind: HybridKind): LobeDirection[] {
   if (kind === 'sp') {
     return SP_ANGLES.map((deg) => ({
-      x: Math.cos((deg * Math.PI) / 180),
-      y: Math.sin((deg * Math.PI) / 180),
+      x: SMath.cos((deg * Math.PI) / 180),
+      y: SMath.sin((deg * Math.PI) / 180),
       depth: 0,
     }))
   }
   if (kind === 'sp2') {
     return SP2_ANGLES.map((deg) => ({
-      x: Math.cos((deg * Math.PI) / 180),
-      y: Math.sin((deg * Math.PI) / 180),
+      x: SMath.cos((deg * Math.PI) / 180),
+      y: SMath.sin((deg * Math.PI) / 180),
       depth: 0,
     }))
   }
@@ -106,7 +107,7 @@ export const HybridOrbitals = forwardRef<SVGGElement, { kind: HybridKind; x?: nu
 
         {/* The hybrid lobes */}
         {ordered.map((dir, i) => {
-          const angle = (Math.atan2(dir.y, dir.x) * 180) / Math.PI
+          const angle = (SMath.atan2(dir.y, dir.x) * 180) / Math.PI
           const faded = dir.depth < 0
           const opacity = faded ? 0.38 : 0.9
           const bx = CLUSTER.x + dir.x * BIG_OFFSET

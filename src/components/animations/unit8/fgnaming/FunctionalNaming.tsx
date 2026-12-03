@@ -7,6 +7,7 @@ import { priorityRank } from '@/lib/chem/functional-namer'
 import { typeset } from '@/lib/chem/functional-namer'
 import { functionalNamingSteps, type DrawnMolecule, type FgStep, type RingRow } from './fgnaming-steps'
 import styles from './FunctionalNaming.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface FunctionalNamingProps {
   step: number
@@ -112,7 +113,7 @@ const RING_R = 28
 function RingRowDrawing({ row }: { row: RingRow }) {
   const cx = RING_CX
   const cy = row.cy
-  const dir = (k: number) => ({ x: Math.cos((k * Math.PI) / 3), y: -Math.sin((k * Math.PI) / 3) })
+  const dir = (k: number) => ({ x: SMath.cos((k * Math.PI) / 3), y: -SMath.sin((k * Math.PI) / 3) })
   const vertex = (k: number) => ({ x: cx + RING_R * dir(k).x, y: cy + RING_R * dir(k).y })
   const edges = Array.from({ length: 6 }, (_, k) => k)
   const methylEnd = (() => {

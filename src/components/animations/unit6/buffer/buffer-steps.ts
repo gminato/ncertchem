@@ -13,6 +13,7 @@ import {
 } from '@/lib/chem/acid-base'
 import { NCERT_TABLE_6_6_KA } from '@/lib/chem/ncert-unit6-tables'
 import { particleLayout, type Box, type Point } from '@/components/equilibrium/geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Ka of acetic acid from NCERT Table 6.6 (1.74 × 10⁻⁵ at 298 K). */
 export function tableKa(formula: string): number {
@@ -66,7 +67,7 @@ export function bufferStepState(added: number): BufferStepState {
     added === 0 ? strongAcidPH(1e-7) : added > 0 ? strongAcidPH(concentration) : strongBasePH(concentration)
   const pHBuffer =
     added === 0
-      ? BUFFER.pKa + Math.log10(BUFFER.saltMoles / BUFFER.acidMoles)
+      ? BUFFER.pKa + SMath.log10(BUFFER.saltMoles / BUFFER.acidMoles)
       : bufferAfterAddition(BUFFER, { kind: added > 0 ? 'acid' : 'base', moles })
   return {
     added,

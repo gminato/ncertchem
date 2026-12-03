@@ -20,6 +20,7 @@ import {
   wrapTurn,
 } from '@/lib/chem/newman-rotor'
 import styles from './newman-rotor.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** Degrees per second when the back carbon turns by itself. */
 const TURN_SPEED = 30
@@ -41,7 +42,7 @@ function NewmanDial({ dihedral, onTurn, onSet }: { dihedral: number; onTurn: (de
   const aim = (e: PointerEvent<SVGSVGElement>) => {
     const box = svg.current?.getBoundingClientRect()
     if (!box) return
-    const angle = (Math.atan2(e.clientY - (box.top + box.height / 2), e.clientX - (box.left + box.width / 2)) * 180) / Math.PI
+    const angle = (SMath.atan2(e.clientY - (box.top + box.height / 2), e.clientX - (box.left + box.width / 2)) * 180) / Math.PI
     onSet(dihedralFromPointer(angle))
   }
   const onKey = (e: KeyboardEvent<SVGSVGElement>) => {

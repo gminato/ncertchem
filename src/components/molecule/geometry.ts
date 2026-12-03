@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Pure geometry for the molecule and orbital drawings. Nothing here touches the
  * DOM or three.js, so every helper can be unit tested in Node.
@@ -56,7 +58,7 @@ export function angleBetween3(a: Vec3, b: Vec3): number {
   const denom = len3(a) * len3(b)
   if (denom === 0) return 0
   const cos = Math.max(-1, Math.min(1, dot3(a, b) / denom))
-  return Math.acos(cos) / DEG
+  return SMath.acos(cos) / DEG
 }
 
 /**
@@ -130,7 +132,7 @@ export function normaliseAngle(deg: number): number {
 
 /** Direction of a 2D vector in degrees, SVG convention (0 right, -90 up). */
 export function directionDeg(dx: number, dy: number): number {
-  return Math.atan2(dy, dx) / DEG
+  return SMath.atan2(dy, dx) / DEG
 }
 
 const CANDIDATE_STEP = 5
@@ -254,14 +256,14 @@ export function angleArcPoints(
 ): Vec3[] {
   const u = norm3(sub3(a, centre))
   const v = norm3(sub3(b, centre))
-  const theta = Math.acos(Math.max(-1, Math.min(1, dot3(u, v))))
+  const theta = SMath.acos(Math.max(-1, Math.min(1, dot3(u, v))))
   if (theta < 1e-6) return [add3(centre, scale3(u, radius))]
-  const sin = Math.sin(theta)
+  const sin = SMath.sin(theta)
   const pts: Vec3[] = []
   for (let i = 0; i <= segments; i++) {
     const t = i / segments
-    const s1 = Math.sin((1 - t) * theta) / sin
-    const s2 = Math.sin(t * theta) / sin
+    const s1 = SMath.sin((1 - t) * theta) / sin
+    const s2 = SMath.sin(t * theta) / sin
     pts.push(add3(centre, scale3(add3(scale3(u, s1), scale3(v, s2)), radius)))
   }
   return pts
@@ -300,23 +302,23 @@ export function lensPolygon(
     const r = Math.min(r1, r2)
     return Array.from({ length: segments }, (_, i) => {
       const phi = (2 * Math.PI * i) / segments
-      return { x: small.x + r * Math.cos(phi), y: small.y + r * Math.sin(phi) }
+      return { x: small.x + r * SMath.cos(phi), y: small.y + r * SMath.sin(phi) }
     })
   }
   const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d)
-  const phi0 = Math.atan2(dy, dx)
-  const theta1 = Math.acos(Math.max(-1, Math.min(1, a / r1)))
-  const theta2 = Math.acos(Math.max(-1, Math.min(1, (d - a) / r2)))
+  const phi0 = SMath.atan2(dy, dx)
+  const theta1 = SMath.acos(Math.max(-1, Math.min(1, a / r1)))
+  const theta2 = SMath.acos(Math.max(-1, Math.min(1, (d - a) / r2)))
   const phi0Back = phi0 + Math.PI
 
   const pts: Vec2[] = []
   for (let i = 0; i <= segments; i++) {
     const phi = phi0 - theta1 + (2 * theta1 * i) / segments
-    pts.push({ x: c1.x + r1 * Math.cos(phi), y: c1.y + r1 * Math.sin(phi) })
+    pts.push({ x: c1.x + r1 * SMath.cos(phi), y: c1.y + r1 * SMath.sin(phi) })
   }
   for (let i = 0; i <= segments; i++) {
     const phi = phi0Back - theta2 + (2 * theta2 * i) / segments
-    pts.push({ x: c2.x + r2 * Math.cos(phi), y: c2.y + r2 * Math.sin(phi) })
+    pts.push({ x: c2.x + r2 * SMath.cos(phi), y: c2.y + r2 * SMath.sin(phi) })
   }
   return pts
 }

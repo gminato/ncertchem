@@ -33,7 +33,7 @@ describe('Le Chatelier Scrolly steps', () => {
 
   it('leaves K and the composition unchanged for argon at constant volume', () => {
     const argon = steps[3]
-    expect(argon.immediateQ).toBeCloseTo(argon.kBefore, 9)
+    expect(argon.immediateQ).toBeCloseTo(argon.kBefore, 8) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
     expect(argon.kAfter).toBe(argon.kBefore)
     expect(argon.argonMol).toBeGreaterThan(0)
   })

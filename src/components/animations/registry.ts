@@ -126,6 +126,148 @@ import { Carcinogens } from './unit9/carcinogens/Carcinogens'
 import { BenzeneStructure } from './unit9/benzene/BenzeneStructure'
 import { HuckelCount } from './unit9/benzene/HuckelCount'
 import { EasScrolly } from './unit9/eas/EasScrolly'
+import { HenryLawPiston } from './c12-unit1/solubility/HenryLawPiston'
+import { RaoultSurface } from './c12-unit1/raoult/RaoultSurface'
+import { SolutionsNineTypes } from './c12-unit1/types/SolutionsNineTypes'
+import { OsmosisMembrane } from './c12-unit1/osmosis/OsmosisMembrane'
+import { CellRunsDown } from './c12-unit2/rundown/CellRunsDown'
+import { FuelRust } from './c12-unit2/fuelrust/FuelRust'
+import { VantHoffParticles } from './c12-unit1/vanthoff/VantHoffParticles'
+import { ConcentrationScales } from './c12-unit1/concentration/ConcentrationScales'
+import { RaoultDeviations } from './c12-unit1/deviations/RaoultDeviations'
+import { ColligativePhaseShift } from './c12-unit1/colligative/ColligativePhaseShift'
+import { DBlockApplications } from './c12-unit4/applications/DBlockApplications'
+import { DaniellOpposingVoltage } from './c12-unit2/daniell/DaniellOpposingVoltage'
+import { SheMeasurement } from './c12-unit2/she/SheMeasurement'
+import { NernstConcentration } from './c12-unit2/nernst/NernstConcentration'
+import { CollisionOrientation } from './c12-unit3/collision/CollisionOrientation'
+import { ActinoidComparison } from './c12-unit4/actinoids/ActinoidComparison'
+import { HaloprepRoutes } from './c12-unit6/haloprep/HaloprepRoutes'
+import { ConductivityMeasurement } from './c12-unit2/conductance/ConductivityMeasurement'
+import { DilutionConductivity } from './c12-unit2/dilution/DilutionConductivity'
+import { ElectrolysisProducts } from './c12-unit2/products/ElectrolysisProducts'
+import { FaradayElectrolysis } from './c12-unit2/faraday/FaradayElectrolysis'
+import { BatteryCutaways } from './c12-unit2/batteries/BatteryCutaways'
+import { RateTangent } from './c12-unit3/rate/RateTangent'
+import { RateLawInitialRates } from './c12-unit3/ratelaw/RateLawInitialRates'
+import { OrderCurves } from './c12-unit3/order/OrderCurves'
+import { MechanismSteps } from './c12-unit3/molecularity/MechanismSteps'
+import { ZeroOrderSurface } from './c12-unit3/zeroorder/ZeroOrderSurface'
+import { FirstOrderPlots } from './c12-unit3/firstorder/FirstOrderPlots'
+import { CarbonHalogenBond } from './c12-unit6/cxbond/CarbonHalogenBond'
+import { DblockConfigurations } from './c12-unit4/config/DblockConfigurations'
+import { PhysicalTrends } from './c12-unit4/physical/PhysicalTrends'
+import { HalfLifeLadder } from './c12-unit3/halflife/HalfLifeLadder'
+import { PolyhaloGallery } from './c12-unit6/polyhalo/PolyhaloGallery'
+import { CatalystPathway } from './c12-unit3/catalyst/CatalystPathway'
+import { ArrheniusEnergy } from './c12-unit3/arrhenius/ArrheniusEnergy'
+import { Sn2Sn1Scrolly } from './c12-unit6/mechanisms/Sn2Sn1Scrolly'
+import { IonisationSteps } from './c12-unit4/ionisation/IonisationSteps'
+import { OxidationStateGrid } from './c12-unit4/oxstates/OxidationStateGrid'
+import { ElectrodePotentialCycle } from './c12-unit4/electrode/ElectrodePotentialCycle'
+import { SpinOnlyMoment } from './c12-unit4/magnetic/SpinOnlyMoment'
+import { DdColourScrolly } from './c12-unit4/colour/DdColourScrolly'
+import { OxoanionChemistry } from './c12-unit4/oxoanions/OxoanionChemistry'
+import { LanthanoidContraction } from './c12-unit4/lanthanoids/LanthanoidContraction'
+import { WernerCobaltAmmine } from './c12-unit5/werner/WernerCobaltAmmine'
+import { LigandDenticityGallery } from './c12-unit5/denticity/LigandDenticityGallery'
+import { CoordinationPolyhedraGallery } from './c12-unit5/polyhedra/CoordinationPolyhedraGallery'
+import { NamingAssembler } from './c12-unit5/nomenclature/NamingAssembler'
+import { IsomerFamilyTree } from './c12-unit5/isomerism/IsomerFamilyTree'
+import { GeometricalIsomerBuilder } from './c12-unit5/isomerism/GeometricalIsomerBuilder'
+import { ChiralityMirror } from './c12-unit5/isomerism/ChiralityMirror'
+import { StructuralIsomerSwaps } from './c12-unit5/isomerism/StructuralIsomerSwaps'
+import { VbtHybridisation } from './c12-unit5/vbt/VbtHybridisation'
+import { CftOctahedralSplitting } from './c12-unit5/cft/CftOctahedralSplitting'
+import { CftHighLowSpin } from './c12-unit5/cft/CftHighLowSpin'
+import { CftTetrahedralSplitting } from './c12-unit5/cft/CftTetrahedralSplitting'
+import { CftDdColour } from './c12-unit5/colour/CftDdColour'
+import { NiEnColourSeries } from './c12-unit5/ni-en/NiEnColourSeries'
+import { CftLimitations } from './c12-unit5/limitations/CftLimitations'
+import { CarbonylStructures } from './c12-unit5/carbonyls/CarbonylStructures'
+import { CarbonylSynergicBonding } from './c12-unit5/carbonyls/CarbonylSynergicBonding'
+import { CoordinationApplications } from './c12-unit5/applications/CoordinationApplications'
+import { HalideClasses } from './c12-unit6/classes/HalideClasses'
+import { HalideNaming } from './c12-unit6/naming/HalideNaming'
+import { HaloareneRoutes } from './c12-unit6/arenprep/HaloareneRoutes'
+import { HalidePhysical } from './c12-unit6/physical/HalidePhysical'
+import { NucleophileSwap } from './c12-unit6/nusub/NucleophileSwap'
+import { ChiralitySubstitution } from './c12-unit6/stereo/ChiralitySubstitution'
+import { EliminationAndMetals } from './c12-unit6/elimination/EliminationAndMetals'
+import { HaloareneReactivity } from './c12-unit6/arenes/HaloareneReactivity'
+import { AlcoholClasses } from './c12-unit7/classes/AlcoholClasses'
+import { PhenolEtherClasses } from './c12-unit7/classes/PhenolEtherClasses'
+import { AlcoholPhenolNaming } from './c12-unit7/alcohol-phenol-naming/AlcoholPhenolNaming'
+import { EtherNaming } from './c12-unit7/ether-naming/EtherNaming'
+import { FunctionalGroupStructures } from './c12-unit7/structures/FunctionalGroupStructures'
+import { AlkeneHydrationMechanisms } from './c12-unit7/alkene-hydration/AlkeneHydrationMechanisms'
+import { CarbonylReductionAndGrignard } from './c12-unit7/carbonyl-grignard/CarbonylReductionAndGrignard'
+import { PhenolPrepRoutes } from './c12-unit7/phenol-prep/PhenolPrepRoutes'
+import { CumeneCleavage } from './c12-unit7/cumene-cleavage/CumeneCleavage'
+import { AlcoholHBondBoiling } from './c12-unit7/physical/AlcoholHBondBoiling'
+import { AlcoholWaterSolubility } from './c12-unit7/physical/AlcoholWaterSolubility'
+import { AlcoholPhenolAcidity } from './c12-unit7/acidity/AlcoholPhenolAcidity'
+import { EsterificationAcetylation } from './c12-unit7/esterification/EsterificationAcetylation'
+import { EthanolDehydration } from './c12-unit7/dehydration/EthanolDehydration'
+import { AlcoholOxidation } from './c12-unit7/oxidation/AlcoholOxidation'
+import { PhenolEasControl } from './c12-unit7/phenols/PhenolEasControl'
+import { PhenolNamedRedox } from './c12-unit7/phenols/PhenolNamedRedox'
+import { MethanolSyngasRoute } from './c12-unit7/methanol/MethanolSyngasRoute'
+import { EthanolFermentationPathway } from './c12-unit7/ethanol/EthanolFermentationPathway'
+import { EtherDehydrationScrolly } from './c12-unit7/dehydration/EtherDehydrationScrolly'
+import { WilliamsonScrolly } from './c12-unit7/williamson/WilliamsonScrolly'
+import { EtherPropertiesScrolly } from './c12-unit7/properties/EtherPropertiesScrolly'
+import { EtherCleavagePathways } from './c12-unit7/ether-cleavage/EtherCleavagePathways'
+import { AnisoleResonanceEas } from './c12-unit7/anisole-eas/AnisoleResonanceEas'
+import { CarbonylRedoxScrolly } from './c12-unit8/redox/CarbonylRedoxScrolly'
+import { NucleophilicAdditionScrolly } from './c12-unit8/nucadd/NucleophilicAdditionScrolly'
+import { AcidStrengthScrolly } from './c12-unit8/acidity/AcidStrengthScrolly'
+import { CarbonylRoutesScrolly } from './c12-unit8/routes/CarbonylRoutesScrolly'
+import { AcetalScrolly } from './c12-unit8/acetal/AcetalScrolly'
+import { AromaticCarbonylScrolly } from './c12-unit8/aromprep/AromaticCarbonylScrolly'
+import { AcidRoutesScrolly } from './c12-unit8/acidprep/AcidRoutesScrolly'
+import { HvzAndRing } from './c12-unit8/hvz/HvzAndRing'
+import { CarbonylScrolly } from './c12-unit8/carbonyl/CarbonylScrolly'
+import { AldolScrolly } from './c12-unit8/aldol/AldolScrolly'
+import { CarbonylPhysicalScrolly } from './c12-unit8/physical/CarbonylPhysicalScrolly'
+import { AcidDerivativesScrolly } from './c12-unit8/cooh/AcidDerivativesScrolly'
+import { CannizzaroScrolly } from './c12-unit8/cannizzaro/CannizzaroScrolly'
+import { CarboxylGroupScrolly } from './c12-unit8/carboxyl/CarboxylGroupScrolly'
+import { AminePyramidalClassification } from './c12-unit9/s1-structure-classification/AminePyramidalClassification'
+import { AmineNomenclatureRules } from './c12-unit9/s1-nomenclature/AmineNomenclatureRules'
+import { AmineNitroAndAmmonolysis } from './c12-unit9/s2-nitro-ammonolysis/AmineNitroAndAmmonolysis'
+import { AmineCarbonChainRoutes } from './c12-unit9/s2-carbon-routes/AmineCarbonChainRoutes'
+import { AmineHBondNetwork } from './c12-unit9/s3-hbond-network/AmineHBondNetwork'
+import { AmineBpSolubilityTrends } from './c12-unit9/s3-bp-solubility/AmineBpSolubilityTrends'
+import { AmineAqueousBasicityBalance } from './c12-unit9/s4-aqueous-basicity/AmineAqueousBasicityBalance'
+import { AnilineResonanceBasicity } from './c12-unit9/s4-aniline-resonance/AnilineResonanceBasicity'
+import { AmineAlkylationAcylation } from './c12-unit9/s5-alkylation-acylation/AmineAlkylationAcylation'
+import { AmineDiagnosticTests } from './c12-unit9/s5-diagnostic-tests/AmineDiagnosticTests'
+import { AnilineBrominationProtection } from './c12-unit9/s6-eas/AnilineBrominationProtection'
+import { AnilineAcidLewisTraps } from './c12-unit9/s6-eas/AnilineAcidLewisTraps'
+import { DiazoniumResonanceStability } from './c12-unit9/s7-resonance-stability/DiazoniumResonanceStability'
+import { DiazotisationPathway } from './c12-unit9/s7-diazotisation-pathway/DiazotisationPathway'
+import { DiazoniumN2Displacement } from './c12-unit9/s8-displacement/DiazoniumN2Displacement'
+import { AzoCouplingAndSynthesis } from './c12-unit9/s8-coupling-synthesis/AzoCouplingAndSynthesis'
+import { CarbohydrateClassificationMatrix } from './c12-unit10/s1-classification/CarbohydrateClassificationMatrix'
+import { GlucoseStructureAndDl } from './c12-unit10/s1-glucose-structure/GlucoseStructureAndDl'
+import { CyclicPyranoseAndFuranose } from './c12-unit10/s1-cyclic-rings/CyclicPyranoseAndFuranose'
+import { FructoseFuranoseCyclisation } from './c12-unit10/s2-fructose/FructoseFuranoseCyclisation'
+import { DisaccharideGlycosidicLinkages } from './c12-unit10/s2-disaccharides/DisaccharideGlycosidicLinkages'
+import { PolysaccharideArchitecture } from './c12-unit10/s2-polysaccharides/PolysaccharideArchitecture'
+import { AminoAcidArchitectureAndChirality } from './c12-unit10/s3-architecture-chirality/AminoAcidArchitectureAndChirality'
+import { ZwitterionAmphotericEquilibrium } from './c12-unit10/s3-zwitterion-equilibrium/ZwitterionAmphotericEquilibrium'
+import { PeptideBondAssembly } from './c12-unit10/s4-peptide-bond/PeptideBondAssembly'
+import { ProteinHierarchyFolding } from './c12-unit10/s4-protein-hierarchy/ProteinHierarchyFolding'
+import { ProteinDenaturationUnfolding } from './c12-unit10/s4-protein-denaturation/ProteinDenaturationUnfolding'
+import { EnzymeSpecificityAndNaming } from './c12-unit10/s5-specificity-naming/EnzymeSpecificityAndNaming'
+import { EnzymeMechanismAndEa } from './c12-unit10/s5-mechanism-ea/EnzymeMechanismAndEa'
+import { VitaminSolubilityStorage } from './c12-unit10/s6-solubility-storage/VitaminSolubilityStorage'
+import { VitaminDeficiencyBodyMap } from './c12-unit10/s6-deficiency-map/VitaminDeficiencyBodyMap'
+import { NucleicAcidBuildingBlocks } from './c12-unit10/s7-building-blocks/NucleicAcidBuildingBlocks'
+import { DnaHelixAndRnaTypes } from './c12-unit10/s7-helix-rna/DnaHelixAndRnaTypes'
+import { HormoneClassesAndMessengers } from './c12-unit10/s8-hormone-classes/HormoneClassesAndMessengers'
+import { EndocrineHomeostasisPathways } from './c12-unit10/s8-endocrine-pathways/EndocrineHomeostasisPathways'
 
 /**
  * Animations available to a Scrolly Animation, keyed by the `animation` prop.
@@ -262,6 +404,148 @@ export const animations = {
   'benzene-structure': BenzeneStructure,
   'huckel-count': HuckelCount,
   'eas-mechanism': EasScrolly,
+  'henry-law-piston': HenryLawPiston,
+  'raoult-surface': RaoultSurface,
+  'solutions-nine-types': SolutionsNineTypes,
+  'osmosis-membrane': OsmosisMembrane,
+  'cell-runs-down': CellRunsDown,
+  'fuel-cell-and-rust': FuelRust,
+  'vant-hoff-particles': VantHoffParticles,
+  'concentration-scales': ConcentrationScales,
+  'raoult-deviations': RaoultDeviations,
+  'colligative-phase-shift': ColligativePhaseShift,
+  'daniell-opposing-voltage': DaniellOpposingVoltage,
+  'she-measurement': SheMeasurement,
+  'nernst-concentration': NernstConcentration,
+  'conductivity-measurement': ConductivityMeasurement,
+  'dilution-conductivity': DilutionConductivity,
+  'electrolysis-products': ElectrolysisProducts,
+  'faraday-electrolysis': FaradayElectrolysis,
+  'battery-cutaways': BatteryCutaways,
+  'rate-tangent': RateTangent,
+  'initial-rates': RateLawInitialRates,
+  'order-curves': OrderCurves,
+  'mechanism-steps': MechanismSteps,
+  'zero-order-surface': ZeroOrderSurface,
+  'first-order-plots': FirstOrderPlots,
+  'carbon-halogen-bond': CarbonHalogenBond,
+  'half-life-ladder': HalfLifeLadder,
+  'catalyst-pathway': CatalystPathway,
+  'arrhenius-energy': ArrheniusEnergy,
+  'collision-orientation': CollisionOrientation,
+  'dblock-configurations': DblockConfigurations,
+  'dblock-melting-radii': PhysicalTrends,
+  'ionisation-steps': IonisationSteps,
+  'oxidation-state-grid': OxidationStateGrid,
+  'electrode-potential-cycle': ElectrodePotentialCycle,
+  'spin-only-moment': SpinOnlyMoment,
+  'dd-colour': DdColourScrolly,
+  'oxoanion-chemistry': OxoanionChemistry,
+  'lanthanoid-contraction': LanthanoidContraction,
+  'dblock-applications': DBlockApplications,
+  'actinoid-comparison': ActinoidComparison,
+  'werner-cobalt-ammine': WernerCobaltAmmine,
+  'ligand-denticity-gallery': LigandDenticityGallery,
+  'coordination-polyhedra-gallery': CoordinationPolyhedraGallery,
+  'naming-assembler': NamingAssembler,
+  'isomer-family-tree': IsomerFamilyTree,
+  'geometrical-isomer-builder': GeometricalIsomerBuilder,
+  'chirality-mirror': ChiralityMirror,
+  'structural-isomer-swaps': StructuralIsomerSwaps,
+  'vbt-hybridisation': VbtHybridisation,
+  'cft-octahedral-splitting': CftOctahedralSplitting,
+  'cft-high-low-spin': CftHighLowSpin,
+  'cft-tetrahedral-splitting': CftTetrahedralSplitting,
+  'cft-d-d-colour': CftDdColour,
+  'ni-en-colour-series': NiEnColourSeries,
+  'cft-limitations': CftLimitations,
+  'carbonyl-structures': CarbonylStructures,
+  'carbonyl-synergic-bonding': CarbonylSynergicBonding,
+  'coordination-applications': CoordinationApplications,
+  'halide-classes': HalideClasses,
+  'halide-naming': HalideNaming,
+  'haloalkane-routes': HaloprepRoutes,
+  'haloarene-routes': HaloareneRoutes,
+  'halide-physical': HalidePhysical,
+  'nucleophile-swap': NucleophileSwap,
+  'sn2-sn1': Sn2Sn1Scrolly,
+  'chirality-and-substitution': ChiralitySubstitution,
+  'elimination-and-metals': EliminationAndMetals,
+  'haloarene-reactivity': HaloareneReactivity,
+  'polyhalo-gallery': PolyhaloGallery,
+  'alcohol-classes': AlcoholClasses,
+  'phenol-ether-classes': PhenolEtherClasses,
+  'alcohol-phenol-naming': AlcoholPhenolNaming,
+  'ether-naming': EtherNaming,
+  'functional-group-structures': FunctionalGroupStructures,
+  'alkene-hydration-mechanisms': AlkeneHydrationMechanisms,
+  'carbonyl-reduction-and-grignard': CarbonylReductionAndGrignard,
+  'phenol-prep-routes': PhenolPrepRoutes,
+  'cumene-hydroperoxide-cleavage': CumeneCleavage,
+  'alcohol-hbond-boiling': AlcoholHBondBoiling,
+  'alcohol-water-solubility': AlcoholWaterSolubility,
+  'alcohol-phenol-acidity': AlcoholPhenolAcidity,
+  'esterification-acetylation': EsterificationAcetylation,
+  'ethanol-dehydration-mechanism': EthanolDehydration,
+  'alcohol-oxidation-pathways': AlcoholOxidation,
+  'phenol-eas-control': PhenolEasControl,
+  'phenol-named-redox': PhenolNamedRedox,
+  'methanol-syngas-route': MethanolSyngasRoute,
+  'ethanol-fermentation-pathway': EthanolFermentationPathway,
+  'ether-dehydration-vs-alkene': EtherDehydrationScrolly,
+  'williamson-sn2-vs-e2': WilliamsonScrolly,
+  'ether-hbond-boiling-miscibility': EtherPropertiesScrolly,
+  'ether-cleavage-pathways': EtherCleavagePathways,
+  'anisole-resonance-eas': AnisoleResonanceEas,
+  'carbonyl-redox': CarbonylRedoxScrolly,
+  'nucleophilic-addition': NucleophilicAdditionScrolly,
+  'acid-strength': AcidStrengthScrolly,
+  'carbonyl-routes': CarbonylRoutesScrolly,
+  'acetal-and-imine': AcetalScrolly,
+  'aromatic-carbonyl-routes': AromaticCarbonylScrolly,
+  'acid-routes': AcidRoutesScrolly,
+  'hvz-and-ring': HvzAndRing,
+  'carbonyl-group': CarbonylScrolly,
+  'aldol': AldolScrolly,
+  'carbonyl-physical': CarbonylPhysicalScrolly,
+  'acid-derivatives': AcidDerivativesScrolly,
+  'cannizzaro-and-ring': CannizzaroScrolly,
+  'carboxyl-group': CarboxylGroupScrolly,
+  'amine-pyramidal-classification': AminePyramidalClassification,
+  'amine-nomenclature-rules': AmineNomenclatureRules,
+  'amine-nitro-and-ammonolysis': AmineNitroAndAmmonolysis,
+  'amine-carbon-chain-routes': AmineCarbonChainRoutes,
+  'amine-hbond-network': AmineHBondNetwork,
+  'amine-bp-solubility-trends': AmineBpSolubilityTrends,
+  'amine-aqueous-basicity-balance': AmineAqueousBasicityBalance,
+  'aniline-resonance-basicity': AnilineResonanceBasicity,
+  'amine-alkylation-acylation': AmineAlkylationAcylation,
+  'amine-diagnostic-tests': AmineDiagnosticTests,
+  'aniline-bromination-protection': AnilineBrominationProtection,
+  'aniline-acid-lewis-traps': AnilineAcidLewisTraps,
+  'diazonium-resonance-stability': DiazoniumResonanceStability,
+  'diazotisation-pathway': DiazotisationPathway,
+  'diazonium-n2-displacement': DiazoniumN2Displacement,
+  'azo-coupling-and-synthesis': AzoCouplingAndSynthesis,
+  'carbohydrate-classification-matrix': CarbohydrateClassificationMatrix,
+  'glucose-structure-and-dl': GlucoseStructureAndDl,
+  'cyclic-pyranose-and-furanose': CyclicPyranoseAndFuranose,
+  'fructose-furanose-cyclisation': FructoseFuranoseCyclisation,
+  'disaccharide-glycosidic-linkages': DisaccharideGlycosidicLinkages,
+  'polysaccharide-architecture': PolysaccharideArchitecture,
+  'amino-acid-architecture-and-chirality': AminoAcidArchitectureAndChirality,
+  'zwitterion-amphoteric-equilibrium': ZwitterionAmphotericEquilibrium,
+  'peptide-bond-assembly': PeptideBondAssembly,
+  'protein-hierarchy-folding': ProteinHierarchyFolding,
+  'protein-denaturation-unfolding': ProteinDenaturationUnfolding,
+  'enzyme-specificity-and-naming': EnzymeSpecificityAndNaming,
+  'enzyme-mechanism-and-ea': EnzymeMechanismAndEa,
+  'vitamin-solubility-storage': VitaminSolubilityStorage,
+  'vitamin-deficiency-body-map': VitaminDeficiencyBodyMap,
+  'nucleic-acid-building-blocks': NucleicAcidBuildingBlocks,
+  'dna-helix-and-rna-types': DnaHelixAndRnaTypes,
+  'hormone-classes-and-messengers': HormoneClassesAndMessengers,
+  'endocrine-homeostasis-pathways': EndocrineHomeostasisPathways,
 } as const
 
 export type AnimationName = keyof typeof animations

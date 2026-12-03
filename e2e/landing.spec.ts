@@ -31,26 +31,56 @@ test.describe('Home page', () => {
     await expect(page.getByRole('contentinfo')).toContainText('not affiliated with or endorsed by NCERT')
   })
 
-  test('the Syllabus Map links every Class 11 Unit and lists Class 12 as being written', async ({ page }) => {
+  test('the Syllabus Map links every Class 11 Unit and all ten Class 12 Units', async ({ page }) => {
     await page.goto('/')
     const class11 = page.getByRole('list', { name: 'Class 11 Units' })
     const hrefs = await class11.getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('href')))
     expect(hrefs).toEqual(Array.from({ length: 9 }, (_, i) => `/class-11/unit-${i + 1}`))
+    await expect(class11.locator('a > svg[viewBox="0 0 64 64"]')).toHaveCount(9)
     await expect(class11.getByRole('link', { name: /Unit 9\s*Hydrocarbons/ })).toContainText('15 Sections')
 
-    const class12 = page.getByRole('list', { name: 'Class 12 Units that are being written' })
-    await expect(class12.getByRole('listitem')).toHaveCount(10)
-    await expect(class12.getByRole('link')).toHaveCount(0)
-    await expect(class12).toContainText('Biomolecules')
+    const class12Live = page.getByRole('list', { name: 'Class 12 Units' })
+    await expect(class12Live.getByRole('link')).toHaveCount(10)
+    await expect(class12Live.locator('a > svg[viewBox="0 0 64 64"]')).toHaveCount(10)
+    await expect(class12Live.getByRole('link', { name: /Unit 1\s*Solutions/ })).toHaveAttribute('href', '/class-12/unit-1')
+    await expect(class12Live.getByRole('link', { name: /Unit 1\s*Solutions/ })).toContainText('8 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 2\s*Electrochemistry/ })).toHaveAttribute('href', '/class-12/unit-2')
+    await expect(class12Live.getByRole('link', { name: /Unit 2\s*Electrochemistry/ })).toContainText('10 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 3\s*Chemical Kinetics/ })).toHaveAttribute('href', '/class-12/unit-3')
+    await expect(class12Live.getByRole('link', { name: /Unit 3\s*Chemical Kinetics/ })).toContainText('10 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 4\s*The d- and f-Block Elements/ })).toHaveAttribute('href', '/class-12/unit-4')
+    await expect(class12Live.getByRole('link', { name: /Unit 4\s*The d- and f-Block Elements/ })).toContainText('11 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 5\s*Coordination Compounds/ })).toHaveAttribute('href', '/class-12/unit-5')
+    await expect(class12Live.getByRole('link', { name: /Unit 5\s*Coordination Compounds/ })).toContainText('9 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 6\s*Haloalkanes and Haloarenes/ })).toHaveAttribute('href', '/class-12/unit-6')
+    await expect(class12Live.getByRole('link', { name: /Unit 6\s*Haloalkanes and Haloarenes/ })).toContainText('12 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 7\s*Alcohols, Phenols and Ethers/ })).toHaveAttribute('href', '/class-12/unit-7')
+    await expect(class12Live.getByRole('link', { name: /Unit 7\s*Alcohols, Phenols and Ethers/ })).toContainText('12 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 8\s*Aldehydes, Ketones and Carboxylic Acids/ })).toHaveAttribute('href', '/class-12/unit-8')
+    await expect(class12Live.getByRole('link', { name: /Unit 8\s*Aldehydes, Ketones and Carboxylic Acids/ })).toContainText('14 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 9\s*Amines/ })).toHaveAttribute('href', '/class-12/unit-9')
+    await expect(class12Live.getByRole('link', { name: /Unit 9\s*Amines/ })).toContainText('8 Sections')
+    await expect(class12Live.getByRole('link', { name: /Unit 10\s*Biomolecules/ })).toHaveAttribute('href', '/class-12/unit-10')
+    await expect(class12Live.getByRole('link', { name: /Unit 10\s*Biomolecules/ })).toContainText('8 Sections')
+
+    await expect(page.getByText('All 10 Units are ready')).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Class 12 Units that are being written' })).toHaveCount(0)
   })
 
   test('the Section count in the stats is the sum of the Unit cards', async ({ page }) => {
     await page.goto('/')
-    const metas = await page
+    const class11Metas = await page
       .getByRole('list', { name: 'Class 11 Units' })
       .getByRole('link')
       .evaluateAll((els) => els.map((el) => el.textContent ?? ''))
-    const total = metas.reduce((sum, text) => sum + Number(/(\d+) Sections?/.exec(text)?.[1] ?? 0), 0)
+    const class12Metas = await page
+      .getByRole('list', { name: 'Class 12 Units' })
+      .getByRole('link')
+      .evaluateAll((els) => els.map((el) => el.textContent ?? ''))
+    const total = [...class11Metas, ...class12Metas].reduce(
+      (sum, text) => sum + Number(/(\d+) Sections?/.exec(text)?.[1] ?? 0),
+      0
+    )
     expect(total).toBeGreaterThan(0)
     const stat = page.locator('dl > div', { hasText: /^Sections/ })
     await expect(stat.locator('dd')).toHaveText(String(total))
@@ -146,7 +176,11 @@ test.describe('Home page', () => {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth
         )
         expect(overflow, `sideways scroll at ${width}px`).toBe(0)
-        await page.screenshot({ path: path.join(SCREEN_DIR, `landing-${name}-${scheme}.png`), fullPage: true })
+        await page.screenshot({
+          path: path.join(SCREEN_DIR, `landing-${name}-${scheme}.png`),
+          fullPage: true,
+          caret: 'initial',
+        })
       }
 
       expect(errors).toEqual([])
@@ -157,11 +191,11 @@ test.describe('Home page', () => {
 test.describe('Brand on the inner pages', () => {
   test('a Unit page and a Section page carry the brand in the header and the title', async ({ page }) => {
     await page.goto('/class-11/unit-2')
-    await expect(page).toHaveTitle('Structure of Atom · NCERTCHEM')
+    await expect(page).toHaveTitle('Structure of Atom (Class 11 Unit 2) · NCERTCHEM')
     await expect(page.getByRole('banner').first().getByRole('link', { name: 'NCERTCHEM' })).toHaveAttribute('href', '/')
 
     await page.goto('/class-11/unit-2/2-4-bohr-model')
-    await expect(page).toHaveTitle("Bohr's Model for Hydrogen Atom · NCERTCHEM")
+    await expect(page).toHaveTitle("Bohr's Model for Hydrogen Atom (Class 11 §2.4) · NCERTCHEM")
     await page.getByRole('banner').first().getByRole('link', { name: 'NCERTCHEM' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('See the chemistry your textbook describes.')

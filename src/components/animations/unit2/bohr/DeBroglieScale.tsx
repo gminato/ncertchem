@@ -6,6 +6,7 @@ import { PowerOfTen, Scientific, Sup, splitScientific } from './notation'
 import { useTweenedValues } from './useTweenedValues'
 import { BALL_WAVELENGTH_M, ELECTRON_WAVELENGTH_M, scaleRatio, scaleTargets } from './quantum-steps'
 import styles from './visuals.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface DeBroglieScaleProps {
   step: number
@@ -22,9 +23,9 @@ const TICK_EXPONENTS = [-36, -28, -20, -12]
 const xForExp = (exp: number) =>
   RULER.left + ((exp - RULER.minExp) / (RULER.maxExp - RULER.minExp)) * (RULER.right - RULER.left)
 
-const BALL_X = xForExp(Math.log10(BALL_WAVELENGTH_M))
-const ELECTRON_X = xForExp(Math.log10(ELECTRON_WAVELENGTH_M))
-const BOHR_X = xForExp(Math.log10(BOHR_RADIUS_PM * 1e-12))
+const BALL_X = xForExp(SMath.log10(BALL_WAVELENGTH_M))
+const ELECTRON_X = xForExp(SMath.log10(ELECTRON_WAVELENGTH_M))
+const BOHR_X = xForExp(SMath.log10(BOHR_RADIUS_PM * 1e-12))
 
 const ballSci = splitScientific(BALL_WAVELENGTH_M)
 const electronSci = splitScientific(ELECTRON_WAVELENGTH_M)

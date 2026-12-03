@@ -1,6 +1,7 @@
 'use client'
 
 import { forwardRef, type SVGAttributes } from 'react'
+import { SMath } from '@/lib/stable-math'
 
 /** Drawing size in SVG units, for a vessel of 0.5 L to 2 L. */
 export const PISTON_VESSEL_SIZE = { width: 200, height: 244 } as const
@@ -76,7 +77,7 @@ export const PistonVessel = forwardRef<SVGGElement, PistonVesselProps>(function 
   const top = BASE - height
   const width = RIGHT - LEFT
   const counts = liquid ? [] : dotCounts(species, volume)
-  const tintAlpha = (t: { concentration: number; half: number }) => 0.85 * (1 - Math.exp(-t.concentration / t.half))
+  const tintAlpha = (t: { concentration: number; half: number }) => 0.85 * (1 - SMath.exp(-t.concentration / t.half))
 
   let cellIndex = 0
   const dots: Array<{ key: string; cx: number; cy: number; colour: string }> = []

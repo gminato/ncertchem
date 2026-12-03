@@ -10,6 +10,7 @@
  */
 
 import { radialR, orbitalName } from './hydrogen-orbitals'
+import { SMath } from '@/lib/stable-math'
 
 /** Step of the tabulated radial function R_nl(r), in a₀. */
 const RADIAL_STEP = 0.01
@@ -88,9 +89,9 @@ function angularFunction(l: number, m: number): (cosT: number, sinT: number, phi
     return (cosT) => norm * evaluatePolynomial(poly, cosT)
   }
   if (m > 0) {
-    return (cosT, sinT, phi) => norm * sinT ** absM * evaluatePolynomial(poly, cosT) * Math.cos(absM * phi)
+    return (cosT, sinT, phi) => norm * SMath.pow(sinT, absM) * evaluatePolynomial(poly, cosT) * SMath.cos(absM * phi)
   }
-  return (cosT, sinT, phi) => norm * sinT ** absM * evaluatePolynomial(poly, cosT) * Math.sin(absM * phi)
+  return (cosT, sinT, phi) => norm * SMath.pow(sinT, absM) * evaluatePolynomial(poly, cosT) * SMath.sin(absM * phi)
 }
 
 /**
@@ -187,7 +188,7 @@ export function orbitalValueFn(n: number, l: number, m: number): OrbitalValueFn 
     if (r === 0) return l === 0 ? table[0] * angular(1, 0, 0) : 0
     const cosT = z / r
     const sinT = Math.sqrt(rho2) / r
-    const phi = Math.atan2(y, x)
+    const phi = SMath.atan2(y, x)
     return radialAt(table, r) * angular(cosT, sinT, phi)
   }
 }
@@ -269,7 +270,7 @@ export function sampleOrbitalGrid(
  */
 export function boundaryThreshold(grid: OrbitalGrid, fraction = 0.9): number {
   if (!(fraction > 0 && fraction < 1)) throw new RangeError(`fraction must be between 0 and 1 (received ${fraction})`)
-  const dV = grid.step ** 3
+  const dV = SMath.pow(grid.step, 3)
   const density = Float64Array.from(grid.psi, (v) => v * v)
   let total = 0
   for (const rho of density) total += rho * dV

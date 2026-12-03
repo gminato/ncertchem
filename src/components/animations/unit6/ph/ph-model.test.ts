@@ -59,7 +59,8 @@ describe('pH model (Section 6.11.1 and 6.11.2)', () => {
   it('a strong base at 10⁻⁴ M has pH 10 and [OH⁻] = 1.0 × 10⁻⁴ mol L⁻¹', () => {
     const f = strongBaseFrame(1e-4)
     expect(f.pH).toBeCloseTo(10, 6)
-    expect(Math.abs(f.oh / 1e-4 - 1)).toBeLessThan(1e-6)
+    // Water's own ionisation adds about Kw / 1e-4 = 1e-10 M, a relative 1e-6, so the bound sits just above that.
+    expect(Math.abs(f.oh / 1e-4 - 1)).toBeLessThan(2e-6)
   })
 
   it('the explorer exponents are ten factors of ten from 10⁰ to 10⁻⁹', () => {

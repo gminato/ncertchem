@@ -1,11 +1,41 @@
-import type { Metadata } from 'next'
+import type { Metadata, ResolvingMetadata } from 'next'
 import Link from 'next/link'
 import { SiteHeader } from '@/components/ui/SiteHeader'
 import { BRAND, pageTitle } from '@/lib/brand'
 import styles from '@/app/legal.module.css'
 
-export const metadata: Metadata = {
-  title: pageTitle('Privacy Policy'),
+const PRIVACY_TITLE = pageTitle('Privacy Policy')
+const PRIVACY_DESCRIPTION =
+  'NCERTCHEM Privacy Policy: private Progress sync, minimal data storage, Razorpay payment handling, under-18 parental notice, and instant Account deletion.'
+
+export async function generateMetadata(
+  _props: Record<string, never>,
+  parent?: ResolvingMetadata
+): Promise<Metadata> {
+  const previousImages = parent ? (await parent).openGraph?.images : undefined
+
+  return {
+    title: PRIVACY_TITLE,
+    description: PRIVACY_DESCRIPTION,
+    alternates: {
+      canonical: '/privacy',
+    },
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      siteName: BRAND,
+      url: '/privacy',
+      title: PRIVACY_TITLE,
+      description: PRIVACY_DESCRIPTION,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: PRIVACY_TITLE,
+      description: PRIVACY_DESCRIPTION,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+  }
 }
 
 export default function PrivacyPage() {
@@ -19,7 +49,7 @@ export default function PrivacyPage() {
             <div className={styles.titleRow}>
               <h1 className={styles.title}>Privacy Policy</h1>
             </div>
-            <p className={styles.updatedDate}>Last updated: November 20, 2026</p>
+            <p className={styles.updatedDate}>Last updated: December 3, 2026</p>
             <p className={styles.lede}>
               {BRAND} is an interactive learning site for Class 11 and 12 chemistry. We keep your learning private,
               collect only what is needed to sync your Progress across devices, and never track you across the web.
@@ -65,8 +95,9 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Subscription records (if you subscribe):</strong> Your Subscription start and expiry dates,
-                  status, and Razorpay order and payment reference IDs, used solely to verify access to Paid Sections
-                  and resolve billing or technical-failure requests.
+                  status, and Razorpay order and payment reference IDs (and any optional creator or teacher code you
+                  choose to enter at checkout), used solely to verify access to Paid Sections, attribute optional
+                  creator or teacher codes, and resolve billing or technical-failure requests.
                 </li>
               </ul>
             </section>
@@ -103,7 +134,8 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Advertising or third-party tracking:</strong> We do not sell your personal data, run
-                  third-party advertisements, or track your browsing activity across other sites.
+                  third-party advertisements, or track your browsing activity across other sites. We collect only
+                  anonymous, cookieless aggregate page-view metrics to keep the site fast and reliable.
                 </li>
               </ul>
             </section>

@@ -1,6 +1,7 @@
 import { predictDirection, solveIce, type Direction, type Reaction } from '@/lib/chem/equilibrium'
 import { R_J_PER_MOL_K } from '@/lib/chem/pv-work'
 import { kFromStandardGibbs } from '@/lib/chem/spontaneity'
+import { SMath } from '@/lib/stable-math'
 
 /** A one-step model, A ⇌ B, with one mole of A at the start in an ideal mixture. */
 export const AB_REACTION: Reaction = {
@@ -25,8 +26,8 @@ const RT_KJ = (R_J_PER_MOL_K * AB_TEMPERATURE_K) / 1000
  * the minimum sits where ΔG = 0, which is equilibrium (Section 6.7).
  */
 export function gibbsAt(xi: number): number {
-  const a = xi > 0 ? xi * Math.log(xi) : 0
-  const b = xi < 1 ? (1 - xi) * Math.log(1 - xi) : 0
+  const a = xi > 0 ? xi * SMath.log(xi) : 0
+  const b = xi < 1 ? (1 - xi) * SMath.log(1 - xi) : 0
   return AB_DELTA_G0_KJ * xi + RT_KJ * (a + b)
 }
 
@@ -73,7 +74,7 @@ export function gqSteps(): GqStep[] {
     return {
       xi: p.xi,
       Q,
-      deltaG: AB_DELTA_G0_KJ + RT_KJ * Math.log(Q),
+      deltaG: AB_DELTA_G0_KJ + RT_KJ * SMath.log(Q),
       direction: predictDirection(Q, k),
       title: p.title,
     }

@@ -87,10 +87,206 @@ test.describe('Unit navigation', () => {
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Unit 2')
   })
 
-  test('a Unit with no Sections yet shows a calm empty state', async ({ page }) => {
+  test('Class 12 Unit 10 lists its eight Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-10')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Biomolecules')
+    const links = page.locator('a[href^="/class-12/unit-10/"]')
+    await expect(links).toHaveCount(8)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-10-1-carbohydrates-and-glucose',
+      '12-10-1-2-fructose-disaccharides-and-polysaccharides',
+      '12-10-2-1-amino-acids',
+      '12-10-2-3-structure-and-denaturation-of-proteins',
+      '12-10-3-enzymes',
+      '12-10-4-vitamins',
+      '12-10-5-nucleic-acids',
+      '12-10-6-hormones',
+    ])
+  })
+
+  test('Class 12 Unit 9 lists its eight Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-9')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Amines')
+    const links = page.locator('a[href^="/class-12/unit-9/"]')
+    await expect(links).toHaveCount(8)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-9-1-structure-classification-and-nomenclature',
+      '12-9-4-preparation-of-amines',
+      '12-9-5-physical-properties',
+      '12-9-6-1-basic-character-of-amines',
+      '12-9-6-2-reactions-of-amines',
+      '12-9-6-7-electrophilic-substitution',
+      '12-9-7-diazonium-salts-and-stability',
+      '12-9-9-reactions-of-diazonium-salts',
+    ])
+  })
+
+  test('Class 12 Unit 8 lists its fourteen Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-8')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aldehydes, Ketones and Carboxylic Acids')
+    const links = page.locator('a[href^="/class-12/unit-8/"]')
+    await expect(links).toHaveCount(14)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-8-1-nomenclature-and-structure-of-carbonyl-group',
+      '12-8-2-preparation-of-aldehydes-and-ketones',
+      '12-8-2-2-aromatic-aldehydes-and-ketones',
+      '12-8-3-physical-properties',
+      '12-8-4-1-nucleophilic-addition',
+      '12-8-4-1-addition-of-alcohols-and-ammonia-derivatives',
+      '12-8-4-2-reduction-and-oxidation',
+      '12-8-4-4-reactions-due-to-alpha-hydrogen',
+      '12-8-4-5-cannizzaro-ring-substitution-and-uses',
+      '12-8-6-nomenclature-and-structure-of-carboxyl-group',
+      '12-8-7-preparation-of-carboxylic-acids',
+      '12-8-8-physical-properties-and-acidity',
+      '12-8-9-2-reactions-of-the-c-oh-bond-and-the-cooh-group',
+      '12-8-9-4-substitution-and-uses-of-carboxylic-acids',
+    ])
+  })
+
+  test('Class 12 Unit 7 lists its twelve Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-7')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Alcohols, Phenols and Ethers')
+    const links = page.locator('a[href^="/class-12/unit-7/"]')
+    await expect(links).toHaveCount(12)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-7-1-classification',
+      '12-7-2-nomenclature',
+      '12-7-3-structures-of-functional-groups',
+      '12-7-4-1-preparation-of-alcohols',
+      '12-7-4-2-preparation-of-phenols',
+      '12-7-4-3-physical-properties',
+      '12-7-4-4-acidity-and-esterification',
+      '12-7-4-4-cleavage-of-c-o-bond',
+      '12-7-4-4-reactions-of-phenols',
+      '12-7-5-commercially-important-alcohols',
+      '12-7-6-1-preparation-and-properties-of-ethers',
+      '12-7-6-3-chemical-reactions-of-ethers',
+    ])
+  })
+
+  test('Class 12 Unit 5 lists its nine Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-5')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Coordination Compounds')
+    const links = page.locator('a[href^="/class-12/unit-5/"]')
+    await expect(links).toHaveCount(9)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-5-1-werners-theory',
+      '12-5-2-definitions-of-important-terms',
+      '12-5-3-nomenclature',
+      '12-5-4-isomerism',
+      '12-5-5-1-valence-bond-theory',
+      '12-5-5-4-crystal-field-theory',
+      '12-5-5-5-colour-and-cft-limitations',
+      '12-5-6-metal-carbonyls',
+      '12-5-7-importance-and-applications',
+    ])
+  })
+
+  test('Class 12 Unit 6 lists its twelve Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-6')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Haloalkanes and Haloarenes')
+    const links = page.locator('a[href^="/class-12/unit-6/"]')
+    await expect(links).toHaveCount(12)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-6-1-classification',
+      '12-6-2-nomenclature',
+      '12-6-3-nature-of-the-c-x-bond',
+      '12-6-4-preparation-of-haloalkanes',
+      '12-6-5-preparation-of-haloarenes',
+      '12-6-6-physical-properties',
+      '12-6-7-1-nucleophilic-substitution',
+      '12-6-7-1-sn2-and-sn1-mechanisms',
+      '12-6-7-1-stereochemistry-of-substitution',
+      '12-6-7-1-elimination-and-reactions-with-metals',
+      '12-6-7-2-reactions-of-haloarenes',
+      '12-6-8-polyhalogen-compounds',
+    ])
+  })
+
+  test('Class 12 Unit 4 lists its eleven Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-4')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The d- and f-Block Elements')
+    const links = page.locator('a[href^="/class-12/unit-4/"]')
+    await expect(links).toHaveCount(11)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-4-1-position-and-electronic-configurations',
+      '12-4-3-1-physical-properties-and-atomic-sizes',
+      '12-4-3-3-ionisation-enthalpies',
+      '12-4-3-4-oxidation-states',
+      '12-4-3-5-electrode-potentials-and-reactivity',
+      '12-4-3-9-magnetic-properties',
+      '12-4-3-10-colour-complexes-catalysis-and-alloys',
+      '12-4-4-potassium-dichromate-and-permanganate',
+      '12-4-5-the-lanthanoids',
+      '12-4-6-the-actinoids',
+      '12-4-7-applications-of-d-and-f-block-elements',
+    ])
+  })
+
+  test('Class 12 Unit 3 lists its ten Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-3')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chemical Kinetics')
+    const links = page.locator('a[href^="/class-12/unit-3/"]')
+    await expect(links).toHaveCount(10)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-3-1-rate-of-a-chemical-reaction',
+      '12-3-2-rate-law-and-rate-constant',
+      '12-3-2-3-order-of-a-reaction',
+      '12-3-2-4-molecularity',
+      '12-3-3-1-zero-order-reactions',
+      '12-3-3-2-first-order-reactions',
+      '12-3-3-3-half-life',
+      '12-3-4-temperature-and-arrhenius',
+      '12-3-4-1-effect-of-catalyst',
+      '12-3-5-collision-theory',
+    ])
+  })
+
+  test('Class 12 Unit 2 lists its ten Sections in order', async ({ page }) => {
+    await page.goto('/class-12/unit-2')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Electrochemistry')
+    const links = page.locator('a[href^="/class-12/unit-2/"]')
+    await expect(links).toHaveCount(10)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-2-1-electrochemical-cells',
+      '12-2-2-galvanic-cells',
+      '12-2-3-nernst-equation',
+      '12-2-3-1-equilibrium-constant-and-gibbs-energy',
+      '12-2-4-conductance-of-electrolytic-solutions',
+      '12-2-4-2-variation-of-conductivity-with-concentration',
+      '12-2-5-electrolytic-cells-and-electrolysis',
+      '12-2-5-1-products-of-electrolysis',
+      '12-2-6-batteries',
+      '12-2-7-fuel-cells-and-corrosion',
+    ])
+  })
+
+  test('Class 12 Unit 1 lists its eight Sections in order', async ({ page }) => {
     await page.goto('/class-12/unit-1')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Solutions')
-    await expect(page.getByText('The Sections of this Unit are being written.')).toBeVisible()
+    const links = page.locator('a[href^="/class-12/unit-1/"]')
+    await expect(links).toHaveCount(8)
+    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.map((h) => h?.split('/').pop())).toEqual([
+      '12-1-1-types-of-solutions',
+      '12-1-2-expressing-concentration',
+      '12-1-3-solubility',
+      '12-1-4-vapour-pressure-liquid-solutions',
+      '12-1-5-ideal-and-non-ideal-solutions',
+      '12-1-6-1-vapour-boiling-freezing',
+      '12-1-6-4-osmosis-and-reverse-osmosis',
+      '12-1-7-abnormal-molar-masses',
+    ])
   })
 
   test('Unit 9 lists its fifteen Sections in order', async ({ page }) => {

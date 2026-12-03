@@ -49,6 +49,146 @@
     "2",
     "3"
   ],
+  "12-1-1-types-of-solutions": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-1-2-expressing-concentration": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-1-3-solubility": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-1-4-vapour-pressure-liquid-solutions": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-1-5-ideal-and-non-ideal-solutions": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-1-6-1-vapour-boiling-freezing": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-1-6-4-osmosis-and-reverse-osmosis": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-1-7-abnormal-molar-masses": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-1-electrochemical-cells": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-2-galvanic-cells": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-3-1-equilibrium-constant-and-gibbs-energy": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-3-nernst-equation": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-4-2-variation-of-conductivity-with-concentration": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-4-conductance-of-electrolytic-solutions": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-5-1-products-of-electrolysis": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-5-electrolytic-cells-and-electrolysis": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-6-batteries": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-2-7-fuel-cells-and-corrosion": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-1-rate-of-a-chemical-reaction": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-2-3-order-of-a-reaction": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-2-4-molecularity": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-2-rate-law-and-rate-constant": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-3-1-zero-order-reactions": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-3-2-first-order-reactions": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-3-3-half-life": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-4-1-effect-of-catalyst": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-4-temperature-and-arrhenius": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-3-5-collision-theory": [
+    "1",
+    "2",
+    "3"
+  ],
   "2-1-discovery-of-subatomic-particles": [
     "1",
     "2",
@@ -456,5 +596,446 @@
   "9-6-carcinogenicity-and-toxicity": [
     "1",
     "2"
+  ],
+  "12-4-1-position-and-electronic-configurations": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-3-1-physical-properties-and-atomic-sizes": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-3-3-ionisation-enthalpies": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-3-4-oxidation-states": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-3-5-electrode-potentials-and-reactivity": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-3-9-magnetic-properties": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-3-10-colour-complexes-catalysis-and-alloys": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-4-potassium-dichromate-and-permanganate": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-5-the-lanthanoids": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-6-the-actinoids": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-4-7-applications-of-d-and-f-block-elements": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-5-1-werners-theory": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "12-5-2-definitions-of-important-terms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-5-3-nomenclature": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-5-4-isomerism": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-5-5-1-valence-bond-theory": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "12-5-5-4-crystal-field-theory": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-5-5-5-colour-and-cft-limitations": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-5-6-metal-carbonyls": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "12-5-7-importance-and-applications": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-6-1-classification": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-2-nomenclature": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-3-nature-of-the-c-x-bond": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-4-preparation-of-haloalkanes": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-5-preparation-of-haloarenes": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-6-physical-properties": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-7-1-nucleophilic-substitution": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-7-1-sn2-and-sn1-mechanisms": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-7-1-stereochemistry-of-substitution": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-7-1-elimination-and-reactions-with-metals": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-7-2-reactions-of-haloarenes": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-6-8-polyhalogen-compounds": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-7-1-classification": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-2-nomenclature": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-3-structures-of-functional-groups": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-4-1-preparation-of-alcohols": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-4-2-preparation-of-phenols": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-4-3-physical-properties": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-4-4-acidity-and-esterification": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-4-4-cleavage-of-c-o-bond": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-4-4-reactions-of-phenols": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-5-commercially-important-alcohols": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-6-1-preparation-and-properties-of-ethers": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-7-6-3-chemical-reactions-of-ethers": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-8-1-nomenclature-and-structure-of-carbonyl-group": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-2-2-aromatic-aldehydes-and-ketones": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-2-preparation-of-aldehydes-and-ketones": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-3-physical-properties": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-4-1-addition-of-alcohols-and-ammonia-derivatives": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-4-1-nucleophilic-addition": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-4-2-reduction-and-oxidation": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-4-4-reactions-due-to-alpha-hydrogen": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-4-5-cannizzaro-ring-substitution-and-uses": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-6-nomenclature-and-structure-of-carboxyl-group": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-7-preparation-of-carboxylic-acids": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-8-physical-properties-and-acidity": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-9-2-reactions-of-the-c-oh-bond-and-the-cooh-group": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-8-9-4-substitution-and-uses-of-carboxylic-acids": [
+    "1",
+    "2",
+    "3"
+  ],
+  "12-9-1-structure-classification-and-nomenclature": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-9-4-preparation-of-amines": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-9-5-physical-properties": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-9-6-1-basic-character-of-amines": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-9-6-2-reactions-of-amines": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-9-6-7-electrophilic-substitution": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-9-7-diazonium-salts-and-stability": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-9-9-reactions-of-diazonium-salts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-10-1-carbohydrates-and-glucose": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-10-1-2-fructose-disaccharides-and-polysaccharides": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-10-2-1-amino-acids": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-10-2-3-structure-and-denaturation-of-proteins": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-10-3-enzymes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-10-4-vitamins": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-10-5-nucleic-acids": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "12-10-6-hormones": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
   ]
 }

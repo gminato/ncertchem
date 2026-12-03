@@ -5,6 +5,7 @@ import { Label, VocabDefs } from '@/components/vocab'
 import { useReveal } from '@/components/animations/unit4/vbt/useStepTween'
 import { subscriptDigits } from '@/lib/chem/carbon-shapes'
 import { INTRO_STEP_COUNT, introStep, type IntroMolecule } from './vital-force-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface VitalForceProps {
   step: number
@@ -30,10 +31,10 @@ function Tetrahedral() {
   const up = TET_DEG(55)
   const down = TET_DEG(35)
   const at = (sx: number, sy: number, len: number) => ({ x: TET_C.x + sx * len, y: TET_C.y + sy * len })
-  const inPlaneL = at(-Math.sin(up), -Math.cos(up), TET_LEN)
-  const inPlaneR = at(Math.sin(up), -Math.cos(up), TET_LEN)
-  const wedgeEnd = at(-Math.sin(down), Math.cos(down), TET_LEN)
-  const dashEnd = at(Math.sin(down), Math.cos(down), TET_LEN)
+  const inPlaneL = at(-SMath.sin(up), -SMath.cos(up), TET_LEN)
+  const inPlaneR = at(SMath.sin(up), -SMath.cos(up), TET_LEN)
+  const wedgeEnd = at(-SMath.sin(down), SMath.cos(down), TET_LEN)
+  const dashEnd = at(SMath.sin(down), SMath.cos(down), TET_LEN)
   const start = { x: TET_C.x, y: TET_C.y }
   /** Moves a point `by` units back along the bond towards C, so strokes stop short of the C label. */
   const shorten = (to: { x: number; y: number }, by: number) => {

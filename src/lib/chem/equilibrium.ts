@@ -11,6 +11,7 @@
  */
 
 import { R_J_PER_MOL_K } from './pv-work'
+import { SMath } from '@/lib/stable-math'
 
 /** Gas-phase constant in bar L mol⁻¹ K⁻¹, as NCERT uses in Section 6.4.1 (0.0831 bar L mol⁻¹ K⁻¹). */
 export const R_BAR_L_PER_MOL_K = 0.0831
@@ -157,10 +158,10 @@ function evaluateExpression(reaction: Reaction, amounts: Record<string, number>)
   let numerator = 1
   let denominator = 1
   for (const factor of expression.numerator) {
-    numerator *= amountOf(amounts, factor.species) ** factor.power
+    numerator *= SMath.pow(amountOf(amounts, factor.species), factor.power)
   }
   for (const factor of expression.denominator) {
-    denominator *= amountOf(amounts, factor.species) ** factor.power
+    denominator *= SMath.pow(amountOf(amounts, factor.species), factor.power)
   }
   if (denominator === 0) {
     return numerator === 0 ? Number.NaN : Number.POSITIVE_INFINITY
@@ -241,7 +242,7 @@ export function deltaNGas(reaction: Reaction): number {
 export function kpFromKc(kc: number, deltaN: number, temperatureK: number): number {
   assertPositive('Kc', kc)
   assertPositive('temperature', temperatureK)
-  return kc * (R_BAR_L_PER_MOL_K * temperatureK) ** deltaN
+  return kc * SMath.pow((R_BAR_L_PER_MOL_K * temperatureK), deltaN)
 }
 
 /**
@@ -252,7 +253,7 @@ export function kpFromKc(kc: number, deltaN: number, temperatureK: number): numb
 export function kcFromKp(kp: number, deltaN: number, temperatureK: number): number {
   assertPositive('Kp', kp)
   assertPositive('temperature', temperatureK)
-  return kp / (R_BAR_L_PER_MOL_K * temperatureK) ** deltaN
+  return kp / SMath.pow((R_BAR_L_PER_MOL_K * temperatureK), deltaN)
 }
 
 /**
@@ -266,10 +267,10 @@ export function transformK(k: number, operation: KTransform): number {
   if (operation === 'reverse') return 1 / k
   if ('multiplyBy' in operation) {
     assertPositive('multiplier', operation.multiplyBy)
-    return k ** operation.multiplyBy
+    return SMath.pow(k, operation.multiplyBy)
   }
   assertPositive('divisor', operation.divideBy)
-  return k ** (1 / operation.divideBy)
+  return SMath.pow(k, (1 / operation.divideBy))
 }
 
 const RELATIVE_TOLERANCE = 1e-9
@@ -354,10 +355,10 @@ export function solveIce(
 
   // log(Q/K) with a small floor so that a zero amount gives -Infinity, never NaN.
   const logRatio = (x: number): number => {
-    let total = -Math.log(k)
+    let total = -SMath.log(k)
     for (const term of terms) {
       const amount = start[term.species] + term.sign * term.coefficient * x
-      total += term.sign * term.coefficient * Math.log(Math.max(amount, 0))
+      total += term.sign * term.coefficient * SMath.log(Math.max(amount, 0))
     }
     return total
   }
@@ -428,11 +429,11 @@ export function timeCourse(
 
   const derivative = (values: Map<string, number>): Map<string, number> => {
     const forward = reactants.reduce(
-      (rate, term) => rate * Math.max(values.get(term.species) ?? 0, 0) ** term.coefficient,
+      (rate, term) => rate * SMath.pow(Math.max(values.get(term.species) ?? 0, 0), term.coefficient),
       kf
     )
     const backward = products.reduce(
-      (rate, term) => rate * Math.max(values.get(term.species) ?? 0, 0) ** term.coefficient,
+      (rate, term) => rate * SMath.pow(Math.max(values.get(term.species) ?? 0, 0), term.coefficient),
       kr
     )
     const net = forward - backward
@@ -480,7 +481,7 @@ export function vantHoffK(k1: number, t1: number, t2: number, deltaHkJ: number):
   assertPositive('temperature', t1)
   assertPositive('temperature', t2)
   if (!Number.isFinite(deltaHkJ)) throw new RangeError(`ΔH must be finite (received ${deltaHkJ})`)
-  return k1 * Math.exp((-(deltaHkJ * 1000) / R_J_PER_MOL_K) * (1 / t2 - 1 / t1))
+  return k1 * SMath.exp((-(deltaHkJ * 1000) / R_J_PER_MOL_K) * (1 / t2 - 1 / t1))
 }
 
 function shiftFromDirection(direction: Direction): 'right' | 'left' | 'none' {

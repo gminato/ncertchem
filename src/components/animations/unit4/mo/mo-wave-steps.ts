@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Deterministic targets for the MO wave-combination Scrolly (Section 4.7.1). The picture uses
  * two schematic 1s-like wave functions, ψA = e^(−|u − a|) and ψB = e^(−|u + a|), centred on the
@@ -9,7 +11,7 @@ export const NUCLEUS_HALF = 1
 
 /** A schematic 1s-like wave function centred at `centre`. */
 export function atomicWave(u: number, centre: number): number {
-  return Math.exp(-Math.abs(u - centre))
+  return SMath.exp(-Math.abs(u - centre))
 }
 
 /** Bonding combination ψA + ψB, the σ1s picture (Section 4.7.1, addition of wave functions). */

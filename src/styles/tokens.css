@@ -47,6 +47,9 @@
   --el-Be: #5E9EA0;
   --el-P: #D9822B;
   --el-Xe: #4F9AB8;
+  --el-Br: #8B3A2B;
+  --el-I: #6B4FBB;
+  --glass-amber: #7A4A1E;
   --lone-pair: #5B8DEF;
   --lone-pair-edge: #2F6FEB;
   --dipole: #B4532A;
@@ -65,6 +68,7 @@
   /* Vessels: glass walls, sheen and liquid */
   --glass-wall: rgba(31, 32, 35, 0.3);
   --glass-fill: rgba(255, 255, 255, 0.45);
+  --bubble-fill: rgba(255, 255, 255, 0.92);
   --glass-sheen: rgba(255, 255, 255, 0.95);
   --liquid: rgba(47, 111, 235, 0.2);
   --liquid-edge: rgba(47, 111, 235, 0.55);
@@ -106,13 +110,29 @@
   --ph-14: #5B3FB8;
 
   /* Redox solution and metal tints */
+  --sol-clear: rgba(148, 163, 184, 0.42);
   --sol-cu: #1E88E5;
+  --sol-ni: #3E9E62;
   --sol-mno4: #7B1FA2;
   --sol-starch: #0F172A;
   --sol-pink: #EC4899;
   --metal-cu: #B45309;
   --metal-zn: #71717A;
-  --metal-ag: #CBD5E1;
+  --metal-ag: #94A3B8;
+  --metal-pb: #5E6370;
+  --metal-pbo2: #5C3B1E;
+  --metal-pt: #AEB7C2;
+  --metal-fe: #6B6F78;
+  --metal-mg: #A9B8A6;
+  --metal-ni: #8E9A93;
+  --metal-cd: #7D8BA3;
+  --metal-graphite: #2E3136;
+  --metal-generic: #9A8F7E;
+  /* Electrochemistry: ions, current and the salt-bridge gel */
+  --ion-cation: #D6336C;
+  --ion-anion: #0E7490;
+  --current: #7C3AED;
+  --salt-bridge: #E8DFC9;
 
   /* Spacing Scale */
   --space-1: 4px;
@@ -181,6 +201,9 @@
   --el-Be: #8FD0CB;
   --el-P: #FFB067;
   --el-Xe: #8FD3F0;
+  --el-Br: #D98A6C;
+  --el-I: #B49BF2;
+  --glass-amber: #8A5A2E;
   --lone-pair: #8EC3FF;
   --lone-pair-edge: #6CB6FF;
   --dipole: #FF9B7E;
@@ -198,6 +221,7 @@
 
   --glass-wall: rgba(240, 246, 252, 0.32);
   --glass-fill: rgba(255, 255, 255, 0.05);
+  --bubble-fill: rgba(226, 232, 240, 0.42);
   --glass-sheen: rgba(255, 255, 255, 0.24);
   --liquid: rgba(108, 182, 255, 0.4);
   --liquid-edge: rgba(150, 205, 255, 0.9);
@@ -236,13 +260,29 @@
   --ph-14: #9B7BFF;
 
   /* Redox solution and metal tints */
+  --sol-clear: rgba(203, 213, 225, 0.26);
   --sol-cu: #38BDF8;
+  --sol-ni: #5CC985;
   --sol-mno4: #D946EF;
   --sol-starch: #1E293B;
   --sol-pink: #F472B6;
   --metal-cu: #E07A5F;
   --metal-zn: #A1A1AA;
   --metal-ag: #E2E8F0;
+  --metal-pb: #9AA0AE;
+  --metal-pbo2: #B07A4A;
+  --metal-pt: #E4E9F0;
+  --metal-fe: #8B9099;
+  --metal-mg: #C4D6BE;
+  --metal-ni: #AEBBB4;
+  --metal-cd: #A3B0C6;
+  --metal-graphite: #4B5058;
+  --metal-generic: #B3A893;
+  /* Electrochemistry: ions, current and the salt-bridge gel */
+  --ion-cation: #FF7A9C;
+  --ion-anion: #5CD0E8;
+  --current: #B39DFF;
+  --salt-bridge: #4A4F57;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -288,6 +328,9 @@
     --el-Be: #8FD0CB;
     --el-P: #FFB067;
     --el-Xe: #8FD3F0;
+    --el-Br: #D98A6C;
+    --el-I: #B49BF2;
+    --glass-amber: #8A5A2E;
     --lone-pair: #8EC3FF;
     --lone-pair-edge: #6CB6FF;
     --dipole: #FF9B7E;
@@ -305,6 +348,7 @@
 
     --glass-wall: rgba(240, 246, 252, 0.32);
     --glass-fill: rgba(255, 255, 255, 0.05);
+    --bubble-fill: rgba(226, 232, 240, 0.42);
     --glass-sheen: rgba(255, 255, 255, 0.24);
     --liquid: rgba(108, 182, 255, 0.4);
     --liquid-edge: rgba(150, 205, 255, 0.9);
@@ -343,13 +387,29 @@
     --ph-14: #9B7BFF;
 
     /* Redox solution and metal tints */
+    --sol-clear: rgba(203, 213, 225, 0.26);
     --sol-cu: #38BDF8;
+    --sol-ni: #5CC985;
     --sol-mno4: #D946EF;
     --sol-starch: #1E293B;
     --sol-pink: #F472B6;
     --metal-cu: #E07A5F;
     --metal-zn: #A1A1AA;
     --metal-ag: #E2E8F0;
+    --metal-pb: #9AA0AE;
+    --metal-pbo2: #B07A4A;
+    --metal-pt: #E4E9F0;
+    --metal-fe: #8B9099;
+    --metal-mg: #C4D6BE;
+    --metal-ni: #AEBBB4;
+    --metal-cd: #A3B0C6;
+    --metal-graphite: #4B5058;
+    --metal-generic: #B3A893;
+    /* Electrochemistry: ions, current and the salt-bridge gel */
+    --ion-cation: #FF7A9C;
+    --ion-anion: #5CD0E8;
+    --current: #B39DFF;
+    --salt-bridge: #4A4F57;
   }
 }
 
@@ -419,6 +479,7 @@
   --nitroprusside-violet: #7B3FA0;
   --pbs-black: #1C1A17;
   --agcl-white: #F7F6F2;
+  --pbso4: #F4F3EE;
   --agbr-pale-yellow: #EFE4A6;
   --agi-yellow: #D9A92B;
   --phosphomolybdate-yellow: #F4D83A;
@@ -440,6 +501,7 @@
   --nitroprusside-violet: #C07CF0;
   --pbs-black: #1B1915;
   --agcl-white: #F2F2EE;
+  --pbso4: #C8CBD0;
   --agbr-pale-yellow: #F2E6A8;
   --agi-yellow: #F2C230;
   --phosphomolybdate-yellow: #FFE35C;
@@ -462,6 +524,7 @@
     --nitroprusside-violet: #C07CF0;
     --pbs-black: #1B1915;
     --agcl-white: #F2F2EE;
+    --pbso4: #C8CBD0;
     --agbr-pale-yellow: #F2E6A8;
     --agi-yellow: #F2C230;
     --phosphomolybdate-yellow: #FFE35C;
@@ -515,5 +578,154 @@
     --kmno4: #C49BFF;
     --mno2: #D9A46B;
     --polymer: #5EEAD4;
+  }
+}
+
+/* Chemical kinetics drawing set: plot strokes, grid, axes, particle sheen and catalyst flashes.
+   Light and dark share one set of names; the forced-dark block mirrors [data-theme="dark"]. */
+:root,
+[data-theme="light"] {
+  --kin-reactant: #2563EB;
+  --kin-product: #0E8A6B;
+  --kin-catalyst: #B42A7A;
+  --kin-grid: rgba(31, 32, 35, 0.08);
+  --kin-axis: rgba(31, 32, 35, 0.55);
+  --kin-sheen: rgba(255, 255, 255, 0.85);
+  --kin-flash: #D97706;
+}
+
+[data-theme="dark"] {
+  --kin-reactant: #6CB6FF;
+  --kin-product: #3DD6A8;
+  --kin-catalyst: #FF7AC0;
+  --kin-grid: rgba(240, 246, 252, 0.08);
+  --kin-axis: rgba(240, 246, 252, 0.5);
+  --kin-sheen: rgba(255, 255, 255, 0.35);
+  --kin-flash: #FBBF24;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --kin-reactant: #6CB6FF;
+    --kin-product: #3DD6A8;
+    --kin-catalyst: #FF7AC0;
+    --kin-grid: rgba(240, 246, 252, 0.08);
+    --kin-axis: rgba(240, 246, 252, 0.5);
+    --kin-sheen: rgba(255, 255, 255, 0.35);
+    --kin-flash: #FBBF24;
+  }
+}
+
+/* Visual vocabulary for Class 12 Unit 4 (d- and f-block): series tones, aqua and oxoanion
+   colours (dilute solutions, alpha baked in so beakers read as liquid) and spectral sectors.
+   Same names in every block; the forced-dark block mirrors [data-theme="dark"]. */
+:root,
+[data-theme="light"] {
+  --db-beam: #94A3B8;
+  --db-3d: #D97706;
+  --db-4d: #7C3AED;
+  --db-5d: #DC2626;
+  --db-6d: #65A30D;
+  --db-ln: #0891B2;
+  --db-an: #BE185D;
+  --ion-ti3: rgba(168, 85, 247, 0.55);
+  --ion-v4: rgba(37, 99, 235, 0.5);
+  --ion-v3: rgba(22, 163, 74, 0.5);
+  --ion-v2: rgba(109, 40, 217, 0.45);
+  --ion-cr3: rgba(124, 58, 237, 0.42);
+  --ion-cr2: rgba(59, 130, 246, 0.5);
+  --ion-mn3: rgba(126, 34, 206, 0.5);
+  --ion-mn2: rgba(244, 114, 182, 0.2);
+  --ion-fe3: rgba(234, 179, 8, 0.42);
+  --ion-fe2: rgba(134, 239, 172, 0.5);
+  --ion-co3: rgba(29, 78, 216, 0.55);
+  --ion-co2: rgba(236, 72, 153, 0.4);
+  --ion-ni2: rgba(34, 197, 94, 0.45);
+  --ion-cu2: rgba(14, 165, 233, 0.42);
+  --ion-colourless: rgba(148, 163, 184, 0.14);
+  --ion-cro4: rgba(250, 204, 21, 0.55);
+  --ion-cr2o7: rgba(249, 115, 22, 0.6);
+  --ion-mno4: rgba(136, 19, 155, 0.6);
+  --ion-mno4-2: rgba(21, 128, 61, 0.6);
+  --ion-mno2: #92400E;
+  --spec-red: #E11D48;
+  --spec-orange: #F97316;
+  --spec-yellow: #FACC15;
+  --spec-green: #16A34A;
+  --spec-blue: #2563EB;
+  --spec-violet: #7C3AED;
+}
+
+[data-theme="dark"] {
+  --db-beam: #E2E8F0;
+  --db-3d: #FBBF24;
+  --db-4d: #A78BFA;
+  --db-5d: #F87171;
+  --db-6d: #A3E635;
+  --db-ln: #22D3EE;
+  --db-an: #F472B6;
+  --ion-ti3: rgba(216, 180, 254, 0.6);
+  --ion-v4: rgba(96, 165, 250, 0.6);
+  --ion-v3: rgba(74, 222, 128, 0.6);
+  --ion-v2: rgba(167, 139, 250, 0.55);
+  --ion-cr3: rgba(196, 181, 253, 0.5);
+  --ion-cr2: rgba(96, 165, 250, 0.6);
+  --ion-mn3: rgba(232, 121, 249, 0.55);
+  --ion-mn2: rgba(249, 168, 212, 0.26);
+  --ion-fe3: rgba(253, 224, 71, 0.5);
+  --ion-fe2: rgba(187, 247, 208, 0.5);
+  --ion-co3: rgba(96, 165, 250, 0.6);
+  --ion-co2: rgba(244, 114, 182, 0.5);
+  --ion-ni2: rgba(74, 222, 128, 0.55);
+  --ion-cu2: rgba(56, 189, 248, 0.5);
+  --ion-colourless: rgba(203, 213, 225, 0.18);
+  --ion-cro4: rgba(253, 224, 71, 0.6);
+  --ion-cr2o7: rgba(251, 146, 60, 0.65);
+  --ion-mno4: rgba(217, 70, 239, 0.6);
+  --ion-mno4-2: rgba(74, 222, 128, 0.6);
+  --ion-mno2: #B45309;
+  --spec-red: #FB7185;
+  --spec-orange: #FB923C;
+  --spec-yellow: #FDE047;
+  --spec-green: #4ADE80;
+  --spec-blue: #60A5FA;
+  --spec-violet: #A78BFA;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --db-beam: #E2E8F0;
+    --db-3d: #FBBF24;
+    --db-4d: #A78BFA;
+    --db-5d: #F87171;
+    --db-6d: #A3E635;
+    --db-ln: #22D3EE;
+    --db-an: #F472B6;
+    --ion-ti3: rgba(216, 180, 254, 0.6);
+    --ion-v4: rgba(96, 165, 250, 0.6);
+    --ion-v3: rgba(74, 222, 128, 0.6);
+    --ion-v2: rgba(167, 139, 250, 0.55);
+    --ion-cr3: rgba(196, 181, 253, 0.5);
+    --ion-cr2: rgba(96, 165, 250, 0.6);
+    --ion-mn3: rgba(232, 121, 249, 0.55);
+    --ion-mn2: rgba(249, 168, 212, 0.26);
+    --ion-fe3: rgba(253, 224, 71, 0.5);
+    --ion-fe2: rgba(187, 247, 208, 0.5);
+    --ion-co3: rgba(96, 165, 250, 0.6);
+    --ion-co2: rgba(244, 114, 182, 0.5);
+    --ion-ni2: rgba(74, 222, 128, 0.55);
+    --ion-cu2: rgba(56, 189, 248, 0.5);
+    --ion-colourless: rgba(203, 213, 225, 0.18);
+    --ion-cro4: rgba(253, 224, 71, 0.6);
+    --ion-cr2o7: rgba(251, 146, 60, 0.65);
+    --ion-mno4: rgba(217, 70, 239, 0.6);
+    --ion-mno4-2: rgba(74, 222, 128, 0.6);
+    --ion-mno2: #B45309;
+    --spec-red: #FB7185;
+    --spec-orange: #FB923C;
+    --spec-yellow: #FDE047;
+    --spec-green: #4ADE80;
+    --spec-blue: #60A5FA;
+    --spec-violet: #A78BFA;
   }
 }

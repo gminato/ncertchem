@@ -19,6 +19,7 @@ import {
 } from '@/lib/chem/approach-to-equilibrium'
 import { predictDirection, reactionQuotient } from '@/lib/chem/equilibrium'
 import styles from './approach-to-equilibrium.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const PRESETS = approachPresets()
 const DRAW_MS = 2400
@@ -47,7 +48,7 @@ const EQUILIBRIUM_TOLERANCE = 0.01
 
 /** Q compared with K, in words for the readout. */
 function verdictText(q: number, k: number): string {
-  if (Math.abs(Math.log10(q / k)) < EQUILIBRIUM_TOLERANCE) {
+  if (Math.abs(SMath.log10(q / k)) < EQUILIBRIUM_TOLERANCE) {
     return 'Q = K (within 1 %): the mixture is at equilibrium, and the forward and reverse rates are equal.'
   }
   const direction = predictDirection(q, k)

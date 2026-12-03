@@ -1,6 +1,7 @@
 'use client'
 
 import { along, stereoPath } from '@/components/organic'
+import { SMath } from '@/lib/stable-math'
 
 export interface WedgeLabelledProps {
   /** Label of the in-plane bond that points down and to the left. */
@@ -16,8 +17,8 @@ export interface WedgeLabelledProps {
 }
 
 /** Half-angle of the two V's: each bond sits 55 degrees from the vertical, so the bonds within a pair are 110 degrees apart. */
-const COS55 = Math.cos((55 * Math.PI) / 180)
-const SIN55 = Math.sin((55 * Math.PI) / 180)
+const COS55 = SMath.cos((55 * Math.PI) / 180)
+const SIN55 = SMath.sin((55 * Math.PI) / 180)
 const ARM = 104
 const START = 24
 const HALF = 13

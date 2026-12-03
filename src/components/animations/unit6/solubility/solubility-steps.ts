@@ -8,6 +8,7 @@ import { tableKsp } from '@/lib/chem/precipitation'
 import { ionicProduct, molarSolubility, willPrecipitate } from '@/lib/chem/solubility'
 import { solubilityPair, commonIonSalts } from '@/lib/chem/precipitation'
 import type { SolubilityBeakerProps } from '@/components/equilibrium/SolubilityBeaker'
+import { SMath } from '@/lib/stable-math'
 
 /** A Ksp for a 2:3 salt that is NOT in Table 6.9, used only to show the A₂B₃ formula. */
 export const ILLUSTRATIVE_A2B3_KSP = 4.0e-20
@@ -34,8 +35,8 @@ export interface SolubilityStep {
 
 /** A number in TeX: 1.05 × 10⁻⁵ becomes "1.05 \times 10^{-5}". */
 export function sciTex(value: number, digits = 2): string {
-  const exp = Math.floor(Math.log10(Math.abs(value)))
-  let mant = Number((value / 10 ** exp).toFixed(digits))
+  const exp = Math.floor(SMath.log10(Math.abs(value)))
+  let mant = Number((value / SMath.pow(10, exp)).toFixed(digits))
   let e = exp
   if (Math.abs(mant) >= 10) {
     mant = Number((mant / 10).toFixed(digits))

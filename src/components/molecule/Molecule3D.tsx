@@ -36,6 +36,7 @@ import {
   type Molecule3DBond,
   type Molecule3DData,
 } from './molecule-data'
+import { SMath } from '@/lib/stable-math'
 
 export type { Molecule3DAtom, Molecule3DBond, Molecule3DData, LonePair3D, AngleArc3D, Dipole3D }
 
@@ -442,7 +443,7 @@ export function Molecule3DFallback({
         const base = add3(pos(lp.atom), scale3(norm3(lp.direction), LONE_PAIR_GAP))
         const c = toPx(base)
         const tip = toPx(add3(pos(lp.atom), scale3(norm3(lp.direction), LONE_PAIR_GAP + 0.36)))
-        const angle = (Math.atan2(tip.y - c.y, tip.x - c.x) * 180) / Math.PI
+        const angle = (SMath.atan2(tip.y - c.y, tip.x - c.x) * 180) / Math.PI
         const length = Math.hypot(tip.x - c.x, tip.y - c.y)
         return (
           <ellipse

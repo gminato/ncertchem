@@ -8,6 +8,7 @@
  */
 
 import { vantHoffK } from './equilibrium'
+import { SMath } from '@/lib/stable-math'
 
 /** Kw at 298 K, the ionic product of water (Section 6.11.1). */
 const KW_298 = 1e-14
@@ -49,7 +50,7 @@ export function kw(temperatureK = 298): number {
  */
 export function pH(hConc: number): number {
   assertPositive('[H⁺]', hConc)
-  return -Math.log10(hConc)
+  return -SMath.log10(hConc)
 }
 
 /**
@@ -59,19 +60,19 @@ export function pH(hConc: number): number {
  */
 export function pOH(ohConc: number): number {
   assertPositive('[OH⁻]', ohConc)
-  return -Math.log10(ohConc)
+  return -SMath.log10(ohConc)
 }
 
 /** pKa = −log₁₀ Ka (equation 6.31). @throws {RangeError} If Ka is not positive */
 export function pKa(ka: number): number {
   assertPositive('Ka', ka)
-  return -Math.log10(ka)
+  return -SMath.log10(ka)
 }
 
 /** pKb = −log₁₀ Kb (equation 6.34). @throws {RangeError} If Kb is not positive */
 export function pKb(kb: number): number {
   assertPositive('Kb', kb)
-  return -Math.log10(kb)
+  return -SMath.log10(kb)
 }
 
 /**
@@ -98,7 +99,7 @@ export function kaFromKb(kb: number, kwValue = KW_298): number {
 export function strongAcidPH(c: number, temperatureK = 298): number {
   assertPositive('concentration', c)
   const hConc = (c + Math.sqrt(c * c + 4 * kw(temperatureK))) / 2
-  return -Math.log10(hConc)
+  return -SMath.log10(hConc)
 }
 
 /**
@@ -111,7 +112,7 @@ export function strongBasePH(c: number, temperatureK = 298): number {
   assertPositive('concentration', c)
   const kwValue = kw(temperatureK)
   const ohConc = (c + Math.sqrt(c * c + 4 * kwValue)) / 2
-  return -Math.log10(kwValue / ohConc)
+  return -SMath.log10(kwValue / ohConc)
 }
 
 /** Result of a weak acid calculation. `approximationValid` is true when α < 5 %. */
@@ -143,7 +144,7 @@ export function weakAcid(c: number, ka: number): WeakAcidResult {
   assertPositive('Ka', ka)
   const hConc = (-ka + Math.sqrt(ka * ka + 4 * ka * c)) / 2
   const alpha = hConc / c
-  return { alpha, hConc, pH: -Math.log10(hConc), approximationValid: alpha < 0.05 }
+  return { alpha, hConc, pH: -SMath.log10(hConc), approximationValid: alpha < 0.05 }
 }
 
 /**
@@ -157,7 +158,7 @@ export function weakBase(c: number, kb: number): WeakBaseResult {
   assertPositive('Kb', kb)
   const ohConc = (-kb + Math.sqrt(kb * kb + 4 * kb * c)) / 2
   const alpha = ohConc / c
-  const pHValue = -Math.log10(KW_298 / ohConc)
+  const pHValue = -SMath.log10(KW_298 / ohConc)
   return { alpha, ohConc, pH: pHValue, approximationValid: alpha < 0.05 }
 }
 
@@ -185,11 +186,11 @@ export function saltHydrolysisPH(type: SaltType, c: number, constants: SaltConst
   if (type === 'strong-strong') return 7
   if (type === 'weak-acid-strong-base') {
     if (constants.ka === undefined) throw new RangeError('A weak acid salt needs ka')
-    return 7 + 0.5 * (pKa(constants.ka) + Math.log10(c))
+    return 7 + 0.5 * (pKa(constants.ka) + SMath.log10(c))
   }
   if (type === 'strong-acid-weak-base') {
     if (constants.kb === undefined) throw new RangeError('A weak base salt needs kb')
-    return 7 - 0.5 * (pKb(constants.kb) + Math.log10(c))
+    return 7 - 0.5 * (pKb(constants.kb) + SMath.log10(c))
   }
   if (constants.ka === undefined || constants.kb === undefined) {
     throw new RangeError('A weak–weak salt needs both ka and kb')
@@ -209,7 +210,7 @@ export function saltHydrolysisPH(type: SaltType, c: number, constants: SaltConst
 export function hendersonPH(pKaValue: number, cSalt: number, cAcid: number): number {
   assertPositive('salt concentration', cSalt)
   assertPositive('acid concentration', cAcid)
-  return pKaValue + Math.log10(cSalt / cAcid)
+  return pKaValue + SMath.log10(cSalt / cAcid)
 }
 
 /**
@@ -228,7 +229,7 @@ export function commonIonWeakAcid(c: number, ka: number, cCommon: number): { hCo
   assertNonNegative('common-ion concentration', cCommon)
   const b = cCommon + ka
   const hConc = (-b + Math.sqrt(b * b + 4 * ka * c)) / 2
-  return { hConc, pH: -Math.log10(hConc) }
+  return { hConc, pH: -SMath.log10(hConc) }
 }
 
 /** A buffer made of a weak acid and its salt in one solution. */
@@ -263,19 +264,19 @@ export function bufferAfterAddition(buffer: BufferState, addition: BufferAdditio
     if (addition.moles <= buffer.saltMoles) {
       const salt = buffer.saltMoles - addition.moles
       const acid = buffer.acidMoles + addition.moles
-      return buffer.pKa + Math.log10(salt / acid)
+      return buffer.pKa + SMath.log10(salt / acid)
     }
     const excess = (addition.moles - buffer.saltMoles) / buffer.volumeL
-    return -Math.log10(excess)
+    return -SMath.log10(excess)
   }
 
   if (addition.moles <= buffer.acidMoles) {
     const acid = buffer.acidMoles - addition.moles
     const salt = buffer.saltMoles + addition.moles
-    return buffer.pKa + Math.log10(salt / acid)
+    return buffer.pKa + SMath.log10(salt / acid)
   }
   const excessOH = (addition.moles - buffer.acidMoles) / buffer.volumeL
-  return 14 + Math.log10(excessOH)
+  return 14 + SMath.log10(excessOH)
 }
 
 /**
@@ -291,10 +292,10 @@ export function polyprotic(pHValue: number, kas: readonly number[]): number[] {
   if (kas.length === 0) throw new RangeError('At least one ionisation constant is required')
   kas.forEach((ka, index) => assertPositive(`Ka${index + 1}`, ka))
   const n = kas.length
-  const h = 10 ** -pHValue
+  const h = SMath.pow(10, -pHValue)
   const terms: number[] = []
   for (let i = 0; i <= n; i++) {
-    let term = h ** (n - i)
+    let term = SMath.pow(h, (n - i))
     for (let j = 0; j < i; j++) term *= kas[j]
     terms.push(term)
   }
@@ -312,7 +313,7 @@ export function polyproticPH(c: number, kas: readonly number[]): number {
   assertPositive('concentration', c)
   if (kas.length === 0) throw new RangeError('At least one ionisation constant is required')
   const balance = (logH: number): number => {
-    const hConc = 10 ** logH
+    const hConc = SMath.pow(10, logH)
     const fractions = polyprotic(-logH, kas)
     const protons = fractions.reduce((sum, fraction, index) => sum + index * c * fraction, 0)
     return hConc - protons - KW_298 / hConc

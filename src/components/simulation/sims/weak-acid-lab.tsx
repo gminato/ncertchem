@@ -15,6 +15,7 @@ import {
 } from '@/lib/chem/weak-acid-lab'
 import { NCERT_TABLE_6_6_KA, NCERT_TABLE_6_7_KB, NCERT_TABLE_6_8_POLYPROTIC } from '@/lib/chem/ncert-unit6-tables'
 import styles from './weak-acid-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type Mode = 'acid' | 'base' | 'polyprotic'
 
@@ -194,7 +195,7 @@ export function WeakAcidLab(_props: SimulationProps) {
   const [polyIndex, setPolyIndex] = useState(0)
   const [logC, setLogC] = useState(-1)
 
-  const c = 10 ** logC
+  const c = SMath.pow(10, logC)
   const cText = formatSci(c, 2)
   const cLabel = `${cText} mol L⁻¹`
 
@@ -335,7 +336,7 @@ export function WeakAcidLab(_props: SimulationProps) {
               max={LOG_C.max}
               step={LOG_C.step}
               unit="mol L⁻¹"
-              format={(v) => `${formatSci(10 ** v, 2)} mol L⁻¹`}
+              format={(v) => `${formatSci(SMath.pow(10, v), 2)} mol L⁻¹`}
               onChange={(v) => setLogC(v)}
             />
             <p className={styles.note}>The slider sets log₁₀ c, so each step is a change of about 12 %.</p>

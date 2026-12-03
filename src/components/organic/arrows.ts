@@ -4,6 +4,7 @@
  * head marks an electron pair, a half head (a single barb, the "fishhook") a single electron.
  */
 import type { Point } from './layout'
+import { SMath } from '@/lib/stable-math'
 
 export type ArrowKind = 'pair' | 'radical'
 
@@ -113,5 +114,5 @@ export function bondAnchor(a: Point, b: Point, t = 0.5): Point {
 
 /** Anchor a distance `radius` from an atom, along direction `angle` (radians, y down). */
 export function lonePairAnchor(atom: Point, angle: number, radius: number): Point {
-  return { x: atom.x + radius * Math.cos(angle), y: atom.y + radius * Math.sin(angle) }
+  return { x: atom.x + radius * SMath.cos(angle), y: atom.y + radius * SMath.sin(angle) }
 }

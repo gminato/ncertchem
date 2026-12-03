@@ -8,6 +8,7 @@ import { PHScale } from '@/components/equilibrium'
 import type { SimulationProps } from '@/components/simulation/registry'
 import { BUFFER_PAIRS, SALT_CASES, designBuffer, saltPH, type BufferPair, type SaltCase } from './buffer-designer-model'
 import styles from './buffer-designer.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type Mode = 'buffer' | 'salt'
 
@@ -17,8 +18,8 @@ const SUPERSCRIPTS: Record<string, string> = {
 
 /** A constant in the form 1.74 × 10⁻⁵, with superscript exponent. */
 function sciText(value: number): string {
-  const exponent = Math.floor(Math.log10(value))
-  const mantissa = (value / 10 ** exponent).toFixed(2)
+  const exponent = Math.floor(SMath.log10(value))
+  const mantissa = (value / SMath.pow(10, exponent)).toFixed(2)
   const sup = String(exponent).replace(/[0-9-]/g, (c) => SUPERSCRIPTS[c])
   return `${mantissa} × 10${sup}`
 }

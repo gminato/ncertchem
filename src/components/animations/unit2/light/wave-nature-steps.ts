@@ -1,5 +1,6 @@
 import { emRegion, frequencyFromWavelength, wavenumber, type EmRegion } from '@/lib/chem/radiation'
 import { formatScientific } from '@/lib/chem/mole-bridge'
+import { SMath } from '@/lib/stable-math'
 
 /** Number of Steps in the WaveNature Scrolly Animation. */
 export const WAVE_STEP_COUNT = 4
@@ -15,9 +16,9 @@ export const BAND_MAX_M = 1e3
 
 /** Position of a wavelength on the log band, from 0 (left, BAND_MIN_M) to 1 (right, BAND_MAX_M). */
 export function bandFraction(wavelengthM: number): number {
-  const lo = Math.log10(BAND_MIN_M)
-  const hi = Math.log10(BAND_MAX_M)
-  return (Math.log10(wavelengthM) - lo) / (hi - lo)
+  const lo = SMath.log10(BAND_MIN_M)
+  const hi = SMath.log10(BAND_MAX_M)
+  return (SMath.log10(wavelengthM) - lo) / (hi - lo)
 }
 
 /** One region of the spectrum, with its wavelength limits in metres. */
@@ -33,8 +34,8 @@ export interface RegionSpan {
  * Regions are returned from the shortest wavelength to the longest.
  */
 export function emRegionSpans(samplesPerDecade = 40): RegionSpan[] {
-  const lo = Math.log10(BAND_MIN_M)
-  const hi = Math.log10(BAND_MAX_M)
+  const lo = SMath.log10(BAND_MIN_M)
+  const hi = SMath.log10(BAND_MAX_M)
   const count = Math.round((hi - lo) * samplesPerDecade)
   const spans: RegionSpan[] = []
   let current = emRegion(BAND_MIN_M)
@@ -43,17 +44,17 @@ export function emRegionSpans(samplesPerDecade = 40): RegionSpan[] {
   for (let i = 1; i <= count; i++) {
     const logA = lo + ((hi - lo) * (i - 1)) / count
     const logB = lo + ((hi - lo) * i) / count
-    const next = emRegion(Math.pow(10, logB))
+    const next = emRegion(SMath.pow(10, logB))
     if (next !== current) {
       // Bisect in log space for the exact boundary between logA and logB.
       let a = logA
       let b = logB
       for (let k = 0; k < 80; k++) {
         const mid = (a + b) / 2
-        if (emRegion(Math.pow(10, mid)) === current) a = mid
+        if (emRegion(SMath.pow(10, mid)) === current) a = mid
         else b = mid
       }
-      const boundary = Math.pow(10, (a + b) / 2)
+      const boundary = SMath.pow(10, (a + b) / 2)
       spans.push({ region: current, startM: start, endM: boundary })
       current = next
       start = boundary

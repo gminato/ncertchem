@@ -5,6 +5,7 @@
  */
 
 import type { Vec3 } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 export interface Molecule3DAtom {
   /** Unique within the molecule. Bonds, lone pairs and arcs refer to atoms by this id. */
@@ -81,7 +82,7 @@ export function cameraForMolecule(data: Molecule3DData, fill = 0.8, view?: Vec3)
     ...pts.map((p) => Math.hypot(p[0] - centre[0], p[1] - centre[1], p[2] - centre[2]) + 0.42)
   )
   const halfFov = (STAGE_FOV_DEG * Math.PI) / 360
-  const distance = radius / (fill * Math.tan(halfFov))
+  const distance = radius / (fill * SMath.tan(halfFov))
   const dir = view ?? VIEW_DIRECTION
   const len = Math.hypot(...dir) || 1
   return [(dir[0] / len) * distance, (dir[1] / len) * distance, (dir[2] / len) * distance]

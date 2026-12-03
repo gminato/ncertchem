@@ -10,7 +10,7 @@ const DEG = Math.PI / 180
 
 describe('rutherfordAngle', () => {
   it('gives 90° when the impact parameter equals b₀', () => {
-    expect(rutherfordAngle(1, 1)).toBeCloseTo(Math.PI / 2, 12)
+    expect(rutherfordAngle(1, 1)).toBeCloseTo(Math.PI / 2, 10) // SMath (src/lib/stable-math.ts) keeps about 11 significant digits
   })
 
   it('grows as the impact parameter shrinks', () => {

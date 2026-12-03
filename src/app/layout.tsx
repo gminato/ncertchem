@@ -1,9 +1,10 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Newsreader, Inter, JetBrains_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AccountStart } from '@/components/account/AccountStart'
 import { ThemeScript } from '@/components/ui/ThemeScript'
-import { BRAND } from '@/lib/brand'
+import { BRAND, SITE_URL } from '@/lib/brand'
+import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo'
 import './globals.css'
 import 'katex/dist/katex.min.css'
 
@@ -26,10 +27,35 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FAF7F2' },
+    { media: '(prefers-color-scheme: dark)', color: '#0D1117' },
+  ],
+}
+
 export const metadata: Metadata = {
-  title: `${BRAND}: Class 11 and 12 chemistry in Animations and Simulations`,
-  description:
-    'A visual-first site for Class 11 and 12 chemistry. It follows the NCERT syllabus Section by Section, with Animations to scroll through, Simulations to run, and Free Sections open to explore.',
+  metadataBase: new URL(SITE_URL),
+  applicationName: BRAND,
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  keywords: [
+    'NCERT Chemistry',
+    'Class 11 Chemistry',
+    'Class 12 Chemistry',
+    'CBSE Chemistry',
+    'interactive chemistry animations',
+    'chemistry simulations',
+    'NCERTCHEM',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: BRAND,
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
 }
 
 export default function RootLayout({

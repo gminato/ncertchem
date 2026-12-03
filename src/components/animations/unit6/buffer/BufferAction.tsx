@@ -4,6 +4,7 @@ import { needleAngle, phTint } from '@/components/equilibrium'
 import { Label } from '@/components/vocab'
 import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
 import { PARTICLE_BOX, PARTICLE_POINTS, SLOTS, UNIT_MMOL, stateAt } from './buffer-steps'
+import { SMath } from '@/lib/stable-math'
 
 export interface BufferActionProps {
   step: number
@@ -27,7 +28,7 @@ const METER_CENTRES = [150, 430] as const
 /** Points on a meter's arc, in degrees from the vertical, with 0 at the far left and 14 at the far right. */
 function arcPoint(cx: number, deg: number, r: number) {
   const rad = ((deg - 90) * Math.PI) / 180
-  return { x: cx + r * Math.cos(rad), y: METER_CY + r * Math.sin(rad) }
+  return { x: cx + r * SMath.cos(rad), y: METER_CY + r * SMath.sin(rad) }
 }
 
 /**

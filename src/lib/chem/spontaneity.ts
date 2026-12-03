@@ -9,6 +9,7 @@
 
 import { NCERT_TABLE_5_4_SPONTANEITY, type SpontaneityCaseRow } from './ncert-unit5-tables'
 import { R_J_PER_MOL_K } from './pv-work'
+import { SMath } from '@/lib/stable-math'
 
 function assertPositiveTemperature(temperatureK: number): void {
   if (!Number.isFinite(temperatureK) || temperatureK <= 0) {
@@ -118,7 +119,7 @@ export function entropyOfPhaseChange(deltaHKJ: number, temperatureK: number): nu
 export function standardGibbsFromK(k: number, temperatureK: number): number {
   if (!Number.isFinite(k) || k <= 0) throw new RangeError(`K must be positive (received ${k})`)
   assertPositiveTemperature(temperatureK)
-  return (-R_J_PER_MOL_K * temperatureK * Math.log(k)) / 1000
+  return (-R_J_PER_MOL_K * temperatureK * SMath.log(k)) / 1000
 }
 
 /**
@@ -131,7 +132,7 @@ export function standardGibbsFromK(k: number, temperatureK: number): number {
 export function kFromStandardGibbs(deltaGKJ: number, temperatureK: number): number {
   assertFinite('ΔG°', deltaGKJ)
   assertPositiveTemperature(temperatureK)
-  return Math.exp((-deltaGKJ * 1000) / (R_J_PER_MOL_K * temperatureK))
+  return SMath.exp((-deltaGKJ * 1000) / (R_J_PER_MOL_K * temperatureK))
 }
 
 /**

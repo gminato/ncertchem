@@ -7,6 +7,7 @@
 import type { MolGraph } from './molecule-graph'
 import { canonicalKey, molecularFormula, neighbours } from './molecule-parse'
 import { iupacName } from './iupac-organic'
+import { SMath } from '@/lib/stable-math'
 
 /** One structural isomer of an alkane: its graph and IUPAC name. */
 export interface AlkaneIsomer {
@@ -59,7 +60,7 @@ export function alkaneIsomers(n: number): AlkaneIsomer[] {
     return [{ graph: g, name: iupacName(g) }]
   }
   const seen = new Map<string, AlkaneIsomer>()
-  const total = n ** (n - 2)
+  const total = SMath.pow(n, (n - 2))
   for (let code = 0; code < total; code++) {
     const sequence: number[] = []
     let rest = code

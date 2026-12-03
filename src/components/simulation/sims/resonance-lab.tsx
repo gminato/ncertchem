@@ -13,6 +13,7 @@ import { iupacName } from '@/lib/chem/iupac-organic'
 import { NCERT_TABLE_8_1_COMMON_NAMES } from '@/lib/chem/ncert-unit8-tables'
 import { hybridOf, rankForms, RESONANCE_SPECIES, resonanceSpecies, speciesForms, type ResonanceSpecies } from '@/lib/chem/resonance-species'
 import styles from './resonance-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** The acids of the inductive tab, in the order they are listed (the lib sorts them by strength). */
 const ACIDS = [
@@ -189,7 +190,7 @@ function alphaLabel(g: ReturnType<typeof parseSmiles>, scale: number): { x: numb
   const a = alphaCarbon(g)
   const p = frame.points[a]
   const th = freeAngle(frame.points, frame.adj, a)
-  return { x: p.x + Math.cos(th) * 0.5 * scale, y: p.y + Math.sin(th) * 0.5 * scale }
+  return { x: p.x + SMath.cos(th) * 0.5 * scale, y: p.y + SMath.sin(th) * 0.5 * scale }
 }
 
 /** The inductive tab: the acids ordered by the α-carbon groups, one drawn with its δ+ on the α carbon. */

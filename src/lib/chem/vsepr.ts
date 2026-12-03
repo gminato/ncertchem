@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * VSEPR geometry for NCERT Class 11 Unit 4, Section 4.4 (Tables 4.6, 4.7 and 4.8). Given the
  * bonding pairs and lone pairs on a central atom, it returns the electron-pair geometry, the
@@ -174,7 +176,7 @@ export function vseprPositions(bondPairs: number, lonePairs: number): VseprPosit
 function trigonalPlanar(anglesDeg: readonly number[]): Vec3[] {
   return anglesDeg.map((deg) => {
     const rad = (deg * Math.PI) / 180
-    return [Math.round(Math.cos(rad) * 1e12) / 1e12, Math.round(Math.sin(rad) * 1e12) / 1e12, 0] as const
+    return [Math.round(SMath.cos(rad) * 1e12) / 1e12, Math.round(SMath.sin(rad) * 1e12) / 1e12, 0] as const
   })
 }
 

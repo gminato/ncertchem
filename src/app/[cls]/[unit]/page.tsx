@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, ResolvingMetadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { sections } from '#site/content'
@@ -7,7 +7,8 @@ import { SiteHeader } from '@/components/ui/SiteHeader'
 import { SectionRowStatus } from '@/components/progress/SectionRowStatus'
 import { UnitProgressLine } from '@/components/progress/UnitProgressLine'
 import { findUnit, UNITS, type UnitInfo } from '@/content/units'
-import { pageTitle } from '@/lib/brand'
+import { BRAND, SITE_URL } from '@/lib/brand'
+import { absoluteUrl, serializeJsonLd, trimDescription, unitPageTitle } from '@/lib/seo'
 import { parseSegment, sectionsForUnit } from '@/lib/unit-nav'
 import styles from './unit.module.css'
 
@@ -34,16 +35,47 @@ export function generateStaticParams(): UnitParams[] {
   return UNITS.map((u) => ({ cls: `class-${u.class}`, unit: `unit-${u.unit}` }))
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<UnitParams>
-}): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: { params: Promise<UnitParams> },
+  parent?: ResolvingMetadata
+): Promise<Metadata> {
   const resolved = resolveUnit(await params)
   if (!resolved) return {}
+
+  const list = sectionsForUnit(sections, resolved.cls, resolved.unit)
+  const freeCount = list.filter((s) => s.access === 'free').length
+  const title = unitPageTitle(resolved.cls, resolved.unit, resolved.info.title)
+  const url = `/class-${resolved.cls}/unit-${resolved.unit}`
+  const countsClause =
+    list.length > 0
+      ? `${list.length} Sections (${freeCount} Free) with interactive Animations and Simulations.`
+      : 'Interactive Animations and Simulations mapped Section by Section to NCERT.'
+  const description = trimDescription(
+    `NCERT Class ${resolved.cls} Chemistry, Unit ${resolved.unit}: ${resolved.info.title} — ${countsClause}`
+  )
+  const previousImages = parent ? (await parent).openGraph?.images : undefined
+
   return {
-    title: pageTitle(resolved.info.title),
-    description: `Class ${resolved.cls}, Unit ${resolved.unit}: ${resolved.info.title}.`,
+    title,
+    description,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      siteName: BRAND,
+      url,
+      title,
+      description,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
   }
 }
 
@@ -53,15 +85,64 @@ export default async function UnitPage({ params }: { params: Promise<UnitParams>
 
   const { cls, unit, info } = resolved
   const list = sectionsForUnit(sections, cls, unit)
+  const unitUrl = absoluteUrl(`/class-${cls}/unit-${unit}`)
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: SITE_URL,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: `Class ${cls} Unit ${unit}: ${info.title}`,
+            item: unitUrl,
+          },
+        ],
+      },
+      {
+        '@type': 'Course',
+        name: `Class ${cls} Unit ${unit}: ${info.title}`,
+        description: `NCERT Class ${cls} Chemistry, Unit ${unit}: ${info.title} — interactive Animations, Simulations, and Checks.`,
+        url: unitUrl,
+        inLanguage: 'en-IN',
+        educationalLevel: `Class ${cls}`,
+        provider: {
+          '@type': 'EducationalOrganization',
+          name: BRAND,
+          url: SITE_URL,
+        },
+        hasPart: list.map((section) => ({
+          '@type': 'LearningResource',
+          name: `Section ${section.section}: ${section.title}`,
+          url: absoluteUrl(`/class-${section.class}/unit-${section.unit}/${section.slug}`),
+          isAccessibleForFree: section.access === 'free',
+        })),
+      },
+    ],
+  }
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <SiteHeader />
 
       <main className={styles.page}>
         <header className={styles.head}>
           <p className={styles.eyebrow}>
-            Class {cls} · Unit {unit}
+            <Link href="/#syllabus" style={{ color: 'inherit', textDecoration: 'none' }}>
+              Class {cls}
+            </Link>{' '}
+            · Unit {unit}
           </p>
           <h1 className={styles.title}>{info.title}</h1>
           {list.length > 0 && (

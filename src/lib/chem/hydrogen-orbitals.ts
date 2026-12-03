@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Hydrogen-like wavefunctions in atomic units (a₀ = 1), for n = 1 to 4 and all l, m.
  * They power the 3D orbital explorer. Radial distances are in units of a₀ (52.9 pm),
@@ -47,7 +49,7 @@ function binomial(a: number, b: number): number {
 function laguerre(p: number, a: number, x: number): number {
   let sum = 0
   for (let k = 0; k <= p; k++) {
-    sum += ((k % 2 === 0 ? 1 : -1) * binomial(p + a, p - k) * x ** k) / factorial(k)
+    sum += ((k % 2 === 0 ? 1 : -1) * binomial(p + a, p - k) * SMath.pow(x, k)) / factorial(k)
   }
   return sum
 }
@@ -68,9 +70,9 @@ export function radialR(n: number, l: number, r: number): number {
   }
   const rho = (2 * r) / n
   const norm = Math.sqrt(
-    (2 / n) ** 3 * (factorial(n - l - 1) / (2 * n * factorial(n + l)))
+    SMath.pow((2 / n), 3) * (factorial(n - l - 1) / (2 * n * factorial(n + l)))
   )
-  return norm * Math.exp(-r / n) * rho ** l * laguerre(n - l - 1, 2 * l + 1, rho)
+  return norm * SMath.exp(-r / n) * SMath.pow(rho, l) * laguerre(n - l - 1, 2 * l + 1, rho)
 }
 
 /**
@@ -129,7 +131,7 @@ function evaluate(coeffs: number[], x: number): number {
  * @throws {RangeError} If l or mReal is out of range
  */
 export function realSphericalHarmonic(l: number, mReal: number, theta: number, phi: number): number {
-  return angularHarmonic(l, mReal, Math.cos(theta), Math.sin(theta), phi)
+  return angularHarmonic(l, mReal, SMath.cos(theta), SMath.sin(theta), phi)
 }
 
 /**
@@ -145,15 +147,15 @@ function angularHarmonic(l: number, mReal: number, cosT: number, sinT: number, p
   const absM = Math.abs(mReal)
   let poly = legendreCoefficients(l)
   for (let k = 0; k < absM; k++) poly = derivative(poly)
-  const angular = sinT ** absM * evaluate(poly, cosT)
+  const angular = SMath.pow(sinT, absM) * evaluate(poly, cosT)
 
   const normSquared =
     ((2 * l + 1) / (4 * Math.PI)) * (factorial(l - absM) / factorial(l + absM))
   const norm = mReal === 0 ? Math.sqrt(normSquared) : Math.SQRT2 * Math.sqrt(normSquared)
 
   if (mReal === 0) return norm * angular
-  if (mReal > 0) return norm * angular * Math.cos(absM * phi)
-  return norm * angular * Math.sin(absM * phi)
+  if (mReal > 0) return norm * angular * SMath.cos(absM * phi)
+  return norm * angular * SMath.sin(absM * phi)
 }
 
 /**
@@ -174,7 +176,7 @@ export function psi(n: number, l: number, mReal: number, x: number, y: number, z
   }
   const cosT = z / r
   const sinT = Math.sqrt(x * x + y * y) / r
-  const phi = Math.atan2(y, x)
+  const phi = SMath.atan2(y, x)
   return radialR(n, l, r) * angularHarmonic(l, mReal, cosT, sinT, phi)
 }
 

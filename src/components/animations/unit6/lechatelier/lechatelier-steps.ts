@@ -9,6 +9,7 @@ import {
   type LabSnapshot,
 } from '@/lib/chem/le-chatelier-lab'
 import type { LeChatelierStress } from '@/components/equilibrium/LeChatelierScale'
+import { SMath } from '@/lib/stable-math'
 
 /** Time before a stress, so that the curve shows the mixture at rest before the change. */
 export const PRE_STRESS = 2
@@ -63,7 +64,7 @@ const SPECIES_LABEL: Record<string, string> = {
 /** Rounds the axis top up to a tidy step, so the ticks read as 0.5, 1.0, and so on. */
 export function concentrationAxisMax(values: number[]): number {
   const max = Math.max(...values, 0.1)
-  const step = 0.5 * 10 ** Math.floor(Math.log10(max))
+  const step = 0.5 * SMath.pow(10, Math.floor(SMath.log10(max)))
   return Math.ceil((max * 1.08) / step) * step
 }
 

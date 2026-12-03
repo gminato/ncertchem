@@ -19,6 +19,7 @@ import { iupacName } from '@/lib/chem/iupac-organic'
 import { bondOrderSum, molecularFormula, neighbours, parseSmiles } from '@/lib/chem/molecule-parse'
 import type { MolGraph } from '@/lib/chem/molecule-graph'
 import styles from './hybridisation-spotter.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const GUESSES: { value: CarbonHybrid; label: string }[] = [
   { value: 'sp3', label: 'sp³' },
@@ -54,8 +55,8 @@ function terminalLonePairs(g: MolGraph, i: number, points: { x: number; y: numbe
   const angles = pairs === 1 ? [0] : pairs === 2 ? [60, -60] : []
   return angles.map((deg) => {
     const r = (deg * Math.PI) / 180
-    const dx = ux * Math.cos(r) - uy * Math.sin(r)
-    const dy = ux * Math.sin(r) + uy * Math.cos(r)
+    const dx = ux * SMath.cos(r) - uy * SMath.sin(r)
+    const dy = ux * SMath.sin(r) + uy * SMath.cos(r)
     const cx = p.x + dx * 0.5 * scale
     const cy = p.y + dy * 0.5 * scale
     const px = -dy * 0.09 * scale

@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 export interface SpectralColor {
   r: number
   g: number
@@ -83,7 +85,7 @@ export function wavelengthToRgb(nm: number): SpectralColor {
 
   const adjust = (channel: number): number => {
     if (channel <= 0) return 0
-    return Math.round(255 * Math.pow(channel * factor, GAMMA))
+    return Math.round(255 * SMath.pow(channel * factor, GAMMA))
   }
 
   return {

@@ -9,6 +9,7 @@
  */
 
 import { waterVapourPressureMmHg } from './physical-equilibrium'
+import { SMath } from '@/lib/stable-math'
 
 export type VapourSubstance = 'water' | 'ethanol' | 'iodine'
 
@@ -46,13 +47,13 @@ export function vapourPressureMmHg(substance: VapourSubstance, celsius: number):
       return waterVapourPressureMmHg(celsius)
     case 'ethanol': {
       const { A, B, C } = ETHANOL_ANTOINE
-      return 10 ** (A - B / (C + celsius))
+      return SMath.pow(10, (A - B / (C + celsius)))
     }
     case 'iodine': {
       const T = celsius + 273.15
       const T0 = IODINE_REFERENCE.celsius + 273.15
       const exponent = -((IODINE_SUBLIMATION_KJ * 1000) / GAS_CONSTANT_J) * (1 / T - 1 / T0)
-      return IODINE_REFERENCE.mmHg * Math.exp(exponent)
+      return IODINE_REFERENCE.mmHg * SMath.exp(exponent)
     }
   }
 }
@@ -70,7 +71,7 @@ export function sealedApproach(pStar: number, kc: number, t: number): number {
   if (!(kc > 0) || !Number.isFinite(kc)) throw new RangeError(`kc must be positive (received ${kc})`)
   if (!(t >= 0) || !Number.isFinite(t)) throw new RangeError(`t must be zero or more (received ${t})`)
   if (!(pStar >= 0) || !Number.isFinite(pStar)) throw new RangeError(`p* must be zero or more (received ${pStar})`)
-  return pStar * (1 - Math.exp(-kc * t))
+  return pStar * (1 - SMath.exp(-kc * t))
 }
 
 /** Share of the equilibrium vapour pressure reached at time t in a sealed box: 0 at t = 0, near 1 later. */
@@ -92,7 +93,7 @@ export const AIR_CO2_BAR = 0.00042
 export function co2HenryConstant(celsius: number): number {
   assertTemperature(celsius)
   const T = celsius + 273.15
-  return CO2_HENRY_298 * Math.exp(CO2_HENRY_TEMPERATURE_K * (1 / T - 1 / 298.15))
+  return CO2_HENRY_298 * SMath.exp(CO2_HENRY_TEMPERATURE_K * (1 / T - 1 / 298.15))
 }
 
 /**
@@ -115,5 +116,5 @@ export function dissolvedCO2(celsius: number, pressureBar: number): number {
 export function relaxToEquilibrium(c0: number, cEq: number, t: number, tau: number): number {
   if (!(tau > 0)) throw new RangeError(`tau must be positive (received ${tau})`)
   if (!(t >= 0)) throw new RangeError(`t must be zero or more (received ${t})`)
-  return cEq + (c0 - cEq) * Math.exp(-t / tau)
+  return cEq + (c0 - cEq) * SMath.exp(-t / tau)
 }

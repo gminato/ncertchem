@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 export type LabelAnchor = 'start' | 'middle' | 'end'
 
 export interface OrbitLabelPosition {
@@ -26,8 +28,8 @@ export function orbitLabelPosition(
   offset: number
 ): OrbitLabelPosition {
   const rad = (angleDeg * Math.PI) / 180
-  const cos = Math.cos(rad)
-  const sin = Math.sin(rad)
+  const cos = SMath.cos(rad)
+  const sin = SMath.sin(rad)
   const d = r + offset
 
   let textAnchor: LabelAnchor = 'middle'

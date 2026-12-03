@@ -18,6 +18,7 @@ import {
   type MixPrecipitation,
 } from '@/lib/chem/precipitation'
 import styles from './precipitation-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 /** Stock concentrations the sliders step through, mol L⁻¹. Each mixes in equal volume, so every ion halves. */
 const STOCKS = [1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2, 2e-2, 5e-2, 0.1] as const
@@ -56,7 +57,7 @@ function sci(value: number, digits = 1): string {
 
 /** x-position on the log axis of the solubility bars. */
 function barX(conc: number): number {
-  const log = Math.log10(conc)
+  const log = SMath.log10(conc)
   const clamped = Math.max(LOG_MIN, Math.min(LOG_MAX, log))
   return BAR_X0 + ((clamped - LOG_MIN) / (LOG_MAX - LOG_MIN)) * (BAR_X1 - BAR_X0)
 }
@@ -199,8 +200,8 @@ export function PrecipitationLab({ reducedMotion }: SimulationProps) {
           <BarRow y={108} label={added === 0 ? 'No ion added' : `+ ${salt.commonIon}`} value={withIon} color="var(--fwd)" />
           {[-10, -8, -6, -4, -2].map((e) => (
             <g key={`tick-${e}`}>
-              <line x1={barX(10 ** e)} x2={barX(10 ** e)} y1={144} y2={150} stroke="var(--fg-muted)" strokeWidth={1} />
-              <text x={barX(10 ** e)} y={164} textAnchor="middle" fontSize={14} fill="var(--fg-muted)" fontFamily="var(--font-sans)">
+              <line x1={barX(SMath.pow(10, e))} x2={barX(SMath.pow(10, e))} y1={144} y2={150} stroke="var(--fg-muted)" strokeWidth={1} />
+              <text x={barX(SMath.pow(10, e))} y={164} textAnchor="middle" fontSize={14} fill="var(--fg-muted)" fontFamily="var(--font-sans)">
                 {powerOfTen(e)}
               </text>
             </g>

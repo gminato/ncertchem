@@ -4,6 +4,7 @@
  */
 import type { SeriesName } from '@/lib/chem/bohr'
 import { SIM_LEVEL_MAX, spectrumAxisFraction } from '@/lib/chem/hydrogen-spectrum'
+import { SMath } from '@/lib/stable-math'
 
 export type TransitionMode = 'emission' | 'absorption'
 
@@ -34,7 +35,7 @@ function seg(p: number, a: number, b: number): number {
 
 /** Smooth start and end. */
 function easeInOut(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+  return t < 0.5 ? 2 * t * t : 1 - SMath.pow(-2 * t + 2, 2) / 2
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t

@@ -1,0 +1,264 @@
+---
+class: 12
+unit: 9
+section: "9.4"
+order: 2
+title: "Preparation of Amines"
+slug: "12-9-4-preparation-of-amines"
+access: paid
+summary: "Six classic synthetic routes build primary amines, from reducing nitro groups, nitriles and amides to clean Gabriel substitution and one-carbon Hoffmann degradation."
+ncert: "Class 12, Part II, Unit 9, Section 9.4"
+---
+
+<Hook>
+Suppose your synthesis calls for a pure primary amine. Reaching for ammonia and a haloalkane looks like the shortest path, yet heating them in a sealed tube often leaves a four-way mixture of primary, secondary, tertiary, and quaternary nitrogen products. Chemists avoid that tangle by matching the starting functional group to the carbon skeleton they want, keeping the chain intact, adding a carbon, or trimming one away.
+</Hook>
+
+## Choosing a route by carbon count and purity
+
+Six standard preparations convert nitrogen- or halogen-bearing precursors into **primary amines** ($\ce{R-NH2}$ or $\ce{Ar-NH2}$). Rather than memorising them as isolated recipes, sort them by two practical questions: **Does the carbon skeleton change length?** and **Can the method make arylamines as well as aliphatic amines?**
+
+| Method | Starting precursor | Carbon change | Product scope |
+| :--- | :--- | :---: | :--- |
+| 1. Nitro reduction | $\ce{R-NO2}$ or $\ce{Ar-NO2}$ | $0$ | $1^\circ$ aliphatic and aromatic |
+| 2. Ammonolysis | $\ce{R-X}$ or benzyl halide | $0$ | Mixture of $1^\circ, 2^\circ, 3^\circ, \ce{R4N+X-}$ |
+| 3. Nitrile reduction | $\ce{R-C#N}$ (from $\ce{R-X}$) | $+1$ vs $\ce{R-X}$ | $1^\circ$ aliphatic and aralkyl |
+| 4. Amide reduction | $\ce{R-CONH2}$ | $0$ | $1^\circ$ amines ($\ce{R-CH2-NH2}$) |
+| 5. Gabriel phthalimide | Phthalimide + $\ce{R-X}$ | $0$ | Pure $1^\circ$ aliphatic only |
+| 6. Hoffmann bromamide | $\ce{R-CONH2}$ or $\ce{Ar-CONH2}$ | $-1$ | Pure $1^\circ$ aliphatic and aromatic |
+
+## 1. Reduction of nitro compounds
+
+Nitroarenes and nitroalkanes both convert cleanly into primary amines without altering the carbon count. Two reagent families accomplish this reduction:
+
+1. **Catalytic hydrogenation:** Passing $\ce{H2}$ gas over finely divided nickel, palladium, or platinum in ethanol reduces the nitro group cleanly:
+
+$$
+\ce{C6H5-NO2 + 3 H2 ->[\text{H2 / Pd, Ethanol}] C6H5-NH2 + 2 H2O}
+$$
+
+2. **Active metal in acid:** Tin with hydrochloric acid ($\ce{Sn + HCl}$) or iron scrap with hydrochloric acid ($\ce{Fe + HCl}$) reduces both aromatic nitro compounds and nitroalkanes to primary amines:
+
+$$
+\ce{C6H5-NO2 + 6 [H] ->[\text{Sn + HCl or Fe + HCl}] C6H5-NH2 + 2 H2O}
+$$
+
+On an industrial and laboratory scale, **iron scrap with hydrochloric acid** is preferred over tin. The iron(II) chloride ($\ce{FeCl2}$) formed during the reaction undergoes hydrolysis in water to regenerate $\ce{HCl}$ continuously, so only a small initial amount of acid is required to get the reduction going.
+
+## 2. Ammonolysis of alkyl halides
+
+Because the $\ce{C-X}$ bond in an alkyl or benzyl halide is polar and readily cleaved by a nucleophile, an ethanolic solution of ammonia reacts with $\ce{R-X}$ in a sealed tube at $373\text{ K}$. Ammonia uses its nitrogen lone pair to displace the halide ion, forming a substituted ammonium salt:
+
+$$
+\ce{NH3 + R-X ->[373\text{ K}] R-NH3+ X-}
+$$
+
+Treating this salt with a strong base such as $\ce{NaOH}$ strips off a proton and liberates the free primary amine:
+
+$$
+\ce{R-NH3+ X- + NaOH -> R-NH2 + H2O + NaX}
+$$
+
+The catch is **polyalkylation**. The freshly formed $1^\circ$ amine ($\ce{R-NH2}$) is itself a good nucleophile and competes with ammonia for remaining $\ce{R-X}$. Successive nucleophilic substitutions convert $1^\circ$ amine into a $2^\circ$ amine ($\ce{R2NH}$), a $3^\circ$ amine ($\ce{R3N}$), and finally a **quaternary ammonium salt** ($\ce{R4N+ X-}$):
+
+$$
+\ce{R-NH2 ->[R-X] R2NH ->[R-X] R3N ->[R-X] R4N+ X-}
+$$
+
+To suppress polyalkylation and obtain the primary amine as the major product, chemists run the reaction with a **large excess of ammonia** so that each halide molecule is far more likely to collide with $\ce{NH3}$ than with an already substituted amine. Across alkyl halides carrying the same alkyl group, reactivity with amines follows $\ce{C-X}$ bond weakness:
+
+$$
+\text{RI} > \text{RBr} > \text{RCl}
+$$
+
+{/* Scrolly spec for amine-nitro-and-ammonolysis (4 steps):
+Step 1: Side-by-side reduction of nitrobenzene (C6H5NO2) and 1-nitropropane (CH3CH2CH2NO2) to aniline and propan-1-amine via H2/Pd in ethanol or Fe + HCl, with an animated catalytic loop showing FeCl2 + 2 H2O -> Fe(OH)2 + 2 HCl regenerating HCl so only a small initial HCl dose is needed.
+Step 2: First nucleophilic substitution of ammonolysis in a sealed tube at 373 K: curved arrow from NH3 lone pair to C of R-X and bond-cleavage arrow to X-, forming R-NH3+ X-, followed by NaOH deprotonation liberating R-NH2 + H2O + NaX.
+Step 3: Polyalkylation cascade comparing stoichiometric NH3 (product bar chart split across 1° RNH2, 2° R2NH, 3° R3N, and 4° R4N+X-) vs large excess of NH3 (bar chart dominated by 1° RNH2).
+Step 4: Halide reactivity ladder comparing C-I, C-Br, and C-Cl bond cleavage rates (RI > RBr > RCl) with relative speed bars. */}
+
+<Scrolly animation="amine-nitro-and-ammonolysis">
+  <Step>
+    Both nitroarenes and nitroalkanes reduce cleanly to primary amines without losing or gaining carbons. With catalytic $\ce{H2 / Pd}$ in ethanol or with $\ce{Fe}$ scrap and $\ce{HCl}$, the two oxygens leave as water while hydrogen attaches to nitrogen; hydrolysis of $\ce{FeCl2}$ regenerates $\ce{HCl}$ so only a small starter charge of acid is needed.
+  </Step>
+  <Step>
+    In ammonolysis at $373\text{ K}$, ammonia donates its lone pair to the carbon of $\ce{R-X}$ and expels $\ce{X-}$, giving a substituted ammonium halide ($\ce{R-NH3+ X-}$). Adding $\ce{NaOH}$ removes a proton from nitrogen to release the free primary amine, water, and sodium halide.
+  </Step>
+  <Step>
+    Once $\ce{R-NH2}$ forms, its own lone pair attacks fresh $\ce{R-X}$, marching sequentially through secondary ($\ce{R2NH}$) and tertiary ($\ce{R3N}$) amines to a quaternary ammonium salt ($\ce{R4N+ X-}$). Flooding the sealed tube with a large excess of $\ce{NH3}$ shifts collisions back to ammonia and makes the primary amine the major product.
+  </Step>
+  <Step>
+    Across halides with the same alkyl group, nucleophilic cleavage speeds up as the $\ce{C-X}$ bond weakens, establishing the reactivity sequence $\text{RI} > \text{RBr} > \text{RCl}$.
+  </Step>
+</Scrolly>
+
+## 3. Reduction of nitriles: ascending the amine series
+
+Unlike nitro reduction or ammonolysis, converting an alkyl halide through a **nitrile** ($\ce{R-C#N}$) lengthens the carbon chain by one atom. Replacing the halogen with cyanide ($\ce{NaCN}$ in ethanol) introduces the nitrile carbon, and reducing $\ce{C#N}$ with $\ce{LiAlH4}$, catalytic $\ce{H2 / Ni}$, or sodium amalgam in ethanol ($\ce{Na(Hg) / C2H5OH}$) yields a primary amine containing one carbon more than the starting halide:
+
+$$
+\ce{CH3CH2CH2-Br ->[\text{Ethanolic NaCN}] CH3CH2CH2-C#N ->[\text{H2 / Ni or LiAlH4}] CH3CH2CH2-CH2-NH2}
+$$
+
+Here 1-bromopropane (three carbons) ascends to butan-1-amine (four carbons). This two-step **ascent of the amine series** gives only the primary amine, free from secondary or tertiary contaminants.
+
+## 4. Reduction of amides
+
+Primary amides ($\ce{R-CONH2}$) already carry nitrogen bound to the terminal carbon. Treating an amide with lithium aluminium hydride ($\ce{LiAlH4}$) followed by water converts the carbonyl group ($\ce{C=O}$) into a methylene group ($\ce{-CH2-}$) while keeping the carbon count unchanged:
+
+$$
+\ce{R-CONH2 ->[\text{(i) LiAlH4}][\text{(ii) H2O}] R-CH2-NH2}
+$$
+
+Notice the contrast with nitrile ascent: an amide with $n$ carbons gives a primary amine with the same $n$ carbons, whereas a nitrile made from an $n$-carbon halide adds the cyanide carbon to give an $(n + 1)$-carbon primary amine.
+
+## 5. Gabriel phthalimide synthesis
+
+To make a **pure primary aliphatic amine** with zero polyalkylation, the Gabriel synthesis temporarily locks nitrogen inside **phthalimide** so it can undergo only a single alkylation:
+
+1. **Deprotonation:** Phthalimide reacts with ethanolic $\ce{KOH}$ to form the nucleophilic **potassium phthalimide** salt.
+2. **Alkylation:** Heating potassium phthalimide with an alkyl halide ($\ce{R-X}$) forms **$N$-alkylphthalimide** by nucleophilic substitution.
+3. **Alkaline hydrolysis:** Heating $N$-alkylphthalimide with aqueous $\ce{NaOH}$ cleaves both imide $\ce{C-N}$ bonds, liberating the pure **$1^\circ$ aliphatic amine** ($\ce{R-NH2}$) and **disodium phthalate**.
+
+$$
+\ce{Phthalimide ->[\text{KOH}] Potassium phthalimide ->[\text{R-X, heat}] \text{N-Alkylphthalimide} ->[\text{NaOH(aq)}] R-NH2 + \text{Disodium phthalate}}
+$$
+
+There is one decisive boundary to remember: **aromatic primary amines such as aniline cannot be prepared by Gabriel phthalimide synthesis**. Aryl halides do not undergo nucleophilic substitution with the bulky phthalimide anion under these conditions, because the $\ce{C-X}$ bond in a haloarene has partial double-bond character and resists backside nucleophilic attack.
+
+## 6. Hoffmann bromamide degradation reaction
+
+When you need a **descent of the amine series** (one carbon fewer than the starting amide), the Hoffmann bromamide degradation removes the carbonyl carbon altogether. Treating a primary amide ($\ce{R-CONH2}$ or $\ce{Ar-CONH2}$) with bromine in aqueous or ethanolic $\ce{NaOH}$ promotes an intramolecular **1,2-migration** of the alkyl or aryl group from the carbonyl carbon directly onto the nitrogen atom, while the carbonyl carbon departs as carbonate:
+
+$$
+\ce{R-CONH2 + Br2 + 4 NaOH -> R-NH2 + Na2CO3 + 2 NaBr + 2 H2O}
+$$
+
+For example, pentanamide (five carbons) degrades to butan-1-amine (four carbons), and 4-methylbenzamide (eight carbons) degrades to 4-methylaniline (seven carbons). Unlike the Gabriel synthesis, the Hoffmann bromamide reaction works smoothly for **both aliphatic and aromatic primary amines**.
+
+{/* Scrolly spec for amine-carbon-chain-routes (5 steps):
+Step 1: Nitrile ascent pathway showing 1-bromopropane (3 C) -> butanenitrile (4 C, cyanide carbon highlighted) -> butan-1-amine (4 C) with H2/Ni or Na(Hg)/C2H5OH or LiAlH4, clearly marked "+1 C ascent".
+Step 2: Amide reduction of butanamide (4 C) with (i) LiAlH4 (ii) H2O turning C=O into -CH2- to give butan-1-amine (4 C), clearly marked "0 C change".
+Step 3: Gabriel phthalimide 3-step sequence (phthalimide + KOH -> K+ salt + R-X -> N-alkylphthalimide + NaOH(aq) -> pure 1° R-NH2 + disodium phthalate) alongside a crossed-out aryl halide (C6H5Br) path explaining why arylamines cannot form.
+Step 4: Hoffmann bromamide degradation showing R/Ar migrating via curved arrow from C=O to N in R-CONH2 + Br2 + 4 NaOH, expelling C=O as Na2CO3 + 2 NaBr + 2 H2O, clearly marked "-1 C descent" and working for both alkyl and aryl amides.
+Step 5: Carbon-count compass comparing +1 C (nitrile ascent), 0 C (nitro/amide/Gabriel), and -1 C (Hoffmann descent) alongside aliphatic vs aromatic scope badges. */}
+
+<Scrolly animation="amine-carbon-chain-routes">
+  <Step>
+    Starting from an alkyl halide, nucleophilic substitution with ethanolic $\ce{NaCN}$ installs a $\ce{-C#N}$ carbon, and reduction with $\ce{H2 / Ni}$, $\ce{Na(Hg) / C2H5OH}$, or $\ce{LiAlH4}$ yields $\ce{R-CH2-NH2}$. The chain grows by one carbon ($+1\text{ C}$ ascent) without forming secondary or tertiary amines.
+  </Step>
+  <Step>
+    Reducing a primary amide ($\ce{R-CONH2}$) with $\ce{LiAlH4}$ followed by water replaces the carbonyl oxygen with two hydrogens, transforming $\ce{C=O}$ into $\ce{-CH2-}$ while keeping the exact same carbon count ($0\text{ C}$ change).
+  </Step>
+  <Step>
+    In the Gabriel synthesis, ethanolic $\ce{KOH}$ converts phthalimide to its potassium salt, which reacts with an alkyl halide ($\ce{R-X}$) to form $N$-alkylphthalimide before $\ce{NaOH(aq)}$ hydrolysis frees pure $1^\circ$ aliphatic $\ce{R-NH2}$ and disodium phthalate. Aryl halides are blocked from nucleophilic substitution here, so arylamines cannot be made this way.
+  </Step>
+  <Step>
+    In the Hoffmann bromamide degradation, treating $\ce{R-CONH2}$ with $\ce{Br2}$ and four equivalents of $\ce{NaOH}$ triggers a 1,2-migration of the alkyl or aryl group from the carbonyl carbon to nitrogen. The carbonyl carbon leaves in $\ce{Na2CO3}$, giving a primary amine with one carbon fewer ($-1\text{ C}$ descent) for both aliphatic and aromatic substrates.
+  </Step>
+  <Step>
+    Putting all six routes on one compass lets you choose immediately by carbon change ($+1$, $0$, or $-1$) and aromatic compatibility: Gabriel is restricted to pure aliphatic primary amines, ammonolysis risks polyalkylation unless $\ce{NH3}$ is in large excess, and nitro reduction, amide reduction, and Hoffmann degradation cover both aliphatic and aromatic targets.
+  </Step>
+</Scrolly>
+
+## Test synthetic routes on the workbench
+
+Use the workbench below to run each of the six Section 9.4 methods on aliphatic or aromatic substrates, inspect polyalkylation vs excess-ammonia product distributions, verify the Gabriel aryl-halide block, and plan carbon-count ascents or descents.
+
+{/* Simulation spec for amine-prep-workbench.
+CONTROLS:
+- Mode switcher: "Method Explorer" | "Target Amine Planner".
+- In Method Explorer mode: Method selector (1. Nitro reduction, 2. Ammonolysis, 3. Nitrile reduction, 4. Amide reduction, 5. Gabriel phthalimide, 6. Hoffmann bromamide); Substrate selector (Aliphatic vs Aromatic options matching each method, plus C6H5Br aryl halide test case in Gabriel); Condition toggle (e.g., in Nitro reduction: "Fe + HCl" vs "Sn + HCl" vs "H2 / Pd, Ethanol"; in Ammonolysis: "1:1 NH3 (373 K)" vs "Large excess NH3 (373 K)" and Halide toggle "RI" | "RBr" | "RCl"; in Nitrile reduction: "LiAlH4" vs "H2 / Ni" vs "Na(Hg) / C2H5OH").
+- In Target Amine Planner mode: Target amine selector ("Butan-1-amine (4 C)", "Propan-1-amine (3 C)", "Aniline (6 C aryl)", "2-Phenylethanamine (8 C aralkyl)"), Precursor selector, and Reagent selector to test whether the chosen pair produces the target cleanly, gives a mixture, changes carbon count wrongly, or fails.
+CHEMISTRY / PHYSICS RULES:
+- All 6 reaction records, halide reactivity order (RI > RBr > RCl), temperatures (373 K for ammonolysis), and scope/limitations pulled from NCERT_9_4_PREPARATIONS and NCERT_9_4_HALIDE_REACTIVITY_ORDER in src/lib/chem/ncert-c12-unit9-data.ts.
+- Nitro reduction: C6H5NO2 -> C6H5NH2 (0 C); Fe + HCl highlights FeCl2 hydrolysis regenerating HCl.
+- Ammonolysis: 1:1 NH3 produces mixed 1°, 2°, 3°, and R4N+X- bars; large excess NH3 shifts major product bar to 1° amine; halide reactivity meter shows RI > RBr > RCl; NaOH step liberates free amine from R-NH3+X-.
+- Nitrile reduction: +1 C from precursor halide via R-X -> R-CN -> R-CH2NH2.
+- Amide reduction: R-CONH2 -> R-CH2NH2 (0 C change via (i) LiAlH4 (ii) H2O).
+- Gabriel phthalimide: alkyl halide -> pure 1° aliphatic R-NH2 + disodium phthalate; selecting aryl halide (C6H5Br) triggers a clear blocked-reaction state explaining why aryl halides do not undergo nucleophilic substitution with phthalimide anion.
+- Hoffmann bromamide: R-CONH2 + Br2 + 4 NaOH -> R-NH2 + Na2CO3 + 2 NaBr + 2 H2O (-1 C descent, highlights 1,2-migration of R/Ar onto N; works for both aliphatic and aromatic amides).
+VISUAL LAYOUT:
+- Top bar: mode tabs and active substrate/method/condition controls.
+- Left SVG canvas: crisp structural reaction scheme showing reactant -> reagents/conditions -> product(s) with colour-coded carbon count tags (and mechanistic curved arrow for Hoffmann 1,2-migration or ammonolysis attack, or HCl regeneration loop for Fe + HCl).
+- Right panel: balanced equation, carbon-count delta badge (+1 C / 0 C / -1 C), purity/yield verdict (Single pure 1° amine vs Mixture vs Blocked), and key by-products or mechanistic note.
+READOUTS:
+- Starting carbon count vs product carbon count, amine class purity (1° only vs 1°/2°/3°/4° distribution), balanced stoichiometry, and exact NCERT conditions/limitations. */}
+
+<Simulation name="amine-prep-workbench" title="Amine Preparation Workbench" />
+
+## Check your understanding
+
+<Check
+  n={1}
+  options={[
+    "FeCl₂ formed in the reaction hydrolyses to release HCl, so only a small amount of HCl is needed to start the reaction",
+    "Iron reacts with nitrobenzene only at 373 K in a sealed tube without acid",
+    "Sn + HCl stops at the nitrile intermediate instead of forming an amine",
+    "Fe + HCl converts aryl halides directly into aniline in a single step"
+  ]}
+  answer={0}
+  explanation="Reduction of nitro compounds with iron scrap and hydrochloric acid is preferred because the FeCl₂ produced undergoes hydrolysis to regenerate HCl during the reaction, so only a small initial amount of HCl is required."
+>
+Why is reduction with iron scrap and hydrochloric acid preferred over tin and hydrochloric acid for converting nitrobenzene into aniline?
+</Check>
+
+<Check
+  n={2}
+  options={[
+    "Phthalimide is insoluble in ethanolic KOH",
+    "Aryl halides do not undergo nucleophilic substitution with the phthalimide anion",
+    "Alkaline hydrolysis with NaOH(aq) destroys the benzene ring",
+    "Aniline undergoes immediate Hoffmann degradation with Br₂ and NaOH"
+  ]}
+  answer={1}
+  explanation="Gabriel phthalimide synthesis relies on nucleophilic substitution of a halide by the potassium phthalimide anion. Because aryl halides do not undergo nucleophilic substitution with the phthalimide anion, aromatic primary amines such as aniline cannot be made by this route."
+>
+Why cannot aniline (C₆H₅NH₂) be prepared by the Gabriel phthalimide synthesis?
+</Check>
+
+<Check
+  n={3}
+  numeric
+  answer={4}
+  tolerance={0.01}
+  unit="mol"
+  explanation="The balanced equation for the Hoffmann bromamide degradation is RCONH₂ + Br₂ + 4 NaOH → RNH₂ + Na₂CO₃ + 2 NaBr + 2 H₂O. Two moles of NaOH trap the two bromides as 2 NaBr and two more moles form Na₂CO₃, making 4 mol NaOH per mole of amide."
+>
+In the balanced Hoffmann bromamide degradation of a primary amide, how many moles of NaOH are required per mole of amide?
+</Check>
+
+<Check
+  n={4}
+  numeric
+  answer={4}
+  tolerance={0.01}
+  unit="carbon atoms"
+  explanation="Hoffmann bromamide degradation causes 1,2-migration of the alkyl group from the carbonyl carbon to nitrogen while the carbonyl carbon leaves as Na₂CO₃. Starting from pentanamide (5 carbon atoms), the primary amine formed is butan-1-amine, which contains 5 − 1 = 4 carbon atoms."
+>
+Pentanamide (C₄H₉CONH₂, 5 carbon atoms) is heated with Br₂ and aqueous NaOH. How many carbon atoms are present in the resulting primary amine?
+</Check>
+
+<Check
+  n={5}
+  options={[
+    "Ethanolic NaCN followed by reduction with H₂/Ni or LiAlH₄",
+    "Ethanolic NH₃ in a sealed tube at 373 K followed by NaOH",
+    "Direct treatment with Br₂ and 4 NaOH",
+    "Reduction with iron scrap and hydrochloric acid"
+  ]}
+  answer={0}
+  explanation="Treating 1-bromobutane (4 carbons) with ethanolic NaCN gives pentanenitrile (5 carbons), and reducing the nitrile with H₂/Ni or LiAlH₄ gives pure pentan-1-amine (5 carbons). Ammonolysis keeps the 4-carbon chain and gives a mixture unless excess NH₃ is used, while Hoffmann degradation requires an amide and shortens the chain."
+>
+Which sequence converts 1-bromobutane (CH₃CH₂CH₂CH₂Br) cleanly into pentan-1-amine (CH₃CH₂CH₂CH₂CH₂NH₂), ascending the series by one carbon atom?
+</Check>
+
+## Key ideas
+
+<KeyIdeas>
+- Nitroarenes and nitroalkanes reduce to primary amines with $\ce{H2}$ over $\ce{Ni}$, $\ce{Pd}$, or $\ce{Pt}$, or with $\ce{Sn + HCl}$ or $\ce{Fe + HCl}$; iron scrap is preferred because hydrolysis of $\ce{FeCl2}$ regenerates $\ce{HCl}$.
+- Ammonolysis of $\ce{R-X}$ with ethanolic $\ce{NH3}$ at $373\text{ K}$ cleaves the $\ce{C-X}$ bond ($\text{RI} > \text{RBr} > \text{RCl}$) and tends to form a mixture of $1^\circ$, $2^\circ$, $3^\circ$ amines and $\ce{R4N+ X-}$ unless a large excess of $\ce{NH3}$ is used.
+- Reducing nitriles ($\ce{R-C#N}$) with $\ce{LiAlH4}$, $\ce{H2 / Ni}$, or $\ce{Na(Hg) / C2H5OH}$ gives primary amines with one carbon more than the starting alkyl halide (ascent of series), whereas reducing amides ($\ce{R-CONH2}$) with $\ce{LiAlH4}$ and $\ce{H2O}$ preserves the carbon count.
+- Gabriel phthalimide synthesis yields pure $1^\circ$ aliphatic amines free from $2^\circ$ or $3^\circ$ contamination, but fails for aromatic primary amines because aryl halides resist nucleophilic substitution with the phthalimide anion.
+- Hoffmann bromamide degradation ($\ce{Br2 + 4 NaOH}$) triggers 1,2-migration of an alkyl or aryl group from the carbonyl carbon to nitrogen, forming a $1^\circ$ aliphatic or aromatic amine with one carbon fewer than the starting amide (descent of series).
+</KeyIdeas>

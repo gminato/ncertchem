@@ -4,6 +4,7 @@ import { Electron, EnergyLevel, Label, VocabDefs } from '@/components/vocab'
 import { useStepTween } from '../subatomic/useStepTween'
 import { clampIndex } from '../subatomic/notation'
 import styles from '../subatomic/subatomic.module.css'
+import { SMath } from '@/lib/stable-math'
 
 export interface OrbitCollapseProps {
   step: number
@@ -21,7 +22,7 @@ const R_NUCLEUS = 14
 /** Total turns of the spiral: 3 turns to the halfway point, then 3 more to the nucleus. */
 const THETA_END = 6 * Math.PI
 /** Exponential decay rate chosen so that the radius falls from R0 to R_NUCLEUS over THETA_END. */
-const DECAY = Math.log(R0 / R_NUCLEUS) / THETA_END
+const DECAY = SMath.log(R0 / R_NUCLEUS) / THETA_END
 
 interface CollapseState {
   /** Angle swept along the spiral (rad). */
@@ -54,7 +55,7 @@ const CAPTIONS = [
 
 /** Radius on the spiral after sweeping angle `theta`. */
 export function spiralRadius(theta: number): number {
-  return R0 * Math.exp(-DECAY * theta)
+  return R0 * SMath.exp(-DECAY * theta)
 }
 
 /**
@@ -67,8 +68,8 @@ export function OrbitCollapse({ step, reducedMotion }: OrbitCollapseProps) {
   const s = useStepTween(activeStep, stateForStep, reducedMotion, 1.1)
 
   const r = spiralRadius(s.theta)
-  const ex = C.x + r * Math.cos(s.theta)
-  const ey = C.y + r * Math.sin(s.theta)
+  const ex = C.x + r * SMath.cos(s.theta)
+  const ey = C.y + r * SMath.sin(s.theta)
 
   // Trail of the spiral from the start to the current angle.
   const trail: string[] = []
@@ -76,7 +77,7 @@ export function OrbitCollapse({ step, reducedMotion }: OrbitCollapseProps) {
   for (let i = 0; i <= samples; i++) {
     const t = (s.theta * i) / samples
     const rr = spiralRadius(t)
-    trail.push(`${(C.x + rr * Math.cos(t)).toFixed(2)},${(C.y + rr * Math.sin(t)).toFixed(2)}`)
+    trail.push(`${(C.x + rr * SMath.cos(t)).toFixed(2)},${(C.y + rr * SMath.sin(t)).toFixed(2)}`)
   }
 
   // Radiation shells expand from the nucleus, fading as they go.

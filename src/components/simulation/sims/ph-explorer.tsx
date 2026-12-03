@@ -15,6 +15,7 @@ import { formatSci, phTint } from '@/components/equilibrium/geometry'
 import { NCERT_TABLE_6_5_PH } from '@/lib/chem/ncert-unit6-tables'
 import type { SimulationProps } from '@/components/simulation/registry'
 import styles from './ph-explorer.module.css'
+import { SMath } from '@/lib/stable-math'
 
 type Kind = 'acid' | 'base'
 
@@ -29,7 +30,7 @@ const FORMULA: Record<Kind, string> = { acid: 'HCl', base: 'NaOH' }
 
 /** The solution at a concentration exponent n (c = 10ⁿ mol L⁻¹), a kind and a temperature. */
 export function explorerFrame(kind: Kind, exponent: number, temperatureK: number): PhFrame {
-  const c = 10 ** exponent
+  const c = SMath.pow(10, exponent)
   const label = `${formatSci(c, 1)} M ${FORMULA[kind]}`
   return kind === 'acid' ? strongAcidFrame(c, temperatureK, label) : strongBaseFrame(c, temperatureK, label)
 }
@@ -62,7 +63,7 @@ export function PhExplorer({ reducedMotion }: SimulationProps) {
   const pointer = useTweenedNumber(frame.pH, reducedMotion, 0.6)
   const names = substances()
   const fromWater = frame.waterHPlus
-  const fromSolute = kind === 'acid' ? 10 ** exponent : 0
+  const fromSolute = kind === 'acid' ? SMath.pow(10, exponent) : 0
   const neutralText = frame.neutralPH.toFixed(2)
   const pHText = frame.pH.toFixed(3)
   const waterShare = fromWater / frame.hPlus
@@ -71,7 +72,7 @@ export function PhExplorer({ reducedMotion }: SimulationProps) {
   const summary =
     `${frame.label} at ${temperatureK} K: pH ${pHText}, pOH ${frame.pOH.toFixed(3)}. ` +
     `[H₃O⁺] = ${formatSci(frame.hPlus)} mol L⁻¹, [OH⁻] = ${formatSci(frame.oh)} mol L⁻¹. ` +
-    `Kw = ${formatSci(10 ** -frame.pKw)} and the neutral pH is ${neutralText}. ${verdict(frame)}.`
+    `Kw = ${formatSci(SMath.pow(10, -frame.pKw))} and the neutral pH is ${neutralText}. ${verdict(frame)}.`
 
   return (
     <div className={styles.sim} data-testid="ph-explorer">
@@ -99,7 +100,7 @@ export function PhExplorer({ reducedMotion }: SimulationProps) {
           min={MIN_EXPONENT}
           max={MAX_EXPONENT}
           step={1}
-          format={(v) => `${formatSci(10 ** v, 1)} mol L⁻¹`}
+          format={(v) => `${formatSci(SMath.pow(10, v), 1)} mol L⁻¹`}
           onChange={(v) => setExponent(Math.round(v))}
         />
         <Slider label="Temperature" value={temperatureK} min={T_MIN} max={T_MAX} step={1} unit="K" format={(v) => `${Math.round(v)} K`} onChange={(v) => setTemperatureK(Math.round(v))} />
@@ -149,7 +150,7 @@ export function PhExplorer({ reducedMotion }: SimulationProps) {
             <sub>w</sub> at {temperatureK} K
           </span>
           <span data-testid="ph-kw">
-            {formatSci(10 ** -frame.pKw)} · neutral pH {neutralText}
+            {formatSci(SMath.pow(10, -frame.pKw))} · neutral pH {neutralText}
           </span>
         </div>
         <div className={styles.row}>

@@ -10,6 +10,7 @@ import {
   totalEntropyChange,
 } from '@/lib/chem/spontaneity'
 import { gibbsCase, type GibbsCase } from '@/components/thermo/geometry'
+import { SMath } from '@/lib/stable-math'
 
 const H2O = NCERT_TABLE_5_1_FUSION_VAPORISATION.rows.find((r) => r.substance === 'H2O')!
 
@@ -178,6 +179,6 @@ export function kLadderSteps(): KLadderStep[] {
 
 /** ΔG° in kJ mol⁻¹ for a log₁₀K value at K_LADDER_T, from the library. */
 export function deltaGForExponent(exponent: number): number {
-  const k = Math.pow(10, exponent)
+  const k = SMath.pow(10, exponent)
   return standardGibbsFromK(k, K_LADDER_T)
 }

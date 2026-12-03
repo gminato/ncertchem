@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react'
 import { phTint } from './geometry'
+import { SMath } from '@/lib/stable-math'
 
 /** Drawing size in SVG units. Parents use it as the viewBox. */
 export const BUFFER_METER_SIZE = { width: 420, height: 236 } as const
@@ -35,14 +36,14 @@ function Meter({ cx, cy, pH, label }: MeterProps) {
   const r = 58
   const arc = (deg: number) => {
     const rad = ((deg - 90) * Math.PI) / 180
-    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
+    return { x: cx + r * SMath.cos(rad), y: cy + r * SMath.sin(rad) }
   }
   const a = arc(-METER_ANGLE)
   const b = arc(METER_ANGLE)
   const needle = needleAngle(pH)
   const tip = (() => {
     const rad = ((needle - 90) * Math.PI) / 180
-    return { x: cx + (r - 12) * Math.cos(rad), y: cy + (r - 12) * Math.sin(rad) }
+    return { x: cx + (r - 12) * SMath.cos(rad), y: cy + (r - 12) * SMath.sin(rad) }
   })()
   return (
     <g>

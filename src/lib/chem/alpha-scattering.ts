@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Alpha-particle scattering from a point nucleus (NCERT Class 11, Unit 2,
  * section 2.2.2), in dimensionless units.
@@ -29,7 +31,7 @@ export interface AlphaTrajectory {
 /** Rutherford's closed-form scattering angle |θ| = 2 atan(b₀ / |b|), in radians. */
 export function rutherfordAngle(b: number, b0 = 1): number {
   if (b === 0) return Math.PI
-  return 2 * Math.atan(Math.abs(b0 / b))
+  return 2 * SMath.atan(Math.abs(b0 / b))
 }
 
 /**
@@ -84,7 +86,7 @@ export function integrateAlpha(b: number, b0 = 1, startDistance = 60 * b0): Alph
     points.push({ x, y })
   }
 
-  return { points, angle: Math.atan2(vy, vx) }
+  return { points, angle: SMath.atan2(vy, vx) }
 }
 
 /**
@@ -94,8 +96,8 @@ export function integrateAlpha(b: number, b0 = 1, startDistance = 60 * b0): Alph
  */
 export function pathToCircle(trajectory: AlphaTrajectory, radius: number): ScatterPoint[] {
   const last = trajectory.points[trajectory.points.length - 1]
-  const dx = Math.cos(trajectory.angle)
-  const dy = Math.sin(trajectory.angle)
+  const dx = SMath.cos(trajectory.angle)
+  const dy = SMath.sin(trajectory.angle)
   // Solve |last + t d| = radius for the positive root t.
   const bq = 2 * (last.x * dx + last.y * dy)
   const cq = last.x * last.x + last.y * last.y - radius * radius

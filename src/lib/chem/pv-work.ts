@@ -1,3 +1,5 @@
+import { SMath } from '@/lib/stable-math'
+
 /**
  * Pressure–volume work for NCERT Class 11 Unit 5, Section 5.2.1 (Work). Covers irreversible
  * expansion against a constant external pressure (Problems 5.2 and 5.3), free expansion into
@@ -125,7 +127,7 @@ export function reversibleIsothermalWork(
   }
   assertPositiveVolume('initial volume', initialVolumeL)
   assertPositiveVolume('final volume', finalVolumeL)
-  const joule = -NCERT_LN10 * moles * R_J_PER_MOL_K * temperatureK * Math.log10(finalVolumeL / initialVolumeL)
+  const joule = -NCERT_LN10 * moles * R_J_PER_MOL_K * temperatureK * SMath.log10(finalVolumeL / initialVolumeL)
   return workFromJoule(joule)
 }
 

@@ -6,6 +6,7 @@
  */
 import type { MolGraph } from '@/lib/chem/molecule-graph'
 import { skeletalBounds } from './SkeletalFormula'
+import { SMath } from '@/lib/stable-math'
 
 export interface Pt {
   x: number
@@ -117,7 +118,7 @@ export const NEWMAN = {
 
 /** 1 at the eclipsed dihedrals (0, 120, 240), 0 at the staggered ones (60, 180, 300). Smooth in between. */
 export function eclipseWeight(dihedral: number): number {
-  return (1 + Math.cos(3 * dihedral * DEG)) / 2
+  return (1 + SMath.cos(3 * dihedral * DEG)) / 2
 }
 
 /**
@@ -141,7 +142,7 @@ export interface NewmanBond {
 }
 
 function polar(r: number, angleDeg: number): Pt {
-  return { x: r * Math.cos(angleDeg * DEG), y: r * Math.sin(angleDeg * DEG) }
+  return { x: r * SMath.cos(angleDeg * DEG), y: r * SMath.sin(angleDeg * DEG) }
 }
 
 /**
@@ -180,15 +181,15 @@ export const NEWMAN_HALF = NEWMAN.backLabel + LABEL_RADIUS + 6
 // ---------------------------------------------------------------------------------------------
 
 /** Tetrahedral angle between a C–C bond and a C–X bond on the same carbon, cos and sin. */
-const TET_COS = Math.cos(109.47 * DEG)
-const TET_SIN = Math.sin(109.47 * DEG)
+const TET_COS = SMath.cos(109.47 * DEG)
+const TET_SIN = SMath.sin(109.47 * DEG)
 
 /** Substituent azimuths on the front carbon: 30° clear of the C–C axis on screen (145° and 325°) in both the eclipsed and staggered forms. */
 export const SAWHORSE_FRONT_ANGLES: readonly number[] = [55, 175, 295]
 
 /** Screen direction of the C–C axis: back carbon lies up and to the right. */
 const AXIS_DEG = 35
-const AXIS = { c: Math.cos(AXIS_DEG * DEG), s: Math.sin(AXIS_DEG * DEG) }
+const AXIS = { c: SMath.cos(AXIS_DEG * DEG), s: SMath.sin(AXIS_DEG * DEG) }
 /** Depth foreshortening of the C–C axis in the oblique projection. */
 const DEPTH = 0.75
 /** The back carbon sits this many bond lengths along the axis. */
@@ -236,15 +237,15 @@ export function sawhorseGeometry(dihedral: number): {
   const back = project(0, 0, SAWHORSE_AXIS_LENGTH)
 
   const front = SAWHORSE_FRONT_ANGLES.map((phi) => {
-    const x = TET_SIN * Math.cos(phi * DEG)
-    const y = TET_SIN * Math.sin(phi * DEG)
+    const x = TET_SIN * SMath.cos(phi * DEG)
+    const y = TET_SIN * SMath.sin(phi * DEG)
     // Bond to the other carbon is +z; the substituent leans away from it, so z = TET_COS (negative).
     return toBond(origin, x, y, TET_COS)
   })
   const backBonds = SAWHORSE_FRONT_ANGLES.map((phi) => {
     const psi = (phi + dihedral) * DEG
-    const x = TET_SIN * Math.cos(psi)
-    const y = TET_SIN * Math.sin(psi)
+    const x = TET_SIN * SMath.cos(psi)
+    const y = TET_SIN * SMath.sin(psi)
     // From the back carbon the other carbon lies at -z, so the substituent leans to +z.
     return toBond(back, x, y, -TET_COS)
   })
@@ -260,7 +261,7 @@ export const ETHANE_BARRIER = 12.5
 
 /** Ethane's energy at a dihedral (kJ/mol above the staggered minimum). */
 export function ethaneTorsionalEnergy(dihedral: number): number {
-  return (ETHANE_BARRIER / 2) * (1 + Math.cos(3 * dihedral * DEG))
+  return (ETHANE_BARRIER / 2) * (1 + SMath.cos(3 * dihedral * DEG))
 }
 
 export interface PlotBox {
