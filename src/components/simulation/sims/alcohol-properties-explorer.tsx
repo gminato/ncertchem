@@ -1,9 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Segmented, Slider } from '@/components/controls'
 import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
+import { SMath } from '@/lib/stable-math'
 import {
   BOILING_COMPARISON_SETS,
   BP_TEMP_MAX_K,
@@ -97,7 +108,6 @@ function MoleculeToken({
     const tailRy = compound.shapeKind === 'compact-tertiary' ? 24 : 16
 
     if (flipped) {
-      // Orientation: H(δ⁺) - O(δ⁻) - [tail] so O faces left toward Mol 1's H, and H points down-left toward Mol 3's O.
       const tailCx = cx + 32
       return (
         <g>
@@ -222,15 +232,19 @@ function BoilingInteractionCanvas({
   compound,
   temperatureK,
   reducedMotion,
+  cycle,
+  pulseProgress,
 }: {
   compound: BoilingCompound
   temperatureK: number
   reducedMotion: boolean
+  cycle: number
+  pulseProgress: number
 }) {
   const phase = phaseAtTemperature(compound, temperatureK)
   const vapour = phase.isVapour
 
-  const positions = vapour
+  const basePositions = vapour
     ? [
         { x: 132, y: 108 },
         { x: 356, y: 122 },
@@ -242,9 +256,33 @@ function BoilingInteractionCanvas({
         { x: 172, y: 282 },
       ]
 
+  const pulseBoost = reducedMotion ? 1 : 1 + 1.2 * SMath.sin(pulseProgress * Math.PI)
+  const positions = basePositions.map((pos, idx) => {
+    if (reducedMotion) return pos
+    const theta = cycle * Math.PI * 2 + idx * 2.1
+    if (vapour) {
+      return {
+        x: pos.x + SMath.sin(theta) * Math.min(8, 4.5 * pulseBoost),
+        y: pos.y + SMath.cos(theta * 1.25) * Math.min(6, 3.5 * pulseBoost),
+      }
+    }
+    return {
+      x: pos.x + SMath.sin(theta) * Math.min(3, 1.4 * pulseBoost),
+      y: pos.y + SMath.cos(theta) * Math.min(3, 1.4 * pulseBoost),
+    }
+  })
+
   const badgeFill = vapour ? 'var(--caution-soft)' : 'var(--accent-soft)'
   const badgeStroke = vapour ? 'var(--heat)' : 'var(--accent)'
   const badgeText = vapour ? 'Gas (vapour)' : phase.state === 'transition' ? '< 390 K range' : 'Liquid phase'
+
+  const bubbleSeeds = [
+    { x: 96, off: 0.0, r: 3.2 },
+    { x: 214, off: 0.25, r: 2.8 },
+    { x: 318, off: 0.52, r: 3.5 },
+    { x: 422, off: 0.78, r: 2.6 },
+  ]
+  const showLiquidBubbles = !reducedMotion && !vapour && temperatureK > ROOM_TEMP_K
 
   return (
     <svg
@@ -299,10 +337,31 @@ function BoilingInteractionCanvas({
         {vapour ? 'Liquid depleted' : 'Liquid cluster'}
       </text>
 
+      {/* Rising vapour bubbles in heated liquid */}
+      {showLiquidBubbles
+        ? bubbleSeeds.map((b, i) => {
+            const t = (cycle * 1.4 + b.off) % 1
+            const by = lerp(312, 168, t)
+            const bx = b.x + SMath.sin(t * Math.PI * 2 + i) * 4
+            const alpha = SMath.sin(t * Math.PI) * 0.72
+            return (
+              <circle
+                key={`bub-${i}`}
+                cx={bx}
+                cy={by}
+                r={b.r}
+                fill="var(--surface)"
+                stroke="var(--liquid-edge)"
+                strokeWidth={1.4}
+                opacity={alpha}
+              />
+            )
+          })
+        : null}
+
       {/* Intermolecular links when clustered in liquid */}
       {!vapour && compound.forceKind === 'h-bond' ? (
         <g>
-          {/* Mol 0 H (x=202) -> Mol 1 O (x=324) */}
           <line
             x1={positions[0].x + 88}
             y1={positions[0].y}
@@ -311,8 +370,8 @@ function BoilingInteractionCanvas({
             stroke="var(--accent)"
             strokeWidth={2.6}
             strokeDasharray="5 4"
+            className={reducedMotion ? undefined : motionStyles.flowDash}
           />
-          {/* Mol 1 H (x=324, y=250) -> Mol 2 O (x=218, y=282) */}
           <line
             x1={positions[1].x - 56}
             y1={positions[1].y + 42}
@@ -321,6 +380,7 @@ function BoilingInteractionCanvas({
             stroke="var(--accent)"
             strokeWidth={2.6}
             strokeDasharray="5 4"
+            className={reducedMotion ? undefined : motionStyles.flowDash}
           />
         </g>
       ) : null}
@@ -335,6 +395,7 @@ function BoilingInteractionCanvas({
             stroke="var(--dipole)"
             strokeWidth={2.2}
             strokeDasharray="4 4"
+            className={reducedMotion ? undefined : motionStyles.flowDash}
           />
           <line
             x1={positions[0].x + 28}
@@ -344,6 +405,7 @@ function BoilingInteractionCanvas({
             stroke="var(--dipole)"
             strokeWidth={2.2}
             strokeDasharray="4 4"
+            className={reducedMotion ? undefined : motionStyles.flowDash}
           />
         </g>
       ) : null}
@@ -358,6 +420,7 @@ function BoilingInteractionCanvas({
             stroke="var(--fg-subtle)"
             strokeWidth={1.6}
             strokeDasharray="2 4"
+            className={reducedMotion ? undefined : motionStyles.flowDash}
           />
         </g>
       ) : null}
@@ -388,7 +451,7 @@ function BoilingInteractionCanvas({
             <circle
               cx={pos.x}
               cy={pos.y}
-              r={4}
+              r={5 + 4 * SMath.sin((cycle * 2 + idx * 0.3) * Math.PI)}
               fill="none"
               stroke="var(--heat)"
               strokeOpacity={0.35}
@@ -429,11 +492,22 @@ function BoilingChartPanel({
   set,
   selected,
   temperatureK,
+  reducedMotion,
+  progress,
+  cycle,
+  onSelectCompound,
 }: {
   set: BoilingComparisonSet
   selected: BoilingCompound
   temperatureK: number
+  reducedMotion: boolean
+  progress: number
+  cycle: number
+  onSelectCompound: (id: string) => void
 }) {
+  const tweened = useTween({ tempK: temperatureK }, reducedMotion, 0.4)
+  const displayTemp = reducedMotion ? temperatureK : tweened.tempK
+
   if (set.id === 'branching') {
     const meters = [
       { id: 'butan-1-ol', label: 'Butan-1-ol (1° linear)', pct: 100, tag: '390 K (Highest)' },
@@ -444,7 +518,7 @@ function BoilingChartPanel({
     const scaleRight = 406
     const xOf = (t: number) =>
       scaleLeft + ((t - BP_TEMP_MIN_K) / (BP_TEMP_MAX_K - BP_TEMP_MIN_K)) * (scaleRight - scaleLeft)
-    const cursorX = xOf(temperatureK)
+    const cursorX = xOf(displayTemp)
     const cursorLabelX = Math.min(Math.max(cursorX, 66), 394)
 
     return (
@@ -461,8 +535,13 @@ function BoilingChartPanel({
         {meters.map((m, idx) => {
           const y0 = 46 + idx * 62
           const active = m.id === selected.id
+          const barP = smooth01(segmentProgress(progress, idx * 0.12, 0.72 + idx * 0.12))
           return (
-            <g key={m.id}>
+            <g
+              key={m.id}
+              className={motionStyles.clickable}
+              onClick={() => onSelectCompound(m.id)}
+            >
               <rect
                 x={14}
                 y={y0}
@@ -483,7 +562,7 @@ function BoilingChartPanel({
               <rect
                 x={26}
                 y={y0 + 30}
-                width={(408 * m.pct) / 100}
+                width={lerp(0, (408 * m.pct) / 100, barP)}
                 height={12}
                 rx={6}
                 fill={active ? 'var(--accent)' : 'var(--liquid-edge)'}
@@ -522,21 +601,26 @@ function BoilingChartPanel({
     )
   }
 
-  const plotLeft = 68
+  const plotLeft = 74
   const plotRight = 446
   const plotTop = 50
   const plotBottom = 304
   const sy = (tK: number) =>
     plotBottom - ((tK - BP_TEMP_MIN_K) / (BP_TEMP_MAX_K - BP_TEMP_MIN_K)) * (plotBottom - plotTop)
   const ticks = [200, 250, 300, 350, 400]
-  const cols = [124, 218, 312]
+  const cols = [132, 224, 316]
   const yRoom = sy(ROOM_TEMP_K)
-  const yTemp = sy(temperatureK)
+  const yTemp = sy(displayTemp)
   const roomBadgeBelow = temperatureK > ROOM_TEMP_K && temperatureK <= 325
   const roomBadgeRectY = roomBadgeBelow ? yRoom + 3 : yRoom - 22
   const roomBadgeTextY = roomBadgeBelow ? yRoom + 18 : yRoom - 7
   const nearRoomBelow = temperatureK <= ROOM_TEMP_K && ROOM_TEMP_K - temperatureK <= 22
   const tempBadgeY = nearRoomBelow || yTemp <= plotTop + 28 ? yTemp + 4 : yTemp - 24
+
+  // Thermometer tube on far left (x=12..22, bulb at y=312, strictly inside [0,460]x[0,380])
+  const thermX = 12
+  const thermW = 10
+  const thermH = Math.max(0, plotBottom - yTemp)
 
   return (
     <svg
@@ -548,6 +632,27 @@ function BoilingChartPanel({
       <text x={230} y={26} textAnchor="middle" fontSize={16} fontWeight={700} fill="var(--fg)">
         {set.label} (b.p. / K)
       </text>
+
+      {/* Smooth GSAP-tweened Thermometer column */}
+      <rect
+        x={thermX}
+        y={plotTop}
+        width={thermW}
+        height={plotBottom - plotTop}
+        rx={5}
+        fill="var(--surface-raised)"
+        stroke="var(--border)"
+        strokeWidth={1.2}
+      />
+      <rect
+        x={thermX + 1.5}
+        y={yTemp}
+        width={thermW - 3}
+        height={thermH}
+        rx={3.5}
+        fill="var(--heat)"
+      />
+      <circle cx={thermX + thermW / 2} cy={plotBottom + 7} r={7.5} fill="var(--heat)" stroke="var(--border)" strokeWidth={1.2} />
 
       <rect
         x={plotLeft}
@@ -595,7 +700,10 @@ function BoilingChartPanel({
       {set.compounds.map((c, idx) => {
         const cx = cols[idx]
         const bp = c.bpK ?? 200
-        const top = sy(bp)
+        const barP = smooth01(segmentProgress(progress, idx * 0.14, 0.68 + idx * 0.14))
+        const curBp = lerp(BP_TEMP_MIN_K, bp, barP)
+        const top = sy(curBp)
+        const barH = Math.max(0, plotBottom - top)
         const isActive = c.id === selected.id
         const isVap = temperatureK >= bp
         const fill = isVap
@@ -611,22 +719,53 @@ function BoilingChartPanel({
               ? 'var(--dipole)'
               : 'var(--fg-muted)'
 
+        const fizzOffsets = [
+          { off: 0, dx: -9 },
+          { off: 0.4, dx: 2 },
+          { off: 0.75, dx: 10 },
+        ]
+
         return (
-          <g key={c.id}>
+          <g
+            key={c.id}
+            className={motionStyles.clickable}
+            onClick={() => onSelectCompound(c.id)}
+          >
             <rect
               x={cx - 21}
               y={top}
               width={42}
-              height={plotBottom - top}
+              height={barH}
               rx={5}
               fill={fill}
               stroke={stroke}
               strokeWidth={isActive ? 3 : 2}
             />
-            <rect x={cx - 25} y={top - 24} width={50} height={20} rx={4} fill="var(--surface)" />
-            <text x={cx} y={top - 9} textAnchor="middle" fontSize={15} fontWeight={700} fill="var(--fg)">
-              {bp} K
-            </text>
+            {isVap && !reducedMotion && barH > 16
+              ? fizzOffsets.map((fz, fIdx) => {
+                  const t = (cycle * 1.45 + fz.off + idx * 0.15) % 1
+                  const fy = lerp(plotBottom - 5, top + 6, t)
+                  const alpha = SMath.sin(t * Math.PI) * 0.75 * barP
+                  return (
+                    <circle
+                      key={fIdx}
+                      cx={cx + fz.dx}
+                      cy={fy}
+                      r={2.4}
+                      fill="none"
+                      stroke={stroke}
+                      strokeWidth={1.3}
+                      opacity={alpha}
+                    />
+                  )
+                })
+              : null}
+            <g opacity={segmentProgress(barP, 0.35, 0.92)}>
+              <rect x={cx - 25} y={top - 24} width={50} height={20} rx={4} fill="var(--surface)" />
+              <text x={cx} y={top - 9} textAnchor="middle" fontSize={15} fontWeight={700} fill="var(--fg)">
+                {bp} K
+              </text>
+            </g>
             <text
               x={cx}
               y={330}
@@ -668,11 +807,27 @@ function WaterNode({ cx, cy, muted = false }: { cx: number; cy: number; muted?: 
   )
 }
 
-function SolubilityInteractionCanvas({ compound }: { compound: SolubilityCompound }) {
+function SolubilityInteractionCanvas({
+  compound,
+  reducedMotion,
+  cycle,
+  progress,
+}: {
+  compound: SolubilityCompound
+  reducedMotion: boolean
+  cycle: number
+  progress: number
+}) {
   const isMiscible = compound.hydrophilicScore > compound.hydrophobicScore
   const isAlkane = compound.kind === 'alkane'
   const pillFill = isAlkane ? 'var(--surface)' : isMiscible ? 'var(--success-soft)' : 'var(--caution-soft)'
   const pillStroke = isAlkane ? 'var(--fg-muted)' : isMiscible ? 'var(--success)' : 'var(--caution)'
+  const assembleP = smooth01(segmentProgress(progress, 0.1, 0.8))
+  const wDx = lerp(12, 0, assembleP)
+  const bob1 = reducedMotion ? 0 : SMath.sin(cycle * Math.PI * 2) * 2
+  const bob2 = reducedMotion ? 0 : SMath.sin(cycle * Math.PI * 2 + 2.1) * 2
+  const bob3 = reducedMotion ? 0 : SMath.sin(cycle * Math.PI * 2 + 4.2) * 2
+  const shieldPulse = reducedMotion ? 1 : 0.72 + 0.28 * SMath.sin(cycle * Math.PI * 2)
 
   return (
     <svg
@@ -709,6 +864,8 @@ function SolubilityInteractionCanvas({ compound }: { compound: SolubilityCompoun
         stroke={compound.carbonCount >= 4 ? 'var(--caution)' : 'var(--border)'}
         strokeWidth={1.6}
         strokeDasharray="6 4"
+        className={reducedMotion ? undefined : motionStyles.flowDash}
+        opacity={compound.carbonCount >= 4 ? shieldPulse : 1}
       />
 
       {compound.kind === 'phenol' ? (
@@ -763,29 +920,75 @@ function SolubilityInteractionCanvas({ compound }: { compound: SolubilityCompoun
           <text x={286} y={188} textAnchor="middle" fontSize={18} fontWeight={700} fill="var(--atom-o)">
             OH
           </text>
-          <line x1={304} y1={172} x2={358} y2={118} stroke="var(--accent)" strokeWidth={2.5} strokeDasharray="5 4" />
-          <line x1={308} y1={182} x2={366} y2={182} stroke="var(--accent)" strokeWidth={2.5} strokeDasharray="5 4" />
-          <line x1={304} y1={192} x2={358} y2={246} stroke="var(--accent)" strokeWidth={2.5} strokeDasharray="5 4" />
-          <WaterNode cx={390} cy={108} />
-          <WaterNode cx={398} cy={182} />
-          <WaterNode cx={390} cy={256} />
+          <line
+            x1={304}
+            y1={172}
+            x2={358}
+            y2={118}
+            stroke="var(--accent)"
+            strokeWidth={2.5}
+            strokeDasharray="5 4"
+            className={reducedMotion ? undefined : motionStyles.flowDash}
+            opacity={assembleP}
+          />
+          <line
+            x1={308}
+            y1={182}
+            x2={366}
+            y2={182}
+            stroke="var(--accent)"
+            strokeWidth={2.5}
+            strokeDasharray="5 4"
+            className={reducedMotion ? undefined : motionStyles.flowDash}
+            opacity={assembleP}
+          />
+          <line
+            x1={304}
+            y1={192}
+            x2={358}
+            y2={246}
+            stroke="var(--accent)"
+            strokeWidth={2.5}
+            strokeDasharray="5 4"
+            className={reducedMotion ? undefined : motionStyles.flowDash}
+            opacity={assembleP}
+          />
+          <g transform={`translate(${wDx.toFixed(2)}, ${bob1.toFixed(2)})`}>
+            <WaterNode cx={390} cy={108} />
+          </g>
+          <g transform={`translate(${wDx.toFixed(2)}, ${bob2.toFixed(2)})`}>
+            <WaterNode cx={398} cy={182} />
+          </g>
+          <g transform={`translate(${wDx.toFixed(2)}, ${bob3.toFixed(2)})`}>
+            <WaterNode cx={390} cy={256} />
+          </g>
         </g>
       ) : (
         <g>
           <text x={236} y={220} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--caution)">
             No -OH group: zero H-bonds
           </text>
-          <WaterNode cx={64} cy={88} muted />
-          <WaterNode cx={426} cy={88} muted />
-          <WaterNode cx={426} cy={272} muted />
+          <g transform={`translate(0, ${bob1.toFixed(2)})`}>
+            <WaterNode cx={64} cy={88} muted />
+          </g>
+          <g transform={`translate(0, ${bob2.toFixed(2)})`}>
+            <WaterNode cx={426} cy={88} muted />
+          </g>
+          <g transform={`translate(0, ${bob3.toFixed(2)})`}>
+            <WaterNode cx={426} cy={272} muted />
+          </g>
           <line x1={90} y1={86} x2={184} y2={84} stroke="var(--liquid-edge)" strokeWidth={1.6} strokeDasharray="4 4" />
           <line x1={236} y1={84} x2={400} y2={88} stroke="var(--liquid-edge)" strokeWidth={1.6} strokeDasharray="4 4" />
         </g>
       )}
 
       {/* Outer water molecules pushed aside by larger tails */}
-      <WaterNode cx={68} cy={272} muted={compound.carbonCount >= 4} />
-      <WaterNode cx={210} cy={84} muted={compound.carbonCount >= 4} />
+      <g transform={`translate(0, ${(-bob1 * 0.8).toFixed(2)})`}>
+        <WaterNode cx={68} cy={272} muted={compound.carbonCount >= 4} />
+      </g>
+      <g transform={`translate(0, ${(bob2 * 0.8).toFixed(2)})`}>
+        <WaterNode cx={210} cy={84} muted={compound.carbonCount >= 4} />
+      </g>
 
       <text x={250} y={318} textAnchor="middle" fontSize={15} fill={compound.carbonCount >= 4 ? 'var(--caution)' : 'var(--fg-muted)'}>
         {compound.carbonCount >= 4
@@ -800,7 +1003,26 @@ function SolubilityInteractionCanvas({ compound }: { compound: SolubilityCompoun
   )
 }
 
-function SolubilityGaugePanel({ compound }: { compound: SolubilityCompound }) {
+function SolubilityGaugePanel({
+  compound,
+  reducedMotion,
+  onSelectSolubility,
+}: {
+  compound: SolubilityCompound
+  reducedMotion: boolean
+  onSelectSolubility: (id: string) => void
+}) {
+  const tweened = useTween(
+    {
+      hydrophilic: compound.hydrophilicScore,
+      hydrophobic: compound.hydrophobicScore,
+    },
+    reducedMotion,
+    0.55,
+  )
+  const hPhilic = reducedMotion ? compound.hydrophilicScore : tweened.hydrophilic
+  const hPhobic = reducedMotion ? compound.hydrophobicScore : tweened.hydrophobic
+
   return (
     <svg
       className={styles.svgScene}
@@ -820,7 +1042,7 @@ function SolubilityGaugePanel({ compound }: { compound: SolubilityCompound }) {
       <rect
         x={26}
         y={74}
-        width={(408 * compound.hydrophilicScore) / 100}
+        width={(408 * Math.max(0, hPhilic)) / 100}
         height={16}
         rx={8}
         fill="var(--accent)"
@@ -833,7 +1055,7 @@ function SolubilityGaugePanel({ compound }: { compound: SolubilityCompound }) {
       <rect
         x={26}
         y={126}
-        width={(408 * compound.hydrophobicScore) / 100}
+        width={(408 * Math.max(0, hPhobic)) / 100}
         height={16}
         rx={8}
         fill="var(--caution)"
@@ -847,7 +1069,11 @@ function SolubilityGaugePanel({ compound }: { compound: SolubilityCompound }) {
         const y0 = 196 + idx * 28
         const active = c.id === compound.id
         return (
-          <g key={c.id}>
+          <g
+            key={c.id}
+            className={motionStyles.clickable}
+            onClick={() => onSelectSolubility(c.id)}
+          >
             <rect
               x={14}
               y={y0}
@@ -879,16 +1105,23 @@ function SolubilityGaugePanel({ compound }: { compound: SolubilityCompound }) {
 }
 
 export function AlcoholPropertiesExplorer({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
   const [mode, setMode] = useState<SimMode>('boiling')
   const [setId, setSetId] = useState<BoilingSetId>('comparable-mass')
   const [compoundId, setCompoundId] = useState<string>('ethanol')
   const [temperatureK, setTemperatureK] = useState<number>(ROOM_TEMP_K)
   const [solubilityId, setSolubilityId] = useState<string>('propan-1-ol')
+  const [pulseTick, setPulseTick] = useState(0)
 
   const activeSet = getBoilingSet(setId)
   const activeBoilingCompound = getBoilingCompound(setId, compoundId)
   const activePhase = phaseAtTemperature(activeBoilingCompound, temperatureK)
   const activeSolubility = getSolubilityCompound(solubilityId)
+
+  const playProgress = useProgressPlay(`${mode}-${setId}-${solubilityId}-${pulseTick}`, reducedMotion, 0.95)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
 
   const handleSetChange = (nextSetId: BoilingSetId) => {
     setSetId(nextSetId)
@@ -908,7 +1141,7 @@ export function AlcoholPropertiesExplorer({ reducedMotion }: SimulationProps) {
   }))
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <SimulationControls>
         <div className={styles.controlsRow}>
           <Segmented label="Property mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
@@ -946,6 +1179,9 @@ export function AlcoholPropertiesExplorer({ reducedMotion }: SimulationProps) {
               onChange={setSolubilityId}
             />
           )}
+          <Button variant="secondary" onClick={() => setPulseTick((t) => t + 1)}>
+            Pulse molecules
+          </Button>
         </div>
       </SimulationControls>
 
@@ -956,9 +1192,16 @@ export function AlcoholPropertiesExplorer({ reducedMotion }: SimulationProps) {
               compound={activeBoilingCompound}
               temperatureK={temperatureK}
               reducedMotion={reducedMotion}
+              cycle={cycle}
+              pulseProgress={playProgress}
             />
           ) : (
-            <SolubilityInteractionCanvas compound={activeSolubility} />
+            <SolubilityInteractionCanvas
+              compound={activeSolubility}
+              reducedMotion={reducedMotion}
+              cycle={cycle}
+              progress={playProgress}
+            />
           )}
         </div>
         <div className={styles.panelCard}>
@@ -967,9 +1210,17 @@ export function AlcoholPropertiesExplorer({ reducedMotion }: SimulationProps) {
               set={activeSet}
               selected={activeBoilingCompound}
               temperatureK={temperatureK}
+              reducedMotion={reducedMotion}
+              progress={playProgress}
+              cycle={cycle}
+              onSelectCompound={setCompoundId}
             />
           ) : (
-            <SolubilityGaugePanel compound={activeSolubility} />
+            <SolubilityGaugePanel
+              compound={activeSolubility}
+              reducedMotion={reducedMotion}
+              onSelectSolubility={setSolubilityId}
+            />
           )}
         </div>
       </div>

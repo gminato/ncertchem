@@ -35,11 +35,11 @@ const DeltaRH = () => (
   </>
 )
 
-const TRANSITION_MS = 600
+const TRANSITION_MS = 1050
 
 /** Opacity group: fades in and out between Steps; reduced motion cuts. */
 function fade(on: boolean, reducedMotion: boolean, opacity = 1): CSSProperties {
-  return { opacity: on ? opacity : 0, transition: reducedMotion ? 'none' : `opacity ${TRANSITION_MS}ms ease` }
+  return { opacity: on ? opacity : 0, transition: reducedMotion ? 'none' : `opacity ${TRANSITION_MS}ms cubic-bezier(0.42, 0, 0.58, 1)` }
 }
 
 /** Vertical arrow whose head sits at y2 (points up when y2 < y1). */

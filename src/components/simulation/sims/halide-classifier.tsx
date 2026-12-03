@@ -1,11 +1,19 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Segmented, Slider } from '@/components/controls'
 import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
 import { SkeletalFormula, drawingFrame } from '@/components/organic'
 import { ROLE_TONE } from '@/components/vocab/organic6'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import {
   HALIDE_GALLERY,
   buildHalideSmiles,
@@ -18,6 +26,7 @@ import {
 import { classifyHalideSmiles, type HalideClass } from '@/lib/chem/haloalkanes'
 import { iupacNameFromSmiles } from '@/lib/chem/iupac-organic'
 import { parseSmiles } from '@/lib/chem/molecule-parse'
+import { SMath } from '@/lib/stable-math'
 import styles from './halide-classifier.module.css'
 
 type Mode = 'gallery' | 'build'
@@ -87,9 +96,13 @@ function neighbourText(kind: HalideClass['kind']): string {
  * molecule as the verdict; the carbon that carries X and the neighbour that decides its class are
  * outlined. Every name, formula and class comes from the libs.
  */
-export function HalideClassifier(_props: SimulationProps) {
+export function HalideClassifier({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
   const [mode, setMode] = useState<Mode>('gallery')
   const [picked, setPicked] = useState(0)
+  const [replayTick, setReplayTick] = useState(0)
   const [spec, setSpec] = useState<HalideBuildSpec>({
     carbons: 3,
     feature: 'plain',
@@ -100,6 +113,16 @@ export function HalideClassifier(_props: SimulationProps) {
 
   const shown = normaliseBuildSpec(spec)
   const smiles = mode === 'gallery' ? HALIDE_GALLERY[picked] : buildHalideSmiles(shown)
+  const [focusState, setFocusState] = useState<{ smiles: string; index: number | null }>({
+    smiles,
+    index: null,
+  })
+  const focusedIndex = focusState.smiles === smiles ? focusState.index : null
+
+  const reveal = useProgressPlay(`${smiles}-${replayTick}`, reducedMotion, 0.85)
+  const pulsePhase = useAmbientCycle(isActive, reducedMotion, 2.4, 0.25)
+  const pulseWave = reducedMotion ? 0 : SMath.sin(pulsePhase * Math.PI * 2)
+
   const name = safeName(smiles)
   const verdict = halideVerdict(smiles)
   const formula = halideFormula(smiles)
@@ -118,10 +141,30 @@ export function HalideClassifier(_props: SimulationProps) {
     setSpec((s) => normaliseBuildSpec({ ...s, feature, site: feature === 'ring' || s.site !== 'ring' ? s.site : 1 }))
   }
 
+  const cycleExample = () => {
+    setMode('gallery')
+    setPicked((p) => (p + 1) % HALIDE_GALLERY.length)
+    setReplayTick((t) => t + 1)
+  }
+
+  const replayHighlight = () => {
+    setReplayTick((t) => t + 1)
+  }
+
+  const toggleFocus = (idx: number) => {
+    setFocusState((prev) => ({
+      smiles,
+      index: prev.smiles === smiles && prev.index === idx ? null : idx,
+    }))
+    setReplayTick((t) => t + 1)
+  }
+
   const summary = `${name ?? 'Molecule'}, ${formula}: ${verdict}.`
+  const ringReveal = reducedMotion ? 1 : smooth01(reveal)
+  const neighbourReveal = reducedMotion ? 1 : smooth01(segmentProgress(reveal, 0.22, 0.92))
 
   return (
-    <div className={styles.classifier} data-testid="halide-classifier">
+    <div ref={rootRef} className={styles.classifier} data-testid="halide-classifier">
       <div className={styles.modeRow}>
         <Segmented
           label="Mode"
@@ -129,6 +172,14 @@ export function HalideClassifier(_props: SimulationProps) {
           value={mode}
           onChange={setMode}
         />
+        <div className={styles.actionRow}>
+          <Button variant="secondary" onClick={replayHighlight} className={styles.actionButton}>
+            Replay highlight
+          </Button>
+          <Button variant="secondary" onClick={cycleExample} className={styles.actionButton}>
+            Cycle examples
+          </Button>
+        </div>
       </div>
 
       <div className={styles.layout}>
@@ -145,33 +196,86 @@ export function HalideClassifier(_props: SimulationProps) {
               scale={scale}
               x={VIEW.width / 2}
               y={VIEW.height / 2}
-              overlay={result.halides.map((h) => (
-                <g key={`hl-${h.carbon}`}>
-                  {h.decidingNeighbour !== null && (
+              overlay={result.halides.map((h, idx) => {
+                const isFocused = focusedIndex === null || focusedIndex === idx
+                const groupOpacity = isFocused ? 1 : 0.3
+                const cPt = frame.points[h.carbon]
+                const baseR = RING_RADIUS * scale
+                const cR = baseR * lerp(0.65, 1, ringReveal) + (reducedMotion ? 0 : 1.6 * pulseWave)
+                const nPt = h.decidingNeighbour !== null ? frame.points[h.decidingNeighbour] : null
+                const nR = baseR * lerp(0.65, 1, neighbourReveal) + (reducedMotion ? 0 : 1.4 * pulseWave)
+
+                return (
+                  <g
+                    key={`hl-${h.carbon}`}
+                    opacity={groupOpacity}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => (result.halides.length > 1 ? toggleFocus(idx) : replayHighlight())}
+                  >
+                    {nPt && (
+                      <>
+                        <line
+                          x1={cPt.x}
+                          y1={cPt.y}
+                          x2={lerp(cPt.x, nPt.x, neighbourReveal)}
+                          y2={lerp(cPt.y, nPt.y, neighbourReveal)}
+                          stroke={ROLE_TONE.sp2}
+                          strokeWidth={2.5}
+                          strokeDasharray="4 4"
+                          opacity={0.55 * neighbourReveal}
+                        />
+                        {!reducedMotion && (
+                          <circle
+                            cx={nPt.x}
+                            cy={nPt.y}
+                            r={nR * 1.14}
+                            fill="none"
+                            stroke={ROLE_TONE.sp2}
+                            strokeWidth={1.6}
+                            opacity={(0.26 - 0.12 * pulseWave) * neighbourReveal}
+                          />
+                        )}
+                        <circle
+                          cx={nPt.x}
+                          cy={nPt.y}
+                          r={nR}
+                          fill="none"
+                          stroke={ROLE_TONE.sp2}
+                          strokeWidth={3}
+                          strokeDasharray="6 4"
+                          opacity={neighbourReveal}
+                        />
+                      </>
+                    )}
+                    {!reducedMotion && (
+                      <circle
+                        cx={cPt.x}
+                        cy={cPt.y}
+                        r={cR * 1.15}
+                        fill="none"
+                        stroke={ROLE_TONE.sp3}
+                        strokeWidth={1.8}
+                        opacity={(0.3 - 0.14 * pulseWave) * ringReveal}
+                      />
+                    )}
                     <circle
-                      cx={frame.points[h.decidingNeighbour].x}
-                      cy={frame.points[h.decidingNeighbour].y}
-                      r={RING_RADIUS * scale}
+                      cx={cPt.x}
+                      cy={cPt.y}
+                      r={cR}
                       fill="none"
-                      stroke={ROLE_TONE.sp2}
-                      strokeWidth={3}
-                      strokeDasharray="6 4"
+                      stroke={ROLE_TONE.sp3}
+                      strokeWidth={3.5}
+                      opacity={ringReveal}
                     />
-                  )}
-                  <circle
-                    cx={frame.points[h.carbon].x}
-                    cy={frame.points[h.carbon].y}
-                    r={RING_RADIUS * scale}
-                    fill="none"
-                    stroke={ROLE_TONE.sp3}
-                    strokeWidth={3.5}
-                  />
-                </g>
-              ))}
+                  </g>
+                )
+              })}
             />
           </svg>
           <figcaption className={styles.caption}>
-            {mode === 'gallery' ? 'Pick a molecule below.' : 'Built from your choices below.'}
+            {mode === 'gallery'
+              ? 'Pick a molecule below or click the highlight ring to replay.'
+              : 'Built from your choices below — click the highlight ring to replay.'}
           </figcaption>
         </figure>
 
@@ -182,14 +286,21 @@ export function HalideClassifier(_props: SimulationProps) {
           <p className={styles.verdict} data-testid="halide-verdict">{verdict}</p>
 
           <ul className={styles.details}>
-            {result.halides.map((h) => (
+            {result.halides.map((h, idx) => (
               <li key={`d-${h.carbon}`} className={styles.detail}>
-                <span className={styles.swatchX} aria-hidden="true" />
-                <span>
-                  The carbon bearing {h.halogen} is {hybridisationText(h.hybridisation)}
-                  {h.degree && h.degree !== 'methyl' ? ` (${h.degree})` : ''}.
-                  {h.decidingNeighbour !== null ? ` Deciding neighbour: ${neighbourText(h.kind)}.` : ` ${neighbourText(h.kind)}.`}
-                </span>
+                <button
+                  type="button"
+                  className={styles.detailButton}
+                  aria-pressed={focusedIndex === idx}
+                  onClick={() => toggleFocus(idx)}
+                >
+                  <span className={styles.swatchX} aria-hidden="true" />
+                  <span>
+                    The carbon bearing {h.halogen} is {hybridisationText(h.hybridisation)}
+                    {h.degree && h.degree !== 'methyl' ? ` (${h.degree})` : ''}.
+                    {h.decidingNeighbour !== null ? ` Deciding neighbour: ${neighbourText(h.kind)}.` : ` ${neighbourText(h.kind)}.`}
+                  </span>
+                </button>
               </li>
             ))}
           </ul>

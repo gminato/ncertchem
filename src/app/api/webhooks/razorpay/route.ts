@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import {
   computeSubscriptionWindow,
+  isMissingReferralCodeColumnError,
   parseOrderPaidWebhook,
   parseRefundProcessedWebhook,
   verifyRazorpayWebhookSignature,
@@ -139,14 +140,24 @@ export async function POST(request: Request) {
   }
 
   const { starts_at, expires_at } = computeSubscriptionWindow()
-  const { error: insertError } = await supabase.from('subscriptions').insert({
+  const baseRow = {
     account_id: parsed.accountId,
     starts_at,
     expires_at,
-    status: 'active',
+    status: 'active' as const,
     razorpay_order_id: parsed.orderId,
     razorpay_payment_id: parsed.paymentId,
-  })
+  }
+  const insertRow = parsed.referralCode
+    ? { ...baseRow, referral_code: parsed.referralCode }
+    : baseRow
+
+  let { error: insertError } = await supabase.from('subscriptions').insert(insertRow)
+
+  if (insertError && parsed.referralCode && isMissingReferralCodeColumnError(insertError)) {
+    const fallback = await supabase.from('subscriptions').insert(baseRow)
+    insertError = fallback.error
+  }
 
   if (insertError) {
     if (insertError.code === '23505') {

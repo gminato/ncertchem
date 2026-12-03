@@ -35,6 +35,11 @@
   color: var(--fg-muted);
 }
 
+.actionWrap {
+  display: flex;
+  align-items: flex-end;
+}
+
 .stage {
   display: flex;
   justify-content: center;

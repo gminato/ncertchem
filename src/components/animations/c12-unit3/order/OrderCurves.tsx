@@ -111,7 +111,7 @@ function UnitCard({ x, y, id }: { x: number; y: number; id: OrderId }) {
 
 export function OrderCurves({ step, reducedMotion }: OrderCurvesProps) {
   const state = getOrderStepState(step)
-  const transition = reducedMotion ? 'none' : 'opacity 600ms ease'
+  const transition = reducedMotion ? 'none' : 'opacity 1050ms cubic-bezier(0.42, 0, 0.58, 1)'
 
   return (
     <svg

@@ -474,7 +474,7 @@ export function DiazotisationPathway({ step, reducedMotion }: DiazotisationPathw
         height: '100%',
         maxHeight: '100%',
         display: 'block',
-        transition: reducedMotion ? 'none' : 'opacity 0.35s ease',
+        transition: reducedMotion ? 'none' : 'opacity 0.85s cubic-bezier(0.42, 0, 0.58, 1)',
       }}
     >
       <rect x={14} y={10} width={108} height={28} rx={14} fill={ACCENT_SOFT} stroke={ACCENT} strokeWidth={1.2} />

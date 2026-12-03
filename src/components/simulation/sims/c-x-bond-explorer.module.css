@@ -4,6 +4,26 @@
   gap: var(--space-4);
 }
 
+.controlsRow {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actionButton {
+  font-size: 0.9rem;
+  padding: 0.5rem 0.85rem;
+}
+
 .stage {
   background: var(--surface-raised);
   border: 1px solid var(--border);
@@ -57,6 +77,11 @@
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  transition: border-color 140ms var(--ease-out);
+}
+
+.chart:hover {
+  border-color: var(--accent);
 }
 
 .note {

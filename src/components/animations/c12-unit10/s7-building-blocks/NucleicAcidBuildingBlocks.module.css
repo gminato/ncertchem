@@ -6,7 +6,7 @@
 }
 
 .enter {
-  animation: fadeSlide 0.36s var(--ease-out);
+  animation: fadeSlide 0.78s cubic-bezier(0.42, 0, 0.58, 1) both;
 }
 
 @keyframes fadeSlide {

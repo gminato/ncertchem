@@ -1,9 +1,19 @@
 'use client'
 
-import { useState } from 'react'
-import { Segmented } from '@/components/controls'
-import { BenzeneRing, CurvedArrow, benzeneVertices, deltaText } from '@/components/organic'
+import { useRef, useState } from 'react'
+import { Button, Segmented } from '@/components/controls'
+import { BenzeneRing, CurvedArrow, benzeneVertices, curvedArrowGeometry, deltaText } from '@/components/organic'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
 import {
   ANISOLE_EAS_REACTIONS,
   CLEAVAGE_SUBSTRATES,
@@ -48,6 +58,36 @@ const MODE_OPTIONS: readonly { value: WorkbenchMode; label: string }[] = [
   { value: 'cleavage', label: 'C-O Cleavage (HI)' },
   { value: 'eas', label: 'Anisole Ring EAS' },
 ]
+
+function ElectronArrow({
+  from,
+  to,
+  bend,
+  progress,
+  cycle,
+  animateFlow,
+  phaseOffset = 0,
+}: {
+  from: { x: number; y: number }
+  to: { x: number; y: number }
+  bend: number
+  progress: number
+  cycle: number
+  animateFlow: boolean
+  phaseOffset?: number
+}) {
+  const geo = curvedArrowGeometry(from, to, { bend })
+  const t = progress < 0.98 ? progress : (cycle + phaseOffset) % 1
+  const pt = quadPoint(geo.start, geo.control, geo.shaftEnd, t)
+  return (
+    <g>
+      <CurvedArrow from={from} to={to} bend={bend} progress={progress} />
+      {animateFlow && progress > 0.08 && (
+        <circle cx={pt.x} cy={pt.y} r={3.6} fill="var(--e-arrow)" opacity={0.9} />
+      )}
+    </g>
+  )
+}
 
 function HorizontalBenzene({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   const pts = [0, 1, 2, 3, 4, 5].map((k) => {
@@ -94,11 +134,28 @@ function HorizontalBenzene({ cx, cy, r }: { cx: number; cy: number; r: number })
   )
 }
 
-function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
+function CleavageStage({
+  outcome,
+  play,
+  cycle,
+  animateFlow,
+}: {
+  outcome: CleavageOutcome
+  play: number
+  cycle: number
+  animateFlow: boolean
+}) {
   const { substrate, stoichiometry } = outcome
   const isSn1 = outcome.mechanismKind === 'SN1'
   const isAnisole = substrate.id === 'anisole'
   const isEthylMethyl = substrate.id === 'ethyl-methyl'
+
+  const arrow1P = smooth01(segmentProgress(play, 0.08, 0.56))
+  const arrow2P = smooth01(segmentProgress(play, 0.24, 0.7))
+  const cationReveal = smooth01(segmentProgress(play, 0.38, 0.78))
+  const prodReveal = smooth01(segmentProgress(play, 0.5, 0.96))
+  const lockPulse = animateFlow ? 1.2 + 1.0 * (0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)) : 1.2
+  const lobeBreath = animateFlow ? 12 + 1.5 * SMath.sin(cycle * Math.PI * 2) : 12
 
   return (
     <svg
@@ -122,7 +179,16 @@ function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
           </text>
           {/* Strong locked O-C6H5 bond */}
           <line x1={122} y1={178} x2={176} y2={178} stroke={FG} strokeWidth={2.8} strokeLinecap="round" />
-          <line x1={128} y1={186} x2={170} y2={186} stroke={ACCENT} strokeWidth={2} strokeDasharray="4 4" />
+          <line
+            x1={128}
+            y1={186}
+            x2={170}
+            y2={186}
+            stroke={ACCENT}
+            strokeWidth={2}
+            strokeDasharray="4 4"
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
 
           <text x={196} y={178} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill={O_TONE}>
             O⁺
@@ -134,7 +200,16 @@ function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
 
           {/* Breaking O-CH3 bond */}
           <line x1={216} y1={178} x2={266} y2={178} stroke={BOND} strokeWidth={2.6} />
-          <line x1={241} y1={154} x2={241} y2={202} stroke={D_PLUS} strokeWidth={2.2} strokeDasharray="4 4" />
+          <line
+            x1={241}
+            y1={154}
+            x2={241}
+            y2={202}
+            stroke={D_PLUS}
+            strokeWidth={2.2}
+            strokeDasharray="4 4"
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
 
           <rect x={270} y={158} width={58} height={40} rx={8} fill={ACCENT_SOFT} stroke={ACCENT} strokeWidth={1.4} />
           <text x={299} y={178} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={600} fill={FG}>
@@ -144,10 +219,25 @@ function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
           <text x={426} y={178} textAnchor="middle" dominantBaseline="central" fontSize={21} fontWeight={700} fill={I_TONE}>
             I⁻
           </text>
-          <CurvedArrow from={{ x: 408, y: 166 }} to={{ x: 332, y: 166 }} bend={0.34} />
-          <CurvedArrow from={{ x: 238, y: 176 }} to={{ x: 204, y: 160 }} bend={0.55} />
+          <ElectronArrow
+            from={{ x: 408, y: 166 }}
+            to={{ x: 332, y: 166 }}
+            bend={0.34}
+            progress={arrow1P}
+            cycle={cycle}
+            animateFlow={animateFlow}
+          />
+          <ElectronArrow
+            from={{ x: 238, y: 176 }}
+            to={{ x: 204, y: 160 }}
+            bend={0.55}
+            progress={arrow2P}
+            cycle={cycle}
+            animateFlow={animateFlow}
+            phaseOffset={0.4}
+          />
 
-          <rect x={40} y={70} width={246} height={30} rx={15} fill={ACCENT_SOFT} stroke={ACCENT} strokeWidth={1.2} />
+          <rect x={40} y={70} width={246} height={30} rx={15} fill={ACCENT_SOFT} stroke={ACCENT} strokeWidth={lockPulse} />
           <text x={163} y={85} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={FG}>
             O-C₆H₅ locked (partial C=O)
           </text>
@@ -164,7 +254,16 @@ function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
           </text>
 
           <line x1={140} y1={128} x2={190} y2={128} stroke={BOND} strokeWidth={2.6} />
-          <line x1={165} y1={104} x2={165} y2={152} stroke={D_PLUS} strokeWidth={2.2} strokeDasharray="4 4" />
+          <line
+            x1={165}
+            y1={104}
+            x2={165}
+            y2={152}
+            stroke={D_PLUS}
+            strokeWidth={2.2}
+            strokeDasharray="4 4"
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
 
           <text x={208} y={128} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill={O_TONE}>
             O⁺
@@ -179,29 +278,47 @@ function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
             CH₃
           </text>
 
-          <CurvedArrow from={{ x: 162, y: 130 }} to={{ x: 198, y: 148 }} bend={0.55} />
+          <ElectronArrow
+            from={{ x: 162, y: 130 }}
+            to={{ x: 198, y: 148 }}
+            bend={0.55}
+            progress={arrow1P}
+            cycle={cycle}
+            animateFlow={animateFlow}
+          />
 
           <text x={338} y={114} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
             slow
           </text>
-          <line x1={314} y1={128} x2={364} y2={128} stroke={FG} strokeWidth={2} />
+          <line
+            x1={314}
+            y1={128}
+            x2={364}
+            y2={128}
+            stroke={FG}
+            strokeWidth={2}
+            strokeDasharray={animateFlow ? '5 3' : undefined}
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
           <polygon points="358,123 368,128 358,133" fill={FG} />
 
           {/* Planar carbocation badge */}
-          <rect x={38} y={178} width={400} height={88} rx={10} fill={SURFACE} stroke={ACCENT} strokeWidth={1.3} />
-          <ellipse cx={126} cy={222} rx={44} ry={13} fill={ACCENT_SOFT} stroke={BORDER} strokeDasharray="3 3" />
-          <ellipse cx={126} cy={200} rx={8} ry={12} fill={ORB_POS} fillOpacity={0.22} stroke={ORB_POS} strokeWidth={1.4} strokeDasharray="3 3" />
-          <ellipse cx={126} cy={244} rx={8} ry={12} fill={ORB_NEG} fillOpacity={0.22} stroke={ORB_NEG} strokeWidth={1.4} strokeDasharray="3 3" />
-          <circle cx={126} cy={222} r={10} fill={SURFACE} stroke={FG} strokeWidth={1.3} />
-          <text x={126} y={222} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
-            C⁺
-          </text>
-          <text x={294} y={208} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
-            Planar (CH₃)₃C⁺ intermediate
-          </text>
-          <text x={294} y={234} textAnchor="middle" dominantBaseline="central" fontSize={15} fill={MUTED}>
-            Fast I⁻ capture after CH₃OH departs
-          </text>
+          <g opacity={0.25 + 0.75 * cationReveal}>
+            <rect x={38} y={178} width={400} height={88} rx={10} fill={SURFACE} stroke={ACCENT} strokeWidth={1.3} />
+            <ellipse cx={126} cy={222} rx={44} ry={13} fill={ACCENT_SOFT} stroke={BORDER} strokeDasharray="3 3" />
+            <ellipse cx={126} cy={200} rx={8} ry={lobeBreath} fill={ORB_POS} fillOpacity={0.22} stroke={ORB_POS} strokeWidth={1.4} strokeDasharray="3 3" />
+            <ellipse cx={126} cy={244} rx={8} ry={lobeBreath} fill={ORB_NEG} fillOpacity={0.22} stroke={ORB_NEG} strokeWidth={1.4} strokeDasharray="3 3" />
+            <circle cx={126} cy={222} r={10} fill={SURFACE} stroke={FG} strokeWidth={1.3} />
+            <text x={126} y={222} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
+              C⁺
+            </text>
+            <text x={294} y={208} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+              Planar (CH₃)₃C⁺ intermediate
+            </text>
+            <text x={294} y={234} textAnchor="middle" dominantBaseline="central" fontSize={15} fill={MUTED}>
+              Fast I⁻ capture after CH₃OH departs
+            </text>
+          </g>
         </g>
       ) : (
         <g>
@@ -216,7 +333,16 @@ function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
           </text>
 
           <line x1={202} y1={156} x2={252} y2={156} stroke={BOND} strokeWidth={2.6} />
-          <line x1={227} y1={132} x2={227} y2={180} stroke={D_PLUS} strokeWidth={2.2} strokeDasharray="4 4" />
+          <line
+            x1={227}
+            y1={132}
+            x2={227}
+            y2={180}
+            stroke={D_PLUS}
+            strokeWidth={2.2}
+            strokeDasharray="4 4"
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
 
           <text x={270} y={156} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fill={O_TONE}>
             O⁺
@@ -242,8 +368,23 @@ function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
             {substrate.rightGroup}
           </text>
 
-          <CurvedArrow from={{ x: 78, y: 148 }} to={{ x: 122, y: 148 }} bend={-0.38} />
-          <CurvedArrow from={{ x: 224, y: 158 }} to={{ x: 264, y: 176 }} bend={0.55} />
+          <ElectronArrow
+            from={{ x: 78, y: 148 }}
+            to={{ x: 122, y: 148 }}
+            bend={-0.38}
+            progress={arrow1P}
+            cycle={cycle}
+            animateFlow={animateFlow}
+          />
+          <ElectronArrow
+            from={{ x: 224, y: 158 }}
+            to={{ x: 264, y: 176 }}
+            bend={0.55}
+            progress={arrow2P}
+            cycle={cycle}
+            animateFlow={animateFlow}
+            phaseOffset={0.4}
+          />
 
           <text x={161} y={208} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={ACCENT}>
             {isEthylMethyl ? 'Less hindered target' : 'SN2 target'}
@@ -287,45 +428,47 @@ function CleavageStage({ outcome }: { outcome: CleavageOutcome }) {
         Products formed
       </text>
 
-      {isAnisole && (
-        <g>
-          <HorizontalBenzene cx={534} cy={164} r={24} />
-          <line x1={558} y1={164} x2={578} y2={164} stroke={BOND} strokeWidth={2.4} />
-          <text x={596} y={164} textAnchor="middle" dominantBaseline="central" fontSize={17} fontWeight={700} fill={O_TONE}>
-            OH
-          </text>
-          <text x={630} y={164} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={MUTED}>
-            +
-          </text>
-          <rect x={648} y={144} width={78} height={40} rx={10} fill={ACCENT_SOFT} stroke={I_TONE} strokeWidth={1.6} />
-          <text x={687} y={164} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={FG}>
-            CH₃I
-          </text>
-        </g>
-      )}
+      <g opacity={0.25 + 0.75 * prodReveal}>
+        {isAnisole && (
+          <g>
+            <HorizontalBenzene cx={534} cy={164} r={24} />
+            <line x1={558} y1={164} x2={578} y2={164} stroke={BOND} strokeWidth={2.4} />
+            <text x={596} y={164} textAnchor="middle" dominantBaseline="central" fontSize={17} fontWeight={700} fill={O_TONE}>
+              OH
+            </text>
+            <text x={630} y={164} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={MUTED}>
+              +
+            </text>
+            <rect x={648} y={144} width={78} height={40} rx={10} fill={ACCENT_SOFT} stroke={I_TONE} strokeWidth={1.6} />
+            <text x={687} y={164} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={FG}>
+              CH₃I
+            </text>
+          </g>
+        )}
 
-      {!isAnisole &&
-        outcome.productTokens.map((tok, i) => {
-          const y = 136 + i * 52
-          const isIodide = tok.includes('I')
-          return (
-            <g key={tok}>
-              <rect
-                x={516}
-                y={y - 18}
-                width={192}
-                height={38}
-                rx={10}
-                fill={isIodide ? ACCENT_SOFT : SUCCESS_SOFT}
-                stroke={isIodide ? I_TONE : SUCCESS}
-                strokeWidth={1.5}
-              />
-              <text x={612} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={FG}>
-                {tok}
-              </text>
-            </g>
-          )
-        })}
+        {!isAnisole &&
+          outcome.productTokens.map((tok, i) => {
+            const y = 136 + i * 52
+            const isIodide = tok.includes('I')
+            return (
+              <g key={tok}>
+                <rect
+                  x={516}
+                  y={y - 18}
+                  width={192}
+                  height={38}
+                  rx={10}
+                  fill={isIodide ? ACCENT_SOFT : SUCCESS_SOFT}
+                  stroke={isIodide ? I_TONE : SUCCESS}
+                  strokeWidth={1.5}
+                />
+                <text x={612} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={FG}>
+                  {tok}
+                </text>
+              </g>
+            )
+          })}
+      </g>
 
       <text x={612} y={314} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
         {`HX reactivity: ${HX_REACTIVITY_ORDER}`}
@@ -401,7 +544,17 @@ function splitProductName(
   return { line1: clean, line2: '', isYieldLine: false }
 }
 
-function EasStage({ reaction }: { reaction: AnisoleEasRecord }) {
+function EasStage({
+  reaction,
+  play,
+  cycle,
+  animateFlow,
+}: {
+  reaction: AnisoleEasRecord
+  play: number
+  cycle: number
+  animateFlow: boolean
+}) {
   const cx = 126
   const cy = 186
   const R = 56
@@ -417,6 +570,11 @@ function EasStage({ reaction }: { reaction: AnisoleEasRecord }) {
         : reaction.id === 'nitration'
           ? ['Conc. H₂SO₄ +', 'conc. HNO₃']
           : [reaction.reagents]
+
+  const arrowP = smooth01(segmentProgress(play, 0.14, 0.62))
+  const majorReveal = smooth01(segmentProgress(play, 0.45, 0.9))
+  const minorReveal = smooth01(segmentProgress(play, 0.58, 0.98))
+  const opIndices = [1, 3, 5] as const
 
   return (
     <svg
@@ -436,14 +594,33 @@ function EasStage({ reaction }: { reaction: AnisoleEasRecord }) {
         <BenzeneRing variant="hexagon" />
       </g>
       <line x1={cx} y1={cy - R} x2={cx} y2={cy - R - 26} stroke={FG} strokeWidth={2.4} />
-      <line x1={cx + 5} y1={cy - R - 4} x2={cx + 5} y2={cy - R - 22} stroke={ACCENT} strokeWidth={1.8} strokeDasharray="3 3" />
+      <line
+        x1={cx + 5}
+        y1={cy - R - 4}
+        x2={cx + 5}
+        y2={cy - R - 22}
+        stroke={ACCENT}
+        strokeWidth={1.8}
+        strokeDasharray="3 3"
+        className={animateFlow ? motionStyles.flowDash : undefined}
+      />
       <text x={cx} y={cy - R - 38} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={700} fill={O_TONE}>
         OCH₃
       </text>
 
-      {[1, 3, 5].map((idx) => (
-        <circle key={`act-${idx}`} cx={verts[idx].x} cy={verts[idx].y} r={12} fill={HIGHLIGHT} />
-      ))}
+      {opIndices.map((idx, k) => {
+        const phase = (cycle * 3 - k + 3) % 3
+        const hop = animateFlow ? Math.max(0, 1 - Math.abs(phase - 0.5) * 1.6) : 0
+        return (
+          <circle
+            key={`act-${idx}`}
+            cx={verts[idx].x}
+            cy={verts[idx].y}
+            r={12 + hop * 3}
+            fill={HIGHLIGHT}
+          />
+        )
+      })}
       <text x={verts[1].x + 16} y={verts[1].y - 10} textAnchor="start" dominantBaseline="central" fontSize={15} fontWeight={700} fill={D_MINUS}>
         {deltaText('δ−')}
       </text>
@@ -475,8 +652,8 @@ function EasStage({ reaction }: { reaction: AnisoleEasRecord }) {
         </text>
       ))}
 
-      <line x1={278} y1={164} x2={434} y2={164} stroke={FG} strokeWidth={2.4} strokeLinecap="round" />
-      <polygon points="428,158 440,164 428,170" fill={FG} />
+      <line x1={278} y1={164} x2={lerp(290, 434, arrowP)} y2={164} stroke={FG} strokeWidth={2.4} strokeLinecap="round" />
+      <polygon points="428,158 440,164 428,170" fill={FG} opacity={segmentProgress(arrowP, 0.72, 1)} />
 
       <rect
         x={270}
@@ -501,54 +678,69 @@ function EasStage({ reaction }: { reaction: AnisoleEasRecord }) {
       </text>
 
       {/* Right panel: Para (major) & Ortho (minor) products */}
-      <rect x={470} y={12} width={278} height={172} rx={12} fill={SURFACE} stroke={SUCCESS} strokeWidth={1.8} />
-      <rect x={470} y={12} width={278} height={32} rx={12} fill={SUCCESS_SOFT} stroke="none" />
-      <rect x={470} y={32} width={278} height={12} fill={SUCCESS_SOFT} stroke="none" />
-      <text x={609} y={28} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
-        {reaction.majorYieldPercent ? `Major · ${reaction.majorYieldPercent}% yield` : 'Major product (para)'}
-      </text>
-      <ProductMiniRing cx={506} cy={114} r={22} group={reaction.substituentGroup} position="para" />
-      <text x={672} y={major.line2 ? 104 : 114} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
-        {major.line1}
-      </text>
-      {major.line2 && (
-        <text
-          x={672}
-          y={126}
-          textAnchor="middle"
-          dominantBaseline="central"
-          fontSize={major.isYieldLine ? 15 : 16}
-          fontWeight={major.isYieldLine ? 600 : 700}
-          fill={major.isYieldLine ? SUCCESS : FG}
-        >
-          {major.line2}
+      <g opacity={0.25 + 0.75 * majorReveal}>
+        <rect x={470} y={12} width={278} height={172} rx={12} fill={SURFACE} stroke={SUCCESS} strokeWidth={1.8} />
+        <rect x={470} y={12} width={278} height={32} rx={12} fill={SUCCESS_SOFT} stroke="none" />
+        <rect x={470} y={32} width={278} height={12} fill={SUCCESS_SOFT} stroke="none" />
+        <text x={609} y={28} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill={FG}>
+          {reaction.majorYieldPercent ? `Major · ${reaction.majorYieldPercent}% yield` : 'Major product (para)'}
         </text>
-      )}
+        <ProductMiniRing cx={506} cy={114} r={22} group={reaction.substituentGroup} position="para" />
+        <text x={672} y={major.line2 ? 104 : 114} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fill={FG}>
+          {major.line1}
+        </text>
+        {major.line2 && (
+          <text
+            x={672}
+            y={126}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={major.isYieldLine ? 15 : 16}
+            fontWeight={major.isYieldLine ? 600 : 700}
+            fill={major.isYieldLine ? SUCCESS : FG}
+          >
+            {major.line2}
+          </text>
+        )}
+      </g>
 
-      <rect x={470} y={194} width={278} height={154} rx={12} fill={SURFACE} stroke={BORDER} strokeWidth={1.3} />
-      <rect x={470} y={194} width={278} height={30} rx={12} fill={RAISED} stroke="none" />
-      <rect x={470} y={212} width={278} height={12} fill={RAISED} stroke="none" />
-      <text x={609} y={209} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
-        Minor product (ortho)
-      </text>
-      <ProductMiniRing cx={506} cy={292} r={22} group={reaction.substituentGroup} position="ortho" />
-      <text x={672} y={minor.line2 ? 280 : 290} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={FG}>
-        {minor.line1}
-      </text>
-      {minor.line2 && (
-        <text x={672} y={302} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={FG}>
-          {minor.line2}
+      <g opacity={0.25 + 0.75 * minorReveal}>
+        <rect x={470} y={194} width={278} height={154} rx={12} fill={SURFACE} stroke={BORDER} strokeWidth={1.3} />
+        <rect x={470} y={194} width={278} height={30} rx={12} fill={RAISED} stroke="none" />
+        <rect x={470} y={212} width={278} height={12} fill={RAISED} stroke="none" />
+        <text x={609} y={209} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill={MUTED}>
+          Minor product (ortho)
         </text>
-      )}
+        <ProductMiniRing cx={506} cy={292} r={22} group={reaction.substituentGroup} position="ortho" />
+        <text x={672} y={minor.line2 ? 280 : 290} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={FG}>
+          {minor.line1}
+        </text>
+        {minor.line2 && (
+          <text x={672} y={302} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={FG}>
+            {minor.line2}
+          </text>
+        )}
+      </g>
     </svg>
   )
 }
 
 export function EtherReactionWorkbench({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const [mode, setMode] = useState<WorkbenchMode>('cleavage')
   const [substrateId, setSubstrateId] = useState<CleavageSubstrateId>('ethyl-methyl')
   const [stoichiometry, setStoichiometry] = useState<Stoichiometry>('1eq')
   const [easId, setEasId] = useState<AnisoleEasId>('bromination')
+  const [replayTick, setReplayTick] = useState(0)
+
+  const play = useProgressPlay(
+    `${mode}-${substrateId}-${stoichiometry}-${easId}-${replayTick}`,
+    reducedMotion,
+    1.1,
+  )
+  const cycle = useAmbientCycle(isActive, reducedMotion, 3.0, 0.35)
+  const animateFlow = isActive && !reducedMotion
 
   const cleavage = evaluateCleavage(substrateId, stoichiometry)
   const eas = getAnisoleEas(easId)
@@ -560,6 +752,7 @@ export function EtherReactionWorkbench({ reducedMotion }: SimulationProps) {
 
   return (
     <div
+      ref={rootRef}
       className={styles.sim}
       data-mode={mode}
       data-reduced={reducedMotion ? 'true' : 'false'}
@@ -585,6 +778,10 @@ export function EtherReactionWorkbench({ reducedMotion }: SimulationProps) {
             />
           </div>
         )}
+
+        <Button variant="secondary" onClick={() => setReplayTick((t) => t + 1)}>
+          Replay mechanism
+        </Button>
       </div>
 
       {/* Substrate / EAS reaction pills */}
@@ -639,7 +836,21 @@ export function EtherReactionWorkbench({ reducedMotion }: SimulationProps) {
 
       {/* Main interactive SVG stage */}
       <div className={styles.stage}>
-        {mode === 'cleavage' ? <CleavageStage outcome={cleavage} /> : <EasStage reaction={eas} />}
+        {mode === 'cleavage' ? (
+          <CleavageStage
+            outcome={cleavage}
+            play={play}
+            cycle={cycle}
+            animateFlow={animateFlow}
+          />
+        ) : (
+          <EasStage
+            reaction={eas}
+            play={play}
+            cycle={cycle}
+            animateFlow={animateFlow}
+          />
+        )}
       </div>
 
       {/* Readouts */}

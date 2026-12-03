@@ -1,10 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Segmented, Slider, Toggle } from '@/components/controls'
 import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
-import { useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import { AromaticRing, StraightArrow, TagPill } from '@/components/animations/c12-unit7/phenol-prep/PhenolChemSvg'
 import {
   CHLOROBENZENE_EQUATION_PRESSURE_ATM,
@@ -16,8 +24,8 @@ import {
   type RouteSubstrateId,
   type WorkbenchState,
 } from '@/lib/chem/c12-u7-s5-phenol-prep'
-import styles from './phenol-route-workbench.module.css'
 import { SMath } from '@/lib/stable-math'
+import styles from './phenol-route-workbench.module.css'
 
 const SUBSTRATE_OPTIONS: readonly { value: RouteSubstrateId; label: string }[] = [
   { value: 'chlorobenzene', label: 'Chlorobenzene (C₆H₅Cl)' },
@@ -65,14 +73,24 @@ function statusColors(kind: PipelineStatusKind): { fill: string; stroke: string;
   }
 }
 
-function StageSpecies({ node, x, y }: { node: PipelineStageVisual; x: number; y: number }) {
+function StageSpecies({
+  node,
+  x,
+  y,
+  opacity = 1,
+}: {
+  node: PipelineStageVisual
+  x: number
+  y: number
+  opacity?: number
+}) {
   const r = 36
   if (node.kind === 'blocked' || node.kind === 'degraded') {
     const stroke = node.kind === 'degraded' ? 'var(--proton)' : 'var(--caution)'
     const lines = node.formula.split('\n')
     const twoLines = lines.length > 1
     return (
-      <g transform={`translate(${x}, ${y})`}>
+      <g transform={`translate(${x}, ${y})`} opacity={opacity}>
         <rect
           x={-74}
           y={-44}
@@ -147,6 +165,7 @@ function StageSpecies({ node, x, y }: { node: PipelineStageVisual; x: number; y:
       x={x}
       y={y}
       r={r}
+      opacity={opacity}
       highlightRing={highlightRing}
       ringFill={ringFill}
       topSubstituent={topSubstituentMap[node.kind]}
@@ -157,21 +176,74 @@ function StageSpecies({ node, x, y }: { node: PipelineStageVisual; x: number; y:
   )
 }
 
-export function PhenolRouteWorkbench({ reducedMotion }: SimulationProps) {
-  const [state, setState] = useState<WorkbenchState>(DEFAULT_WORKBENCH_STATE)
-  const outcome = evaluateWorkbench(state)
-  const time = useAmbientTime(reducedMotion || !outcome.gasBubbles)
-  const badgeStyle = statusColors(outcome.statusKind)
+function FlowPacket({
+  x1,
+  x2,
+  y,
+  phase,
+  visible,
+  color,
+}: {
+  x1: number
+  x2: number
+  y: number
+  phase: number
+  visible: boolean
+  color: string
+}) {
+  if (!visible) return null
+  const pt = quadPoint({ x: x1, y }, { x: (x1 + x2) / 2, y: y - 10 }, { x: x2, y }, phase)
+  const fade = phase < 0.14 ? phase / 0.14 : phase > 0.85 ? (1 - phase) / 0.15 : 1
+  return (
+    <g opacity={Math.max(0.15, fade)}>
+      <circle cx={pt.x} cy={pt.y} r={6} fill={color} fillOpacity={0.22} />
+      <circle cx={pt.x} cy={pt.y} r={2.8} fill={color} />
+    </g>
+  )
+}
 
+export function PhenolRouteWorkbench({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
+  const [state, setState] = useState<WorkbenchState>(DEFAULT_WORKBENCH_STATE)
+  const [routeTick, setRouteTick] = useState(0)
+  const outcome = evaluateWorkbench(state)
+
+  const playKey = `${state.substrate}-${outcome.statusKind}-${outcome.step1Active}-${outcome.step2Active}-${routeTick}`
+  const progress = useProgressPlay(playKey, reducedMotion, 1.25)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
+
+  const badgeStyle = statusColors(outcome.statusKind)
   const step1Blocked = !outcome.step1Active && (outcome.statusKind === 'blocked' || outcome.statusKind === 'decomposed')
   const step2Blocked = outcome.step2Blocked
   const step2Caution = !outcome.step2Active && !step2Blocked && outcome.statusKind === 'trapped'
-  const bubbleShift = reducedMotion || !outcome.gasBubbles ? 0 : SMath.sin(time * 2.4) * 5
+
+  const arrow1P = smooth01(segmentProgress(progress, 0.05, 0.42))
+  const intP = smooth01(segmentProgress(progress, 0.24, 0.62))
+  const arrow2P = smooth01(segmentProgress(progress, 0.44, 0.78))
+  const prodP = smooth01(segmentProgress(progress, 0.62, 0.98))
+
+  const flowPhase = (cycle * 1.4) % 1
+  const bubbleShift = reducedMotion || !outcome.gasBubbles ? 0 : SMath.sin(cycle * Math.PI * 2) * 4.5
+  const heatPulse = reducedMotion ? 0.16 : 0.14 + 0.14 * SMath.sin(cycle * Math.PI * 2)
+  const step1Heat = state.substrate === 'chlorobenzene' && state.chloroTempK >= 520 && outcome.step1Active
+  const step2Heat =
+    (state.substrate === 'benzene' && state.benzeneStep2 === 'molten' && outcome.step2Active) ||
+    (state.substrate === 'aniline' && state.anilineStep2 === 'warm' && outcome.step2Active)
+
   const statusPillWidth = Math.max(128, Math.ceil(outcome.statusLabel.length * 10 + 32))
   const statusPillX = VB_W - 20 - statusPillWidth / 2
 
+  const gasBubbleOffsets = [
+    { dx: -18, r: 3.0, off: 0.0 },
+    { dx: -4, r: 3.8, off: 0.28 },
+    { dx: 10, r: 2.8, off: 0.56 },
+    { dx: 22, r: 3.4, off: 0.8 },
+  ]
+
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <div className={styles.stage}>
         <svg
           className={styles.scene}
@@ -218,6 +290,18 @@ export function PhenolRouteWorkbench({ reducedMotion }: SimulationProps) {
           {/* Pipeline species and arrows */}
           <StageSpecies node={outcome.startNode} x={90} y={176} />
 
+          {step1Heat ? (
+            <line
+              x1={148}
+              y1={176}
+              x2={296}
+              y2={176}
+              stroke="var(--heat)"
+              strokeWidth={11}
+              strokeLinecap="round"
+              opacity={heatPulse * arrow1P}
+            />
+          ) : null}
           <StraightArrow
             x1={144}
             y1={176}
@@ -228,10 +312,31 @@ export function PhenolRouteWorkbench({ reducedMotion }: SimulationProps) {
             color={outcome.step1Active ? 'var(--accent)' : 'var(--fg-muted)'}
             aboveColor={outcome.step1Active ? 'var(--fg)' : 'var(--fg-muted)'}
             blocked={step1Blocked}
+            opacity={0.3 + 0.7 * arrow1P}
+          />
+          <FlowPacket
+            x1={152}
+            x2={296}
+            y={176}
+            phase={flowPhase}
+            visible={!reducedMotion && outcome.step1Active && arrow1P > 0.5}
+            color={step1Heat ? 'var(--heat)' : 'var(--accent)'}
           />
 
-          <StageSpecies node={outcome.intermediateNode} x={394} y={176} />
+          <StageSpecies node={outcome.intermediateNode} x={394} y={176} opacity={0.22 + 0.78 * intP} />
 
+          {step2Heat ? (
+            <line
+              x1={484}
+              y1={176}
+              x2={612}
+              y2={176}
+              stroke="var(--heat)"
+              strokeWidth={11}
+              strokeLinecap="round"
+              opacity={heatPulse * arrow2P}
+            />
+          ) : null}
           <StraightArrow
             x1={480}
             y1={176}
@@ -244,38 +349,70 @@ export function PhenolRouteWorkbench({ reducedMotion }: SimulationProps) {
             belowColor={step2Caution ? 'var(--caution)' : 'var(--fg-muted)'}
             dashed={!outcome.step2Active}
             blocked={step2Blocked}
+            opacity={0.25 + 0.75 * arrow2P}
+          />
+          <FlowPacket
+            x1={488}
+            x2={612}
+            y={176}
+            phase={(flowPhase + 0.4) % 1}
+            visible={!reducedMotion && outcome.step2Active && arrow2P > 0.5}
+            color="var(--success)"
           />
 
-          <StageSpecies node={outcome.productNode} x={710} y={176} />
+          <StageSpecies node={outcome.productNode} x={710} y={176} opacity={0.2 + 0.8 * prodP} />
 
           {/* Animated N2 gas bubbles for diazonium hydrolysis / decomposition */}
           {outcome.gasBubbles && (
-            <g transform={`translate(0, ${bubbleShift.toFixed(2)})`}>
-              <TagPill
-                x={552}
-                y={102}
-                text="N₂ ↑ gas"
-                width={106}
-                fill="var(--accent-soft)"
-                stroke="var(--accent)"
-                textColor="var(--accent)"
-                fontSize={16}
-              />
+            <g>
+              {!reducedMotion &&
+                gasBubbleOffsets.map((b, idx) => {
+                  const t = (cycle * 1.45 + b.off) % 1
+                  const by = lerp(164, 120, t)
+                  const bx = 552 + b.dx + SMath.sin(t * Math.PI * 2 + idx) * 2
+                  const alpha = SMath.sin(t * Math.PI) * 0.82
+                  return (
+                    <circle
+                      key={idx}
+                      cx={bx}
+                      cy={by}
+                      r={b.r}
+                      fill="var(--accent-soft)"
+                      stroke="var(--accent)"
+                      strokeWidth={1.4}
+                      opacity={alpha}
+                    />
+                  )
+                })}
+              <g transform={`translate(0, ${bubbleShift.toFixed(2)})`} opacity={0.3 + 0.7 * prodP}>
+                <TagPill
+                  x={552}
+                  y={102}
+                  text="N₂ ↑ gas"
+                  width={106}
+                  fill="var(--accent-soft)"
+                  stroke="var(--accent)"
+                  textColor="var(--accent)"
+                  fontSize={16}
+                />
+              </g>
             </g>
           )}
 
           {/* Co-product / by-product pill in bottom margin */}
           {outcome.coProductFormula && (
-            <TagPill
-              x={710}
-              y={302}
-              text={`+ ${outcome.coProductFormula}`}
-              width={186}
-              fill="var(--surface-raised)"
-              stroke="var(--border)"
-              textColor="var(--fg)"
-              fontSize={16}
-            />
+            <g opacity={0.25 + 0.75 * prodP}>
+              <TagPill
+                x={710}
+                y={302}
+                text={`+ ${outcome.coProductFormula}`}
+                width={186}
+                fill="var(--surface-raised)"
+                stroke="var(--border)"
+                textColor="var(--fg)"
+                fontSize={16}
+              />
+            </g>
           )}
         </svg>
       </div>
@@ -312,14 +449,19 @@ export function PhenolRouteWorkbench({ reducedMotion }: SimulationProps) {
 
       <SimulationControls>
         <div className={styles.controlsRoot}>
-          <div className={styles.controlBlock}>
-            <span className={styles.controlTitle}>Starting substrate</span>
-            <Segmented
-              label="Starting substrate"
-              options={SUBSTRATE_OPTIONS}
-              value={state.substrate}
-              onChange={(substrate) => setState((prev) => ({ ...prev, substrate }))}
-            />
+          <div className={styles.controlRow}>
+            <div className={styles.controlBlock}>
+              <span className={styles.controlTitle}>Starting substrate</span>
+              <Segmented
+                label="Starting substrate"
+                options={SUBSTRATE_OPTIONS}
+                value={state.substrate}
+                onChange={(substrate) => setState((prev) => ({ ...prev, substrate }))}
+              />
+            </div>
+            <Button variant="secondary" onClick={() => setRouteTick((t) => t + 1)}>
+              Replay route
+            </Button>
           </div>
 
           {state.substrate === 'chlorobenzene' && (

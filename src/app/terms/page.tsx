@@ -1,11 +1,41 @@
-import type { Metadata } from 'next'
+import type { Metadata, ResolvingMetadata } from 'next'
 import Link from 'next/link'
 import { SiteHeader } from '@/components/ui/SiteHeader'
 import { BRAND, pageTitle } from '@/lib/brand'
 import styles from '@/app/legal.module.css'
 
-export const metadata: Metadata = {
-  title: pageTitle('Terms of Use'),
+const TERMS_TITLE = pageTitle('Terms of Use')
+const TERMS_DESCRIPTION =
+  'NCERTCHEM Terms of Use: Free Sections, ₹999 non-recurring 365-day Subscription, under-18 parental consent, technical-failure refunds, and Grievance Officer.'
+
+export async function generateMetadata(
+  _props: Record<string, never>,
+  parent?: ResolvingMetadata
+): Promise<Metadata> {
+  const previousImages = parent ? (await parent).openGraph?.images : undefined
+
+  return {
+    title: TERMS_TITLE,
+    description: TERMS_DESCRIPTION,
+    alternates: {
+      canonical: '/terms',
+    },
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      siteName: BRAND,
+      url: '/terms',
+      title: TERMS_TITLE,
+      description: TERMS_DESCRIPTION,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: TERMS_TITLE,
+      description: TERMS_DESCRIPTION,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+  }
 }
 
 export default function TermsPage() {
@@ -19,7 +49,7 @@ export default function TermsPage() {
             <div className={styles.titleRow}>
               <h1 className={styles.title}>Terms of Use</h1>
             </div>
-            <p className={styles.updatedDate}>Last updated: November 20, 2026</p>
+            <p className={styles.updatedDate}>Last updated: December 3, 2026</p>
             <p className={styles.lede}>
               Welcome to {BRAND}. These terms describe how you may use our site, our visual learning materials, and
               optional Accounts.
@@ -68,7 +98,7 @@ export default function TermsPage() {
                 Paid Sections and 365-Day Subscription
               </h2>
               <p className={styles.bodyText}>
-                Approximately 30–40% of Sections across {BRAND} are Free Sections and remain open without payment. The
+                Approximately 35–40% of Sections across {BRAND} are Free Sections and remain open without payment. The
                 remaining Paid Sections require an active Subscription linked to your Account. See our{' '}
                 <Link href="/pricing" className={styles.link}>
                   Pricing page
@@ -78,8 +108,7 @@ export default function TermsPage() {
               <ul className={styles.list}>
                 <li>
                   <strong>Price and validity:</strong> A Subscription costs ₹999 for a fixed 365-day Entitlement that
-                  unlocks all published Paid Sections across Class 11, as well as Class 12 Units as they are published
-                  during your 365-day Entitlement.
+                  unlocks all Paid Sections across all 19 Units of Class 11 and Class 12.
                 </li>
                 <li>
                   <strong>Non-recurring payment:</strong> Each Subscription is a single one-time payment processed
@@ -115,7 +144,7 @@ export default function TermsPage() {
                 Refund Policy and Technical Failures
               </h2>
               <p className={styles.bodyText}>
-                Because approximately 30–40% of Sections are Free Sections available for thorough evaluation beforehand,
+                Because approximately 35–40% of Sections are Free Sections available for thorough evaluation beforehand,
                 Subscriptions are <strong>non-refundable once activated</strong>.
               </p>
               <p className={styles.bodyText}>

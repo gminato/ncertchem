@@ -1,7 +1,14 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { SkeletalFormula } from '@/components/organic'
+import { Button } from '@/components/controls'
+import {
+  lerp,
+  segmentProgress,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import { parseSmiles } from '@/lib/chem/molecule-parse'
 import type { MolGraph } from '@/lib/chem/molecule-graph'
 import {
@@ -17,6 +24,9 @@ import {
   type StartingId,
   type Verdict,
 } from '@/lib/chem/haloalkane-prep'
+import { SMath } from '@/lib/stable-math'
+import type { SimulationProps } from '../registry'
+import { useIsActive } from '../useIsActive'
 import styles from './haloalkane-prep-bench.module.css'
 
 /** One skeletal scale for every molecule, so each one is drawn the same way wherever it appears. */
@@ -46,6 +56,7 @@ const VERDICT_BADGE: Record<Verdict, string> = {
 }
 
 const STATE_GLYPH: Record<ByProduct['state'], string> = { gas: '↑', solid: '↓', liquid: '•' }
+const HALOGEN_SET = new Set(['F', 'Cl', 'Br', 'I'])
 
 const GRAPHS = new Map<string, MolGraph>()
 function graphOf(smiles: string): MolGraph {
@@ -55,6 +66,30 @@ function graphOf(smiles: string): MolGraph {
     GRAPHS.set(smiles, g)
   }
   return g
+}
+
+/** Finds reacting atoms (heteroatoms or C=C carbons) in a starting molecule for bond-swap highlight. */
+function reactingAtoms(graph: MolGraph): number[] {
+  const hits = new Set<number>()
+  graph.atoms.forEach((a, idx) => {
+    if (a.element !== 'C') hits.add(idx)
+  })
+  graph.bonds.forEach((b) => {
+    if (b.order >= 2) {
+      hits.add(b.a)
+      hits.add(b.b)
+    }
+  })
+  return [...hits]
+}
+
+/** Finds halogen atoms in a product molecule for bond-swap highlight. */
+function halogenAtoms(graph: MolGraph): number[] {
+  const hits: number[] = []
+  graph.atoms.forEach((a, idx) => {
+    if (HALOGEN_SET.has(a.element)) hits.push(idx)
+  })
+  return hits
 }
 
 /** Splits a reagent label into short lines so it fits above the arrow. */
@@ -76,6 +111,7 @@ function wrapLabel(text: string, max = 15): string[] {
 
 interface PlacedPill {
   key: string
+  state: ByProduct['state']
   glyph: string
   text: string
   x: number
@@ -86,7 +122,7 @@ interface PlacedPill {
 function placePills(byProducts: readonly ByProduct[]): PlacedPill[] {
   const items = byProducts.map((b) => {
     const text = `${b.formula}  ${b.text}`
-    return { key: b.formula, glyph: STATE_GLYPH[b.state], text, width: 40 + text.length * CHAR_W }
+    return { key: b.formula, state: b.state, glyph: STATE_GLYPH[b.state], text, width: 40 + text.length * CHAR_W }
   })
   const total = items.reduce((sum, p) => sum + p.width, 0) + PILL_GAP * Math.max(0, items.length - 1)
   let x = (VIEW_WIDTH - total) / 2
@@ -97,15 +133,21 @@ function placePills(byProducts: readonly ByProduct[]): PlacedPill[] {
   })
 }
 
-export function HaloalkanePrepBench() {
+export function HaloalkanePrepBench({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const [startId, setStartId] = useState<StartingId>('butanol')
   const [reagentPick, setReagentPick] = useState<ReagentId>('hbr')
+  const [runCount, setRunCount] = useState(0)
 
   const options = REAGENTS_FOR[startId]
   const reagent: ReagentId = options.includes(reagentPick) ? reagentPick : options[0]
   const outcome = useMemo(() => prepOutcome(startId, reagent), [startId, reagent])
   const start = startingSpec(startId)
   const startName = startingName(startId)
+
+  const progress = useProgressPlay(`${startId}-${reagent}-${runCount}`, reducedMotion, 1.05)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.6, 0.35)
 
   if (!outcome) return null
 
@@ -120,8 +162,18 @@ export function HaloalkanePrepBench() {
   const byText = outcome.byProducts.map((b) => `${b.formula} ${b.text}`).join('; ')
   const liveSummary = `${startName} with ${REAGENT_LABEL[reagent]} gives ${productNames}.${byText ? ` By-products: ${byText}.` : ''}`
 
+  const arrowP = segmentProgress(progress, 0.05, 0.55)
+  const shaftEnd = lerp(205, 340, arrowP)
+  const headOpacity = segmentProgress(arrowP, 0.72, 1)
+  const reagentOpacity = segmentProgress(progress, 0.08, 0.45)
+  const productP = segmentProgress(progress, 0.42, 0.94)
+  const pillP = segmentProgress(progress, 0.58, 1)
+  const swapHighlight = progress > 0.15 && progress < 0.92
+  const startGraph = graphOf(start.smiles)
+  const startHighlight = swapHighlight ? reactingAtoms(startGraph) : []
+
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <div className={styles.controls}>
         <label className={styles.field}>
           <span>Starting material</span>
@@ -147,6 +199,11 @@ export function HaloalkanePrepBench() {
             ))}
           </select>
         </label>
+        <div className={styles.actionWrap}>
+          <Button variant="secondary" onClick={() => setRunCount((c) => c + 1)}>
+            Run synthesis
+          </Button>
+        </div>
       </div>
 
       <div className={styles.stage}>
@@ -156,39 +213,127 @@ export function HaloalkanePrepBench() {
           role="img"
           aria-label={`${startName} with ${REAGENT_LABEL[reagent]} gives ${productNames}`}
         >
-          <SkeletalFormula graph={graphOf(start.smiles)} scale={SCALE} x={LEFT_X} y={rowY} />
+          <SkeletalFormula
+            graph={startGraph}
+            scale={SCALE}
+            x={LEFT_X}
+            y={rowY}
+            highlightAtoms={startHighlight}
+          />
           <text x={LEFT_X} y={rowY + NAME_GAP} textAnchor="middle" className={styles.name}>
             {startName}
           </text>
 
-          <line x1={205} y1={rowY} x2={340} y2={rowY} className={styles.arrow} />
-          <polygon points={`350,${rowY} 338,${rowY - 7} 338,${rowY + 7}`} className={styles.arrowHead} />
+          <line x1={205} y1={rowY} x2={shaftEnd} y2={rowY} className={styles.arrow} />
+          <polygon
+            points={`350,${rowY} 338,${rowY - 7} 338,${rowY + 7}`}
+            className={styles.arrowHead}
+            opacity={headOpacity}
+          />
           {reagentLines.map((line, i) => (
-            <text key={line} x={272} y={rowY - 20 + i * 18} textAnchor="middle" className={styles.reagent}>
+            <text
+              key={line}
+              x={272}
+              y={rowY - 20 + i * 18}
+              textAnchor="middle"
+              className={styles.reagent}
+              opacity={reagentOpacity}
+            >
               {line}
             </text>
           ))}
 
-          {products.map((p, i) => (
-            <g key={p.smiles}>
-              <SkeletalFormula graph={graphOf(p.smiles)} scale={SCALE} x={RIGHT_X} y={productYs[i]} />
-              <text x={RIGHT_X} y={productYs[i] + NAME_GAP} textAnchor="middle" className={styles.name}>
-                {p.name}
-              </text>
-            </g>
-          ))}
+          {products.map((p, i) => {
+            const g = graphOf(p.smiles)
+            const prodHighlight = progress >= 0.45 ? halogenAtoms(g) : []
+            return (
+              <g
+                key={p.smiles}
+                opacity={lerp(0.18, 1, productP)}
+                transform={`translate(${lerp(-10, 0, productP)}, 0)`}
+              >
+                <SkeletalFormula
+                  graph={g}
+                  scale={SCALE}
+                  x={RIGHT_X}
+                  y={productYs[i]}
+                  highlightAtoms={prodHighlight}
+                />
+                <text x={RIGHT_X} y={productYs[i] + NAME_GAP} textAnchor="middle" className={styles.name}>
+                  {p.name}
+                </text>
+              </g>
+            )
+          })}
 
-          {pills.map((p) => (
-            <g key={p.key}>
-              <rect x={p.x} y={pillY} width={p.width} height={PILL_H} rx={PILL_H / 2} className={styles.pill} />
-              <text x={p.x + 16} y={pillY + 20} className={styles.pillGlyph}>
-                {p.glyph}
-              </text>
-              <text x={p.x + 34} y={pillY + 20} className={styles.pillText}>
-                {p.text}
-              </text>
-            </g>
-          ))}
+          {pills.map((p, idx) => {
+            const t1 = (cycle + idx * 0.25) % 1
+            const t2 = (cycle + 0.5 + idx * 0.25) % 1
+            return (
+              <g key={p.key} opacity={pillP}>
+                <rect x={p.x} y={pillY} width={p.width} height={PILL_H} rx={PILL_H / 2} className={styles.pill} />
+                {p.state === 'gas' ? (
+                  <>
+                    <circle
+                      cx={p.x + 11}
+                      cy={lerp(pillY + 23, pillY + 6, t1)}
+                      r={2.2}
+                      fill="none"
+                      stroke="var(--accent)"
+                      strokeWidth={1.2}
+                      opacity={SMath.sin(t1 * Math.PI) * 0.75}
+                    />
+                    <circle
+                      cx={p.x + 21}
+                      cy={lerp(pillY + 23, pillY + 6, t2)}
+                      r={2.0}
+                      fill="none"
+                      stroke="var(--accent)"
+                      strokeWidth={1.2}
+                      opacity={SMath.sin(t2 * Math.PI) * 0.75}
+                    />
+                  </>
+                ) : null}
+                {p.state === 'solid' ? (
+                  <>
+                    <rect
+                      x={p.x + 10}
+                      y={lerp(pillY + 6, pillY + 22, t1)}
+                      width={3.2}
+                      height={3.2}
+                      rx={0.8}
+                      fill="var(--accent)"
+                      opacity={SMath.sin(t1 * Math.PI) * 0.75}
+                    />
+                    <rect
+                      x={p.x + 19}
+                      y={lerp(pillY + 6, pillY + 22, t2)}
+                      width={3.2}
+                      height={3.2}
+                      rx={0.8}
+                      fill="var(--accent)"
+                      opacity={SMath.sin(t2 * Math.PI) * 0.75}
+                    />
+                  </>
+                ) : null}
+                {p.state === 'liquid' ? (
+                  <circle
+                    cx={p.x + 16}
+                    cy={pillY + 15}
+                    r={4.2 + 1.4 * SMath.sin(cycle * Math.PI * 2)}
+                    fill="var(--accent-soft)"
+                    opacity={0.75}
+                  />
+                ) : null}
+                <text x={p.x + 16} y={pillY + 20} className={styles.pillGlyph}>
+                  {p.glyph}
+                </text>
+                <text x={p.x + 34} y={pillY + 20} className={styles.pillText}>
+                  {p.text}
+                </text>
+              </g>
+            )
+          })}
         </svg>
       </div>
 

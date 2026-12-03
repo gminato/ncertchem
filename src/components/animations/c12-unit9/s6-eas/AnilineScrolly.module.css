@@ -6,7 +6,7 @@
 }
 
 .enter {
-  animation: anilineStepFade 360ms ease-out both;
+  animation: anilineStepFade 780ms cubic-bezier(0.42, 0, 0.58, 1) both;
 }
 
 @keyframes anilineStepFade {

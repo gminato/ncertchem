@@ -1,17 +1,77 @@
-import type { Metadata } from 'next'
+import type { Metadata, ResolvingMetadata } from 'next'
 import Link from 'next/link'
+import { ShareWithParentButton } from '@/components/paywall/ShareWithParentButton'
 import { SiteHeader } from '@/components/ui/SiteHeader'
-import { BRAND, pageTitle } from '@/lib/brand'
+import { BRAND, pageTitle, SITE_URL } from '@/lib/brand'
+import { absoluteUrl, serializeJsonLd } from '@/lib/seo'
 import { PricingCta } from './PricingCta'
 import styles from './pricing.module.css'
 
-export const metadata: Metadata = {
-  title: pageTitle('Pricing'),
+const PRICING_TITLE = pageTitle('Pricing')
+const PRICING_DESCRIPTION =
+  'Unlock all Paid Sections across all 19 Class 11 & 12 NCERT Chemistry Units for ₹999 — one-time 365-day payment, no auto-debit, zero ads, UPI QR.'
+
+export async function generateMetadata(
+  _props: Record<string, never>,
+  parent?: ResolvingMetadata
+): Promise<Metadata> {
+  const previousImages = parent ? (await parent).openGraph?.images : undefined
+
+  return {
+    title: PRICING_TITLE,
+    description: PRICING_DESCRIPTION,
+    alternates: {
+      canonical: '/pricing',
+    },
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      siteName: BRAND,
+      url: '/pricing',
+      title: PRICING_TITLE,
+      description: PRICING_DESCRIPTION,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: PRICING_TITLE,
+      description: PRICING_DESCRIPTION,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+  }
 }
 
 export default function PricingPage() {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `${BRAND} 365-Day All-Access Subscription`,
+    description: PRICING_DESCRIPTION,
+    brand: {
+      '@type': 'Brand',
+      name: BRAND,
+    },
+    url: absoluteUrl('/pricing'),
+    offers: {
+      '@type': 'Offer',
+      price: '999',
+      priceCurrency: 'INR',
+      availability: 'https://schema.org/InStock',
+      url: absoluteUrl('/pricing'),
+      seller: {
+        '@type': 'EducationalOrganization',
+        name: BRAND,
+        url: SITE_URL,
+      },
+    },
+  }
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <SiteHeader />
       <main className={styles.page}>
         <div className={styles.column}>
@@ -32,8 +92,7 @@ export default function PricingPage() {
                   365-Day All-Access Subscription
                 </h2>
                 <p className={styles.passSubtitle}>
-                  All published Paid Sections across Class 11 — plus Class 12 Units as they publish — tied to your
-                  Account.
+                  All Paid Sections across all 19 Units of Class 11 and Class 12 — tied to your Account.
                 </p>
               </div>
               <div className={styles.priceLockup}>
@@ -62,8 +121,8 @@ export default function PricingPage() {
 
             <ul className={styles.passIncludes}>
               <li>
-                Full access to all published Paid Sections across Class 11, plus Class 12 Units as they are published
-                during your 365 days.
+                Full access to every Paid Section across all 19 Units (9 Class 11 Units and 10 Class 12 Units) for 365
+                days.
               </li>
               <li>All Free Sections (~35–40% of Sections across every Unit) remain open even without a Subscription.</li>
               <li>Your Progress stays saved to your Account across phones, tablets, and laptops.</li>
@@ -167,6 +226,9 @@ export default function PricingPage() {
                 and authorize or complete the ₹999 payment (for example, by scanning the UPI QR code on the
                 Learner&rsquo;s screen).
               </p>
+              <div className={styles.calloutActions}>
+                <ShareWithParentButton />
+              </div>
             </div>
           </section>
 

@@ -22,6 +22,12 @@
   color: var(--fg-muted);
 }
 
+.actionWrap {
+  display: flex;
+  align-items: flex-end;
+  padding-top: 2px;
+}
+
 .sliderWrap {
   min-width: 210px;
   flex: 1 1 220px;

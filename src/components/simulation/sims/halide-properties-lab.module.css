@@ -7,7 +7,13 @@
 .controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-3) var(--space-5);
+}
+
+.actionWrap {
+  display: flex;
+  align-items: center;
 }
 
 .stage {

@@ -1,8 +1,17 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
-import { Segmented } from '@/components/controls'
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { Button, Segmented } from '@/components/controls'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import { SkeletalFormula, freeAngle, skeletalFrame } from '@/components/organic'
 import { ROLE_TONE } from '@/components/vocab/organic6'
 import { classifyHalide, formulaUnicode } from '@/lib/chem/haloalkanes'
@@ -115,10 +124,16 @@ function attackDot(
   )
 }
 
-export function NucleophilePicker(_: SimulationProps) {
+export function NucleophilePicker({ reducedMotion }: SimulationProps) {
   const [substrateId, setSubstrateId] = useState(PICKER_SUBSTRATES[0].id)
   const [reagentId, setReagentId] = useState(PICKER_REAGENTS[0].id)
+  const [runTick, setRunTick] = useState(0)
   const selectId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
+  const play = useProgressPlay(`${substrateId}-${reagentId}-${runTick}`, reducedMotion, 1.15)
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 2.6, 0.35)
 
   const substrate = findPickerSubstrate(substrateId)
   const reagent = findPickerReagent(reagentId)
@@ -146,8 +161,57 @@ export function NucleophilePicker(_: SimulationProps) {
   const partner = reagent.partner ? findPickerReagent(reagent.partner) : null
   const partnerProduct = partner ? pickerProduct(substrateId, partner.id) : null
 
+  // Nucleophilic lone pair travelling from reagent arrow onto C(δ+) while halide leaves
+  const cSub = {
+    x: SUB_X + subFrame.points[product.carbonIndex].x,
+    y: MOL_Y + subFrame.points[product.carbonIndex].y,
+  }
+  const xSub = {
+    x: SUB_X + subFrame.points[subHalogen].x,
+    y: MOL_Y + subFrame.points[subHalogen].y,
+  }
+  const arcStart = { x: ARROW_MID, y: MOL_Y - 12 }
+  const arcCtrl = {
+    x: (ARROW_MID + cSub.x) / 2,
+    y: Math.max(36, Math.min(cSub.y, MOL_Y) - 54),
+  }
+  const attackT = smooth01(segmentProgress(play, 0, 0.72))
+  const lonePairPt = quadPoint(arcStart, arcCtrl, cSub, attackT)
+
+  const dx = xSub.x - cSub.x
+  const dy = xSub.y - cSub.y
+  const len = Math.hypot(dx, dy) || 1
+  const leaveT = smooth01(segmentProgress(play, 0.32, 1))
+  const leaveShift = lerp(0, 24, leaveT)
+  const leavePt = {
+    x: Math.min(ARROW_X0 - 18, Math.max(24, xSub.x + (dx / len) * leaveShift)),
+    y: Math.min(MOL_Y + 68, Math.max(28, xSub.y + (dy / len) * leaveShift)),
+  }
+
+  const pulse = reducedMotion ? 0.45 : 0.5 + 0.5 * SMath.sin(cycle * 2 * Math.PI)
+  const prodReveal = smooth01(segmentProgress(play, 0.45, 1))
+  const prodBondPts =
+    prodBond >= 0
+      ? {
+          a: {
+            x: PROD_X + prodFrame.points[product.graph.bonds[prodBond].a].x,
+            y: MOL_Y + prodFrame.points[product.graph.bonds[prodBond].a].y,
+          },
+          b: {
+            x: PROD_X + prodFrame.points[product.graph.bonds[prodBond].b].x,
+            y: MOL_Y + prodFrame.points[product.graph.bonds[prodBond].b].y,
+          },
+        }
+      : null
+  const prodCarbonPt = {
+    x: PROD_X + prodFrame.points[product.carbonIndex].x,
+    y: MOL_Y + prodFrame.points[product.carbonIndex].y,
+  }
+
+  const resWave = reducedMotion ? 0.25 : 0.5 + 0.5 * SMath.sin(cycle * 2 * Math.PI)
+
   return (
-    <div className={styles.picker} data-testid="nucleophile-picker">
+    <div ref={rootRef} className={styles.picker} data-testid="nucleophile-picker">
       <div className={styles.controls}>
         <Segmented label="Haloalkane" options={SUBSTRATE_OPTIONS} value={substrateId} onChange={setSubstrateId} />
         <label className={styles.field} htmlFor={selectId}>
@@ -160,6 +224,9 @@ export function NucleophilePicker(_: SimulationProps) {
             ))}
           </select>
         </label>
+        <Button variant="secondary" onClick={() => setRunTick((t) => t + 1)}>
+          Run substitution
+        </Button>
       </div>
 
       <svg
@@ -168,6 +235,32 @@ export function NucleophilePicker(_: SimulationProps) {
         role="img"
         aria-label={`${substrate.id} reacting with ${reagentRow.reagent}`}
       >
+        {partner && (
+          <g>
+            <text x={ARROW_MID} y={24} textAnchor="middle" fontSize={15} fill={ROLE_TONE.nucleophile}>
+              {`ambident: ${reagent.attackAtom} ↔ ${partner.attackAtom}`}
+            </text>
+            <line
+              x1={ARROW_MID - 34}
+              y1={40}
+              x2={ARROW_MID + 34}
+              y2={40}
+              stroke="var(--border-strong)"
+              strokeWidth={1.8}
+              strokeDasharray="4 4"
+            />
+            <circle cx={ARROW_MID - 34} cy={40} r={4} fill={ROLE_TONE.nucleophile} />
+            <circle cx={ARROW_MID + 34} cy={40} r={4} fill="var(--fg-muted)" />
+            <circle
+              cx={lerp(ARROW_MID - 30, ARROW_MID + 30, resWave)}
+              cy={40}
+              r={5.5}
+              fill={ROLE_TONE.nucleophile}
+              fillOpacity={0.7}
+            />
+          </g>
+        )}
+
         <g className={styles.molecule}>
           <SkeletalFormula
             graph={subGraph}
@@ -190,6 +283,27 @@ export function NucleophilePicker(_: SimulationProps) {
           </text>
         </g>
 
+        {/* Curved lone-pair path from reagent arrow onto C(δ+) and leaving halide badge */}
+        <path
+          d={`M ${arcStart.x} ${arcStart.y} Q ${arcCtrl.x} ${arcCtrl.y} ${cSub.x} ${cSub.y}`}
+          fill="none"
+          stroke={ROLE_TONE.nucleophile}
+          strokeWidth={1.6}
+          strokeDasharray="5 4"
+          strokeOpacity={0.45}
+        />
+        <g opacity={attackT < 0.96 ? 1 : 0.65}>
+          <circle cx={lonePairPt.x} cy={lonePairPt.y} r={8.5} fill={ROLE_TONE.nucleophile} fillOpacity={0.18 + 0.14 * pulse} />
+          <circle cx={lonePairPt.x - 2.6} cy={lonePairPt.y - 2} r={2.3} fill={ROLE_TONE.nucleophile} />
+          <circle cx={lonePairPt.x + 2.6} cy={lonePairPt.y + 2} r={2.3} fill={ROLE_TONE.nucleophile} />
+        </g>
+        <g opacity={0.25 + 0.75 * leaveT}>
+          <circle cx={leavePt.x} cy={leavePt.y} r={10} fill={ROLE_TONE.leavingGroup} fillOpacity={0.16} />
+          <text x={leavePt.x} y={leavePt.y + 5} textAnchor="middle" fontSize={14} fontWeight={600} fill={ROLE_TONE.leavingGroup}>
+            {`${substrate.halogen}⁻`}
+          </text>
+        </g>
+
         <g className={styles.arrow}>
           <line x1={ARROW_X0} y1={MOL_Y} x2={ARROW_X1} y2={MOL_Y} stroke="var(--bond)" strokeWidth={3} />
           <path d={`M ${ARROW_X1 - 12} ${MOL_Y - 8} L ${ARROW_X1} ${MOL_Y} L ${ARROW_X1 - 12} ${MOL_Y + 8}`} fill="none" stroke="var(--bond)" strokeWidth={3} />
@@ -201,7 +315,29 @@ export function NucleophilePicker(_: SimulationProps) {
           </text>
         </g>
 
-        <g className={styles.molecule}>
+        <g className={styles.molecule} opacity={0.3 + 0.7 * prodReveal}>
+          {prodBondPts ? (
+            <line
+              x1={prodBondPts.a.x}
+              y1={prodBondPts.a.y}
+              x2={prodBondPts.b.x}
+              y2={prodBondPts.b.y}
+              stroke={ROLE_TONE.nucleophile}
+              strokeWidth={5 + 4 * pulse}
+              strokeLinecap="round"
+              strokeOpacity={0.18 + 0.24 * pulse * prodReveal}
+            />
+          ) : (
+            <circle
+              cx={prodCarbonPt.x}
+              cy={prodCarbonPt.y}
+              r={0.28 * prodScale + 4 * pulse}
+              fill="none"
+              stroke={ROLE_TONE.nucleophile}
+              strokeWidth={2.5}
+              strokeOpacity={0.35 + 0.35 * pulse}
+            />
+          )}
           <SkeletalFormula
             graph={product.graph}
             scale={prodScale}

@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { parseReferralCode } from './referral'
 
 /**
  * Razorpay payment and webhook helpers for Annual Subscriptions.
@@ -18,6 +19,7 @@ export interface CreateRazorpayOrderParams {
   accountId: string
   keyId: string
   keySecret: string
+  referralCode?: string | null
   fetchImpl?: typeof fetch
 }
 
@@ -42,6 +44,7 @@ export interface RazorpayOrderDetails {
   currency: string
   status: string
   accountId: string | null
+  referralCode: string | null
 }
 
 export type ParsedOrderPaidWebhook =
@@ -50,6 +53,7 @@ export type ParsedOrderPaidWebhook =
       orderId: string
       paymentId: string | null
       accountId: string
+      referralCode: string | null
       amount: number
       currency: string
     }
@@ -75,18 +79,48 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function parseNotesReferralCode(notes: Record<string, unknown> | null): string | null {
+  if (!notes || notes.referral_code === undefined || notes.referral_code === null) {
+    return null
+  }
+  const parsed = parseReferralCode(notes.referral_code)
+  return parsed.ok ? parsed.code : null
+}
+
+/**
+ * Returns true when a Postgres/PostgREST error indicates the `referral_code` column is not
+ * yet present on `public.subscriptions` (e.g. an app deploy running ahead of `supabase db push`).
+ */
+export function isMissingReferralCodeColumnError(
+  error: { code?: string | null; message?: string | null } | null | undefined
+): boolean {
+  if (!error) return false
+  const code = typeof error.code === 'string' ? error.code.trim().toUpperCase() : ''
+  if (code === '42703' || code === 'PGRST204') return true
+  const message = typeof error.message === 'string' ? error.message.toLowerCase() : ''
+  return message.includes('referral_code')
+}
+
 /**
  * Creates a Razorpay order for a 1-year Subscription (INR 999 / 99900 paise) bound to an Account
- * via `notes.account_id`.
+ * via `notes.account_id` (and optional `notes.referral_code`).
  */
 export async function createRazorpayOrder({
   accountId,
   keyId,
   keySecret,
+  referralCode,
   fetchImpl = fetch,
 }: CreateRazorpayOrderParams): Promise<RazorpayOrderResult> {
   const receipt = `ncertchem_${accountId.slice(0, 8)}_${Date.now()}`
   const authToken = Buffer.from(`${keyId}:${keySecret}`, 'utf8').toString('base64')
+  const parsedReferral = parseReferralCode(referralCode)
+  const notes: Record<string, string> = {
+    account_id: accountId,
+  }
+  if (parsedReferral.ok && parsedReferral.code) {
+    notes.referral_code = parsedReferral.code
+  }
 
   const response = await fetchImpl(RAZORPAY_ORDERS_ENDPOINT, {
     method: 'POST',
@@ -98,9 +132,7 @@ export async function createRazorpayOrder({
       amount: SUBSCRIPTION_AMOUNT_PAISE,
       currency: SUBSCRIPTION_CURRENCY,
       receipt,
-      notes: {
-        account_id: accountId,
-      },
+      notes,
     }),
   })
 
@@ -230,6 +262,7 @@ export async function fetchRazorpayOrder({
     currency: data.currency,
     status: data.status,
     accountId: rawAccountId && UUID_PATTERN.test(rawAccountId) ? rawAccountId : null,
+    referralCode: parseNotesReferralCode(notes),
   }
 }
 
@@ -321,6 +354,7 @@ export function parseOrderPaidWebhook(payload: unknown): ParsedOrderPaidWebhook 
     orderId,
     paymentId,
     accountId: rawAccountId,
+    referralCode: parseNotesReferralCode(notes),
     amount,
     currency,
   }

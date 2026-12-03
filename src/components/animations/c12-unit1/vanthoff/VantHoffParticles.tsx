@@ -1,7 +1,7 @@
 'use client'
 
 import { Sub, Sup, useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
-import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
+import { useTweenedNumber } from '@/components/animations/c12-unit1/useSmoothTween'
 import { Vessel, VocabDefs } from '@/components/vocab'
 import { NCERT_VANT_HOFF_SALTS } from '@/lib/chem/ncert-c12-unit1-tables'
 import { VANT_HOFF_STEPS, clampVantHoffStep } from './vanthoff-steps'

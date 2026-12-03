@@ -152,6 +152,12 @@
   border-color: var(--border);
 }
 
+.actionBtnRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .stage {
   background: var(--surface-raised);
   border: 1px solid var(--border);

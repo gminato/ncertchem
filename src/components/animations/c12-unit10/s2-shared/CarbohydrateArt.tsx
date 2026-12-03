@@ -1031,7 +1031,7 @@ export function PolarimeterDial({
         stroke={needleColor}
         strokeWidth={3.2}
         strokeLinecap="round"
-        style={reducedMotion ? undefined : { transition: 'all 0.35s ease' }}
+        style={reducedMotion ? undefined : { transition: 'all 0.85s cubic-bezier(0.42, 0, 0.58, 1)' }}
       />
       <circle cx={cx} cy={cy} r={5.5} fill={needleColor} stroke={CARB_COLORS.surface} strokeWidth={1.6} />
 

@@ -1,10 +1,25 @@
 'use client'
 
-import { useId, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { CurvedArrow } from '@/components/organic'
-import { useReveal } from '@/components/animations/unit4/vbt/useStepTween'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/scrolly-motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import { SMath } from '@/lib/stable-math'
 import { ringVertex } from '../acidity/PhenolicRingSvg'
-import { ASPIRIN_REACTION, ESTERIFICATION_STEP_COUNT } from './esterification-steps'
+import {
+  ASPIRIN_REACTION,
+  ESTERIFICATION_ROUTES,
+  ESTERIFICATION_STEP_COUNT,
+} from './esterification-steps'
 
 export function CleanReactionFlask({
   x,
@@ -12,12 +27,15 @@ export function CleanReactionFlask({
   width = 120,
   height = 120,
   level = 0.6,
+  bubblePhase,
 }: {
   x: number
   y: number
   width?: number
   height?: number
   level?: number
+  /** Optional 0..1 ambient phase to animate rising vapour/effervescence bubbles inside liquid. */
+  bubblePhase?: number
 }) {
   const clipId = `clean-flask-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const fill = Math.min(1, Math.max(0, level))
@@ -55,6 +73,8 @@ export function CleanReactionFlask({
     `L ${neckW / 2 + 4} ${top}`,
   ].join(' ')
 
+  const bubbleOffsets = [0.1, 0.45, 0.78]
+
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
@@ -72,6 +92,24 @@ export function CleanReactionFlask({
             height={bottom - surfaceY + 8}
             fill="var(--liquid)"
           />
+          {bubblePhase !== undefined &&
+            bubbleOffsets.map((off, idx) => {
+              const p = (bubblePhase + off) % 1
+              const bx = (idx - 1) * (width * 0.16)
+              const by = lerp(bottom - 10, surfaceY + 6, p)
+              return (
+                <circle
+                  key={idx}
+                  cx={bx}
+                  cy={by}
+                  r={2.4 + (idx % 2) * 0.8}
+                  fill="var(--bubble-fill)"
+                  stroke="var(--liquid-edge)"
+                  strokeWidth={1}
+                  opacity={1 - p * 0.45}
+                />
+              )
+            })}
           <line
             x1={left - 8}
             x2={right + 8}
@@ -128,12 +166,18 @@ function CardBox({
   w,
   h,
   accent,
+  active,
+  onClick,
+  ariaLabel,
 }: {
   x: number
   y: number
   w: number
   h: number
   accent?: string
+  active?: boolean
+  onClick?: () => void
+  ariaLabel?: string
 }) {
   return (
     <rect
@@ -143,8 +187,23 @@ function CardBox({
       height={h}
       rx={12}
       fill="var(--surface-raised)"
-      stroke={accent ?? 'var(--border)'}
-      strokeWidth={accent ? 1.8 : 1.3}
+      stroke={active ? 'var(--accent)' : (accent ?? 'var(--border)')}
+      strokeWidth={active ? 2.4 : accent ? 1.8 : 1.3}
+      className={onClick ? motionStyles.clickable : undefined}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onClick()
+              }
+            }
+          : undefined
+      }
     />
   )
 }
@@ -167,7 +226,7 @@ function ReversibleArrow({
 }) {
   const mid = (x1 + x2) / 2
   const fwdWidth = forwardBias > 0 ? 3 : 2
-  const revOpacity = forwardBias > 0.4 ? 0.35 : 0.9
+  const revOpacity = Math.max(0.25, 0.9 - Math.max(0, forwardBias) * 0.65)
   return (
     <g>
       <line x1={x1} y1={y - 4} x2={x2 - 8} y2={y - 4} stroke="var(--fwd)" strokeWidth={fwdWidth} strokeLinecap="round" />
@@ -233,100 +292,125 @@ function ForwardArrow({
   )
 }
 
-function Step0ThreeRoutes({ reveal }: { reveal: number }) {
-  const rows = [
-    {
-      y: 52,
-      title: '1. Carboxylic acid (reversible)',
-      left: "HO–C(=O)R'",
-      arrowType: 'rev' as const,
-      cond: 'H⁺ (conc. H₂SO₄)',
-      byproduct: 'H₂O',
-      accent: 'var(--accent)',
-    },
-    {
-      y: 184,
-      title: '2. Acid anhydride (reversible)',
-      left: "R'CO–O–COR'",
-      arrowType: 'rev' as const,
-      cond: 'H⁺ (conc. H₂SO₄)',
-      byproduct: "R'COOH",
-      accent: 'var(--orbital-neg)',
-    },
-    {
-      y: 316,
-      title: '3. Acid chloride (base-assisted)',
-      left: "Cl–C(=O)R'",
-      arrowType: 'fwd' as const,
-      cond: 'Pyridine',
-      byproduct: 'HCl',
-      accent: 'var(--fwd)',
-    },
+function Step0ThreeRoutes({
+  play,
+  cycle,
+  reducedMotion,
+  selectedRoute,
+  onSelectRoute,
+}: {
+  play: number
+  cycle: number
+  reducedMotion: boolean
+  selectedRoute: number | null
+  onSelectRoute: (idx: number) => void
+}) {
+  const routeVisuals = [
+    { y: 52, left: "HO–C(=O)R'", accent: 'var(--accent)' },
+    { y: 184, left: "R'CO–O–COR'", accent: 'var(--orbital-neg)' },
+    { y: 316, left: "Cl–C(=O)R'", accent: 'var(--fwd)' },
   ]
+  const activeRoute = selectedRoute ?? 0
+  const pulse = reducedMotion ? 0 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
 
   return (
-    <g opacity={reveal}>
+    <g>
       <Header>All three acylating routes cleave the O–H bond</Header>
 
-      {rows.map((row) => (
-        <g key={row.title}>
-          <CardBox x={14} y={row.y} w={552} h={116} accent={row.accent} />
-          <text x={30} y={row.y + 26} fontSize={15} fontWeight={700} fontFamily={FONT} fill={row.accent}>
-            {row.title}
-          </text>
+      {ESTERIFICATION_ROUTES.map((route, idx) => {
+        const vis = routeVisuals[idx]
+        const cardProg = smooth01(segmentProgress(play, idx * 0.16, idx * 0.16 + 0.55))
+        const prodOpacity = lerp(0.35, 1, smooth01(segmentProgress(play, idx * 0.16 + 0.25, idx * 0.16 + 0.65)))
+        const isSelected = selectedRoute === idx
+        const cardOpacity = selectedRoute === null || isSelected ? cardProg : cardProg * 0.45
 
-          {/* Substrate with highlighted O-H cleavage */}
-          <text x={24} y={row.y + 72} fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
-            Ar/R–
-          </text>
-          <text x={72} y={row.y + 72} fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
-            O
-          </text>
-          <line x1={87} y1={row.y + 66} x2={106} y2={row.y + 66} stroke="var(--fg)" strokeWidth={2} />
-          <line
-            x1={93}
-            y1={row.y + 77}
-            x2={101}
-            y2={row.y + 55}
-            stroke="var(--rev)"
-            strokeWidth={2.4}
-            strokeDasharray="3 2"
-          />
-          <text x={110} y={row.y + 72} fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
-            H
-          </text>
+        // Acyl nucleophilic attack trajectory along quadratic Bezier from O to C(=O)
+        const attackT = reducedMotion ? 1 : (cycle + idx * 0.2) % 1
+        const attackDot = quadPoint(
+          { x: 78, y: vis.y + 62 },
+          { x: 136, y: vis.y + 26 },
+          { x: 192, y: vis.y + 58 },
+          attackT,
+        )
+        const showSlash = cardProg > 0.3
 
-          <text x={134} y={row.y + 72} textAnchor="middle" fontSize={16} fontFamily={FONT} fill="var(--fg-muted)">
-            +
-          </text>
+        return (
+          <g key={route.id} opacity={cardOpacity}>
+            <CardBox
+              x={14}
+              y={vis.y}
+              w={552}
+              h={116}
+              accent={vis.accent}
+              active={isSelected}
+              onClick={() => onSelectRoute(idx)}
+              ariaLabel={`Inspect ${route.title} acylation route`}
+            />
+            <text x={30} y={vis.y + 26} fontSize={15} fontWeight={700} fontFamily={FONT} fill={vis.accent}>
+              {`${idx + 1}. ${route.title} (${route.reversible ? 'reversible' : 'base-assisted'})`}
+            </text>
 
-          {/* Acylating partner */}
-          <text x={198} y={row.y + 72} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--accent)">
-            {row.left}
-          </text>
+            {/* Substrate with highlighted O-H cleavage */}
+            <text x={24} y={vis.y + 72} fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
+              Ar/R–
+            </text>
+            <text x={72} y={vis.y + 72} fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
+              O
+            </text>
+            <line x1={87} y1={vis.y + 66} x2={106} y2={vis.y + 66} stroke="var(--fg)" strokeWidth={2} />
+            {showSlash && (
+              <line
+                x1={93}
+                y1={vis.y + 77}
+                x2={101}
+                y2={vis.y + 55}
+                stroke="var(--rev)"
+                strokeWidth={2.4 + pulse * 0.5}
+                strokeDasharray="3 2"
+              />
+            )}
+            <text x={110} y={vis.y + 72} fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
+              H
+            </text>
 
-          {/* Reaction arrow */}
-          {row.arrowType === 'rev' ? (
-            <ReversibleArrow x1={258} x2={334} y={row.y + 66} above={row.cond} />
-          ) : (
-            <ForwardArrow x1={258} x2={334} y={row.y + 66} above={row.cond} />
-          )}
+            <text x={134} y={vis.y + 72} textAnchor="middle" fontSize={16} fontFamily={FONT} fill="var(--fg-muted)">
+              +
+            </text>
 
-          {/* Ester product + byproduct */}
-          <text x={346} y={row.y + 72} fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
-            Ar/R–
-          </text>
-          <text x={394} y={row.y + 72} fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
-            O
-          </text>
-          <text x={408} y={row.y + 72} fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
-            –COR&apos;
-          </text>
-          <text x={474} y={row.y + 72} fontSize={16} fontFamily={FONT} fill="var(--fg-muted)">
-            + {row.byproduct}
-          </text>
-        </g>
-      ))}
+            {/* Acylating partner */}
+            <text x={198} y={vis.y + 72} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--accent)">
+              {vis.left}
+            </text>
+
+            {!reducedMotion && idx === activeRoute && (
+              <circle cx={attackDot.x} cy={attackDot.y} r={3.6} fill="var(--e-arrow)" opacity={0.85} />
+            )}
+
+            {/* Reaction arrow */}
+            {route.reversible ? (
+              <ReversibleArrow x1={258} x2={334} y={vis.y + 66} above={route.catalystOrBase} />
+            ) : (
+              <ForwardArrow x1={258} x2={334} y={vis.y + 66} above={route.catalystOrBase} />
+            )}
+
+            {/* Ester product + byproduct */}
+            <g opacity={prodOpacity}>
+              <text x={346} y={vis.y + 72} fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
+                Ar/R–
+              </text>
+              <text x={394} y={vis.y + 72} fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--atom-o)">
+                O
+              </text>
+              <text x={408} y={vis.y + 72} fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
+                –COR&apos;
+              </text>
+              <text x={474} y={vis.y + 72} fontSize={16} fontFamily={FONT} fill="var(--fg-muted)">
+                + {route.byproduct}
+              </text>
+            </g>
+          </g>
+        )
+      })}
 
       <text x={W / 2} y={456} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
         Alcohol or phenol oxygen stays in the ester;
@@ -338,9 +422,27 @@ function Step0ThreeRoutes({ reveal }: { reveal: number }) {
   )
 }
 
-function Step1WaterRemoval({ reveal }: { reveal: number }) {
+function Step1WaterRemoval({
+  play,
+  cycle,
+  reducedMotion,
+  focusSide,
+  onSelectSide,
+}: {
+  play: number
+  cycle: number
+  reducedMotion: boolean
+  focusSide: 'both' | 'retained' | 'removed'
+  onSelectSide: (side: 'both' | 'retained' | 'removed') => void
+}) {
+  const shiftTween = useTween({ bias: smooth01(play) * 0.85 }, reducedMotion, 0.7)
+  const lift1 = reducedMotion ? 0 : (cycle * 22) % 22
+  const lift2 = reducedMotion ? 0 : ((cycle + 0.5) * 22) % 22
+  const leftOpacity = focusSide === 'removed' ? 0.45 : 1
+  const rightOpacity = focusSide === 'retained' ? 0.45 : 1
+
   return (
-    <g opacity={reveal}>
+    <g>
       <Header>Removing H₂O shifts acid-catalysed esterification right</Header>
 
       {/* Balanced reaction banner */}
@@ -348,51 +450,86 @@ function Step1WaterRemoval({ reveal }: { reveal: number }) {
       <text x={228} y={84} textAnchor="end" fontSize={17} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
         Ar/R–OH + R&apos;–COOH
       </text>
-      <ReversibleArrow x1={238} x2={322} y={78} above="conc. H₂SO₄" />
+      <ReversibleArrow x1={238} x2={322} y={78} above="conc. H₂SO₄" forwardBias={shiftTween.bias * 0.6} />
       <text x={332} y={84} textAnchor="start" fontSize={17} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
         Ar/R–OCOR&apos; + H₂O
       </text>
 
       {/* Left flask: Water retained -> reversible back-hydrolysis */}
-      <CardBox x={14} y={124} w={268} h={310} accent="var(--rev)" />
-      <text x={148} y={150} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--rev)">
-        H₂O stays in flask
-      </text>
-      <CleanReactionFlask x={148} y={252} width={136} height={116} level={0.62} />
-      <text x={148} y={286} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
-        H₂O + Ester
-      </text>
-      <ReversibleArrow x1={98} x2={198} y={346} above="Hydrolysis back" />
-      <text x={148} y={394} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg)">
-        H₂O attacks ester back
-      </text>
-      <text x={148} y={418} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--rev)">
-        Equilibrium stalls midway
-      </text>
+      <g opacity={leftOpacity}>
+        <CardBox
+          x={14}
+          y={124}
+          w={268}
+          h={310}
+          accent="var(--rev)"
+          active={focusSide === 'retained'}
+          onClick={() => onSelectSide(focusSide === 'retained' ? 'both' : 'retained')}
+          ariaLabel="Focus flask where H2O stays"
+        />
+        <text x={148} y={150} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--rev)">
+          H₂O stays in flask
+        </text>
+        <CleanReactionFlask x={148} y={252} width={136} height={116} level={0.62} />
+        <text x={148} y={286} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+          H₂O + Ester
+        </text>
+        <ReversibleArrow x1={98} x2={198} y={346} above="Hydrolysis back" />
+        <text x={148} y={394} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg)">
+          H₂O attacks ester back
+        </text>
+        <text x={148} y={418} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--rev)">
+          Equilibrium stalls midway
+        </text>
+      </g>
 
       {/* Right flask: Water removed continuously -> Le Chatelier shift right */}
-      <CardBox x={298} y={124} w={268} h={310} accent="var(--fwd)" />
-      <text x={432} y={150} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fwd)">
-        H₂O removed continuously
-      </text>
-      <CleanReactionFlask x={432} y={252} width={136} height={116} level={0.58} />
-      <text x={432} y={286} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fwd)">
-        Ester builds up
-      </text>
-      {/* Upward vapour removal arrow */}
-      <line x1={432} y1={190} x2={432} y2={168} stroke="var(--accent)" strokeWidth={2.6} strokeLinecap="round" />
-      <polygon points="432,162 426,172 438,172" fill="var(--accent)" />
-      <text x={452} y={182} textAnchor="start" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
-        H₂O ↑ out
-      </text>
+      <g opacity={rightOpacity}>
+        <CardBox
+          x={298}
+          y={124}
+          w={268}
+          h={310}
+          accent="var(--fwd)"
+          active={focusSide === 'removed'}
+          onClick={() => onSelectSide(focusSide === 'removed' ? 'both' : 'removed')}
+          ariaLabel="Focus flask where H2O is removed"
+        />
+        <text x={432} y={150} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fwd)">
+          H₂O removed continuously
+        </text>
+        <CleanReactionFlask
+          x={432}
+          y={252}
+          width={136}
+          height={116}
+          level={0.58}
+          bubblePhase={reducedMotion ? undefined : cycle}
+        />
+        <text x={432} y={286} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fwd)">
+          Ester builds up
+        </text>
+        {/* Upward vapour removal arrow + drifting steam droplets */}
+        {!reducedMotion && (
+          <g>
+            <circle cx={424} cy={190 - lift1} r={3} fill="var(--bubble-fill)" stroke="var(--accent)" strokeWidth={1.1} opacity={1 - lift1 / 24} />
+            <circle cx={440} cy={190 - lift2} r={2.6} fill="var(--bubble-fill)" stroke="var(--accent)" strokeWidth={1.1} opacity={1 - lift2 / 24} />
+          </g>
+        )}
+        <line x1={432} y1={190} x2={432} y2={168} stroke="var(--accent)" strokeWidth={2.6} strokeLinecap="round" />
+        <polygon points="432,162 426,172 438,172" fill="var(--accent)" />
+        <text x={452} y={182} textAnchor="start" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
+          H₂O ↑ out
+        </text>
 
-      <ReversibleArrow x1={382} x2={482} y={346} forwardBias={0.8} above="Shifted right" />
-      <text x={432} y={394} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg)">
-        Reverse hydrolysis blocked
-      </text>
-      <text x={432} y={418} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fwd)">
-        High ester yield
-      </text>
+        <ReversibleArrow x1={382} x2={482} y={346} forwardBias={shiftTween.bias} above="Shifted right" />
+        <text x={432} y={394} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg)">
+          Reverse hydrolysis blocked
+        </text>
+        <text x={432} y={418} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fwd)">
+          High ester yield
+        </text>
+      </g>
 
       <text x={W / 2} y={456} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
         Le Chatelier principle: removing H₂O as it forms
@@ -406,7 +543,6 @@ function Step1WaterRemoval({ reveal }: { reveal: number }) {
 
 function PyridineRing({ cx, cy, r = 34 }: { cx: number; cy: number; r?: number }) {
   const verts = Array.from({ length: 6 }, (_, k) => ringVertex(cx, cy, r, k))
-  // Nitrogen sits at vertex 3 (bottom)
   const doublePairs: [number, number][] = [
     [0, 1],
     [2, 3],
@@ -416,7 +552,6 @@ function PyridineRing({ cx, cy, r = 34 }: { cx: number; cy: number; r?: number }
     <g>
       {verts.map((p, i) => {
         const q = verts[(i + 1) % 6]
-        // Shorten edges meeting N at vertex 3
         const shrinkA = i === 3 ? 0.24 : 0
         const shrinkB = (i + 1) % 6 === 3 ? 0.24 : 0
         const x1 = p.x + (q.x - p.x) * shrinkA
@@ -471,9 +606,23 @@ function PyridineRing({ cx, cy, r = 34 }: { cx: number; cy: number; r?: number }
   )
 }
 
-function Step2Pyridine({ reveal }: { reveal: number }) {
+function Step2Pyridine({
+  play,
+  cycle,
+  reducedMotion,
+}: {
+  play: number
+  cycle: number
+  reducedMotion: boolean
+}) {
+  const arrow1P = smooth01(segmentProgress(play, 0.1, 0.72))
+  const arrow2P = smooth01(segmentProgress(play, 0.35, 0.88))
+  const saltOpacity = lerp(0.3, 1, smooth01(segmentProgress(play, 0.5, 1)))
+  const electronPt = quadPoint({ x: 112, y: 358 }, { x: 170, y: 376 }, { x: 214, y: 326 }, arrow1P)
+  const pulse = reducedMotion ? 0 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+
   return (
-    <g opacity={reveal}>
+    <g>
       <Header>Pyridine neutralises HCl to drive esterification right</Header>
 
       {/* Top main reaction */}
@@ -485,7 +634,7 @@ function Step2Pyridine({ reveal }: { reveal: number }) {
         R/Ar–OH + R&apos;–COCl
       </text>
       <ForwardArrow x1={244} x2={326} y={114} above="Pyridine" />
-      <text x={338} y={120} textAnchor="start" fontSize={18} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
+      <text x={338} y={120} textAnchor="start" fontSize={18} fontWeight={600} fontFamily={FONT} fill="var(--fg)" opacity={saltOpacity}>
         R/Ar–OCOR&apos; + HCl
       </text>
       <text x={290} y={160} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg-muted)">
@@ -514,21 +663,26 @@ function Step2Pyridine({ reveal }: { reveal: number }) {
         Acid byproduct
       </text>
 
-      <CurvedArrow from={{ x: 112, y: 358 }} to={{ x: 214, y: 326 }} bend={0.45} gap={2} headSize={9} />
-      <CurvedArrow from={{ x: 236, y: 311 }} to={{ x: 252, y: 306 }} bend={-0.55} gap={2} headSize={8} />
+      <CurvedArrow from={{ x: 112, y: 358 }} to={{ x: 214, y: 326 }} bend={0.45} gap={2} headSize={9} progress={arrow1P} />
+      <CurvedArrow from={{ x: 236, y: 311 }} to={{ x: 252, y: 306 }} bend={-0.55} gap={2} headSize={8} progress={arrow2P} />
+      {!reducedMotion && arrow1P > 0.05 && arrow1P < 0.96 && (
+        <circle cx={electronPt.x} cy={electronPt.y} r={4 + pulse} fill="var(--atom-n)" opacity={0.85} />
+      )}
 
       <ForwardArrow x1={276} x2={344} y={316} above="Neutralises" />
 
-      <CardBox x={358} y={258} w={194} h={110} accent="var(--fwd)" />
-      <text x={455} y={300} textAnchor="middle" fontSize={17} fontWeight={700} fontFamily={FONT} fill="var(--fwd)">
-        C₅H₅NH⁺ Cl⁻
-      </text>
-      <text x={455} y={330} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg)">
-        Pyridinium chloride
-      </text>
-      <text x={455} y={352} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg-muted)">
-        (HCl removed as salt)
-      </text>
+      <g opacity={saltOpacity}>
+        <CardBox x={358} y={258} w={194} h={110} accent="var(--fwd)" />
+        <text x={455} y={300} textAnchor="middle" fontSize={17} fontWeight={700} fontFamily={FONT} fill="var(--fwd)">
+          C₅H₅NH⁺ Cl⁻
+        </text>
+        <text x={455} y={330} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg)">
+          Pyridinium chloride
+        </text>
+        <text x={455} y={352} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg-muted)">
+          (HCl removed as salt)
+        </text>
+      </g>
 
       <text x={W / 2} y={456} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
         Neutralising HCl continuously as it forms
@@ -545,11 +699,13 @@ function SalicylicOrAspirinRing({
   cy,
   r = 38,
   acetylated,
+  pulse = 0,
 }: {
   cx: number
   cy: number
   r?: number
   acetylated: boolean
+  pulse?: number
 }) {
   const verts = Array.from({ length: 6 }, (_, k) => ringVertex(cx, cy, r, k))
   const c1 = verts[0]
@@ -596,7 +752,7 @@ function SalicylicOrAspirinRing({
             rx={6}
             fill="var(--accent-soft)"
             stroke="var(--accent)"
-            strokeWidth={1.3}
+            strokeWidth={1.3 + pulse * 0.7}
           />
           <text
             x={c2Out.x + 43}
@@ -613,7 +769,7 @@ function SalicylicOrAspirinRing({
         </g>
       ) : (
         <g>
-          <circle cx={c2Out.x + 16} cy={c2Out.y - 2} r={14} fill="var(--highlight)" />
+          <circle cx={c2Out.x + 16} cy={c2Out.y - 2} r={14 + pulse * 2} fill="var(--highlight)" />
           <text
             x={c2Out.x + 16}
             y={c2Out.y - 2}
@@ -632,9 +788,32 @@ function SalicylicOrAspirinRing({
   )
 }
 
-function Step3Aspirin({ reveal }: { reveal: number }) {
+function Step3Aspirin({
+  play,
+  cycle,
+  reducedMotion,
+  selectedProp,
+  onSelectProp,
+}: {
+  play: number
+  cycle: number
+  reducedMotion: boolean
+  selectedProp: number | null
+  onSelectProp: (idx: number) => void
+}) {
+  const pulse = reducedMotion ? 0 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const attackP = smooth01(segmentProgress(play, 0.12, 0.78))
+  const productOpacity = lerp(0.35, 1, smooth01(segmentProgress(play, 0.45, 0.98)))
+  const acylPacket = quadPoint({ x: 168, y: 165 }, { x: 210, y: 132 }, { x: 246, y: 174 }, attackP)
+
+  const badges = [
+    { x: 28, w: 174, cx: 115, label: 'Analgesic (pain relief)' },
+    { x: 212, w: 160, cx: 292, label: 'Anti-inflammatory' },
+    { x: 382, w: 170, cx: 467, label: 'Antipyretic (fever)' },
+  ]
+
   return (
-    <g opacity={reveal}>
+    <g>
       <Header>Acetylation of salicylic acid produces Aspirin</Header>
 
       <CardBox x={14} y={46} w={552} h={286} />
@@ -642,9 +821,13 @@ function Step3Aspirin({ reveal }: { reveal: number }) {
       <text x={106} y={84} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fg-muted)">
         –COOH untouched
       </text>
-      <SalicylicOrAspirinRing cx={98} cy={196} r={38} acetylated={false} />
+      <SalicylicOrAspirinRing cx={98} cy={196} r={38} acetylated={false} pulse={pulse} />
+      <CurvedArrow from={{ x: 168, y: 156 }} to={{ x: 242, y: 172 }} bend={-0.38} gap={2} headSize={9} progress={attackP} />
+      {!reducedMotion && attackP > 0.05 && attackP < 0.96 && (
+        <circle cx={acylPacket.x} cy={acylPacket.y} r={4 + pulse} fill="var(--e-arrow)" opacity={0.85} />
+      )}
       <text x={108} y={266} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
-        Salicylic acid
+        {ASPIRIN_REACTION.substrate.split(' (')[0]}
       </text>
       <text x={108} y={288} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg-muted)">
         2-Hydroxybenzoic acid
@@ -657,7 +840,7 @@ function Step3Aspirin({ reveal }: { reveal: number }) {
       {/* Acetic anhydride */}
       <rect x={198} y={176} width={96} height={38} rx={8} fill="var(--surface)" stroke="var(--accent)" strokeWidth={1.4} />
       <text x={246} y={200} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
-        (CH₃CO)₂O
+        {ASPIRIN_REACTION.reagent}
       </text>
       <text x={246} y={236} textAnchor="middle" fontSize={15} fontFamily={FONT} fill="var(--fg-muted)">
         Acetic anhydride
@@ -665,31 +848,63 @@ function Step3Aspirin({ reveal }: { reveal: number }) {
 
       <ForwardArrow x1={302} x2={352} y={196} above={ASPIRIN_REACTION.catalyst} />
 
-      <SalicylicOrAspirinRing cx={408} cy={196} r={38} acetylated />
-      <text x={432} y={266} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
-        Acetylsalicylic acid (Aspirin)
-      </text>
-      <text x={432} y={292} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
-        +  {ASPIRIN_REACTION.byproduct}  (Acetic acid)
-      </text>
+      <g opacity={productOpacity}>
+        <SalicylicOrAspirinRing cx={408} cy={196} r={38} acetylated pulse={pulse} />
+        <text x={432} y={266} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
+          {ASPIRIN_REACTION.product}
+        </text>
+        <text x={432} y={292} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
+          +  {ASPIRIN_REACTION.byproduct}  (Acetic acid)
+        </text>
+      </g>
 
       {/* Medicinal properties strip (NCERT p. 208 sidebar) */}
       <CardBox x={14} y={348} w={552} h={92} accent="var(--fwd)" />
       <text x={290} y={376} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fwd)">
         Why aspirin is used in medicine (NCERT 7.4.4)
       </text>
-      <rect x={28} y={392} width={174} height={32} rx={8} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
-      <text x={115} y={408} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
-        Analgesic (pain relief)
-      </text>
-      <rect x={212} y={392} width={160} height={32} rx={8} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
-      <text x={292} y={408} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
-        Anti-inflammatory
-      </text>
-      <rect x={382} y={392} width={170} height={32} rx={8} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.1} />
-      <text x={467} y={408} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
-        Antipyretic (fever)
-      </text>
+      {badges.map((b, idx) => {
+        const isHighlighted = selectedProp === idx
+        return (
+          <g
+            key={b.label}
+            className={motionStyles.clickable}
+            role="button"
+            tabIndex={0}
+            aria-label={`Highlight ${b.label}`}
+            onClick={() => onSelectProp(idx)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onSelectProp(idx)
+              }
+            }}
+          >
+            <rect
+              x={b.x}
+              y={392}
+              width={b.w}
+              height={32}
+              rx={8}
+              fill={isHighlighted ? 'var(--accent-soft)' : 'var(--surface)'}
+              stroke={isHighlighted ? 'var(--accent)' : 'var(--border)'}
+              strokeWidth={isHighlighted ? 1.8 : 1.1}
+            />
+            <text
+              x={b.cx}
+              y={408}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={15}
+              fontWeight={600}
+              fontFamily={FONT}
+              fill={isHighlighted ? 'var(--accent)' : 'var(--fg)'}
+            >
+              {b.label}
+            </text>
+          </g>
+        )
+      })}
 
       <text x={W / 2} y={456} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
         Only phenolic –OH is acetylated to –OCOCH₃;
@@ -703,19 +918,88 @@ function Step3Aspirin({ reveal }: { reveal: number }) {
 
 export function EsterificationAcetylation({ step, reducedMotion }: EsterificationAcetylationProps) {
   const index = Math.min(Math.max(Math.trunc(step), 0), ESTERIFICATION_STEP_COUNT - 1)
-  const reveal = useReveal(index, reducedMotion, 0.55)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
+  const [replay, setReplay] = useState<{ step: number; tick: number }>({ step: -1, tick: 0 })
+  const [routeState, setRouteState] = useState<{ step: number; idx: number | null }>({ step: -1, idx: null })
+  const [flaskState, setFlaskState] = useState<{ step: number; side: 'both' | 'retained' | 'removed' }>({
+    step: -1,
+    side: 'both',
+  })
+  const [propState, setPropState] = useState<{ step: number; idx: number | null }>({ step: -1, idx: null })
+
+  const selectedRoute = routeState.step === index ? routeState.idx : null
+  const flaskSide = flaskState.step === index ? flaskState.side : 'both'
+  const selectedProp = propState.step === index ? propState.idx : null
+
+  const playTick = replay.step === index ? replay.tick : 0
+  const play = useProgressPlay(`${index}-${playTick}`, reducedMotion, 1.15)
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 2.8, 0.35)
+
+  const handleReplay = () => {
+    setReplay((prev) => ({ step: index, tick: prev.step === index ? prev.tick + 1 : 1 }))
+  }
 
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label={`Esterification and acetylation, step ${index + 1} of ${ESTERIFICATION_STEP_COUNT}`}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
-    >
-      {index === 0 && <Step0ThreeRoutes reveal={reveal} />}
-      {index === 1 && <Step1WaterRemoval reveal={reveal} />}
-      {index === 2 && <Step2Pyridine reveal={reveal} />}
-      {index === 3 && <Step3Aspirin reveal={reveal} />}
-    </svg>
+    <div ref={rootRef} className={motionStyles.scrollyWrap}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Esterification and acetylation, step ${index + 1} of ${ESTERIFICATION_STEP_COUNT}`}
+        data-step={index}
+        className={motionStyles.scrollySvg}
+      >
+        {index === 0 && (
+          <Step0ThreeRoutes
+            play={play}
+            cycle={cycle}
+            reducedMotion={reducedMotion}
+            selectedRoute={selectedRoute}
+            onSelectRoute={(idx) =>
+              setRouteState({ step: index, idx: selectedRoute === idx ? null : idx })
+            }
+          />
+        )}
+        {index === 1 && (
+          <Step1WaterRemoval
+            play={play}
+            cycle={cycle}
+            reducedMotion={reducedMotion}
+            focusSide={flaskSide}
+            onSelectSide={(side) => setFlaskState({ step: index, side })}
+          />
+        )}
+        {index === 2 && <Step2Pyridine play={play} cycle={cycle} reducedMotion={reducedMotion} />}
+        {index === 3 && (
+          <Step3Aspirin
+            play={play}
+            cycle={cycle}
+            reducedMotion={reducedMotion}
+            selectedProp={selectedProp}
+            onSelectProp={(idx) =>
+              setPropState({ step: index, idx: selectedProp === idx ? null : idx })
+            }
+          />
+        )}
+      </svg>
+
+      <div className={motionStyles.scrollyToolbar}>
+        <p className={motionStyles.scrollyHint}>
+          {index === 0
+            ? 'Click any acylating route card to trace its O–H attack.'
+            : index === 1
+              ? 'Click either flask to compare Le Chatelier shifts.'
+              : index === 2
+                ? 'Watch pyridine trap HCl as pyridinium chloride.'
+                : 'Click a medicine property badge or replay the acetyl transfer.'}
+        </p>
+        <div className={motionStyles.scrollyBtnGroup}>
+          <button type="button" className={motionStyles.scrollyBtn} onClick={handleReplay}>
+            Replay step
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }

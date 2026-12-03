@@ -1,10 +1,20 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Segmented, Slider } from '@/components/controls'
+import { useMemo, useRef, useState } from 'react'
+import { Button, Segmented, Slider } from '@/components/controls'
 import { SkeletalFormula, StructuralFormula } from '@/components/organic'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
 import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
 import {
   COMMERCIAL_BPS,
   FERMENTATION_LIMITS,
@@ -19,6 +29,7 @@ import {
   type MethanolCatalyst,
 } from '@/lib/chem/c12-u7-s10-alcohols'
 import { parseSmiles } from '@/lib/chem/molecule-parse'
+import { SMath } from '@/lib/stable-math'
 import styles from './commercial-alcohols-lab.module.css'
 
 type LabMode = 'methanol' | 'fermentation' | 'properties'
@@ -64,17 +75,38 @@ const PELLET_COORDS = [
   [267, 192], [297, 192], [327, 192], [357, 192], [387, 192],
 ] as const
 
+const FERM_BUBBLES = [
+  { x: 76, offset: 0.0, r: 4.5 },
+  { x: 102, offset: 0.28, r: 5.5 },
+  { x: 126, offset: 0.56, r: 4.2 },
+  { x: 146, offset: 0.81, r: 5 },
+] as const
+
 function MethanolReactorStage({
   catalyst,
   pressureAtm,
   temperatureK,
+  play,
+  cycle,
+  animateFlow,
+  reducedMotion,
 }: {
   catalyst: MethanolCatalyst
   pressureAtm: number
   temperatureK: number
+  play: number
+  cycle: number
+  animateFlow: boolean
+  reducedMotion: boolean
 }) {
   const res = evaluateMethanolReactor({ catalyst, pressureAtm, temperatureK })
   const meGraph = useMemo(() => parseSmiles('CO'), [])
+
+  const tweened = useTween(
+    { conv: res.conversionPercent, p: pressureAtm, t: temperatureK },
+    reducedMotion,
+    0.55,
+  )
 
   // Pressure meter x-mapping (50..350 atm -> x 36..170)
   const pTrackX = 36
@@ -82,16 +114,20 @@ function MethanolReactorStage({
   const pToX = (p: number) => pTrackX + ((p - 50) / 300) * pTrackW
   const pOptX0 = pToX(200)
   const pOptX1 = pToX(300)
-  const pCurrX = pToX(pressureAtm)
+  const pCurrX = pToX(tweened.p)
 
   // Temperature meter x-mapping (350..750 K -> x 36..170)
   const tToX = (t: number) => pTrackX + ((t - 350) / 400) * pTrackW
   const tOptX0 = tToX(573)
   const tOptX1 = tToX(673)
-  const tCurrX = tToX(temperatureK)
+  const tCurrX = tToX(tweened.t)
 
   const heatOpacity = 0.06 + ((temperatureK - 350) / 400) * 0.24
-  const fillH = Math.round((res.conversionPercent / 100) * 114)
+  const yieldScale = smooth01(segmentProgress(play, 0.12, 0.88))
+  const fillH = Math.round(((tweened.conv * yieldScale) / 100) * 114)
+  const hasFlow = res.conversionPercent > 0
+  const inDotX = lerp(192, 212, cycle)
+  const outDotX = lerp(440, 464, (cycle + 0.45) % 1)
 
   return (
     <svg
@@ -138,7 +174,17 @@ function MethanolReactorStage({
       </text>
 
       {/* Feed arrow */}
-      <line x1={190} y1={182} x2={214} y2={182} stroke="var(--accent)" strokeWidth={3} />
+      <line
+        x1={190}
+        y1={182}
+        x2={214}
+        y2={182}
+        stroke="var(--accent)"
+        strokeWidth={3}
+        strokeDasharray={animateFlow ? '5 3' : undefined}
+        className={animateFlow ? motionStyles.flowDash : undefined}
+      />
+      {animateFlow && <circle cx={inDotX} cy={182} r={3.5} fill="var(--accent)" />}
       <polygon points="222,182 210,175 210,189" fill="var(--accent)" />
 
       {/* Centre: High-pressure reactor */}
@@ -151,19 +197,25 @@ function MethanolReactorStage({
         {catalyst === 'zno-cr2o3' ? 'ZnO-Cr₂O₃ catalyst bed' : 'No catalyst present'}
       </text>
 
-      {PELLET_COORDS.map(([cx, cy], i) => (
-        <circle
-          key={i}
-          cx={cx}
-          cy={cy}
-          r={9}
-          fill={catalyst === 'zno-cr2o3' ? 'var(--ox)' : 'var(--surface-raised)'}
-          fillOpacity={catalyst === 'zno-cr2o3' ? 0.85 : 0.7}
-          stroke={catalyst === 'zno-cr2o3' ? 'var(--ox)' : 'var(--border)'}
-          strokeWidth={1.5}
-          strokeDasharray={catalyst === 'zno-cr2o3' ? undefined : '3 2'}
-        />
-      ))}
+      {PELLET_COORDS.map(([cx, cy], i) => {
+        const pulse =
+          catalyst === 'zno-cr2o3' && animateFlow
+            ? 0.14 * SMath.sin((cycle + i * 0.09) * Math.PI * 2)
+            : 0
+        return (
+          <circle
+            key={i}
+            cx={cx}
+            cy={cy}
+            r={9}
+            fill={catalyst === 'zno-cr2o3' ? 'var(--ox)' : 'var(--surface-raised)'}
+            fillOpacity={catalyst === 'zno-cr2o3' ? Math.min(1, Math.max(0.55, 0.82 + pulse)) : 0.7}
+            stroke={catalyst === 'zno-cr2o3' ? 'var(--ox)' : 'var(--border)'}
+            strokeWidth={1.5}
+            strokeDasharray={catalyst === 'zno-cr2o3' ? undefined : '3 2'}
+          />
+        )
+      })}
 
       <rect x={238} y={226} width={184} height={64} rx={10} fill="var(--surface)" stroke={res.isOptimal ? 'var(--success)' : 'var(--border)'} strokeWidth={1.6} />
       <text x={330} y={253} textAnchor="middle" fontSize={15} fontWeight={600} fill={res.isOptimal ? 'var(--success)' : 'var(--fg)'}>
@@ -174,7 +226,17 @@ function MethanolReactorStage({
       </text>
 
       {/* Outlet arrow */}
-      <line x1={438} y1={182} x2={466} y2={182} stroke="var(--liquid-edge)" strokeWidth={3} />
+      <line
+        x1={438}
+        y1={182}
+        x2={466}
+        y2={182}
+        stroke="var(--liquid-edge)"
+        strokeWidth={3}
+        strokeDasharray={animateFlow && hasFlow ? '5 3' : undefined}
+        className={animateFlow && hasFlow ? motionStyles.flowDash : undefined}
+      />
+      {animateFlow && hasFlow && <circle cx={outDotX} cy={182} r={3.5} fill="var(--liquid-edge)" />}
       <polygon points="474,182 462,175 462,189" fill="var(--liquid-edge)" />
 
       {/* Right: Receiver flask & conversion readout */}
@@ -207,22 +269,38 @@ function FermentationStage({
   invertasePresent,
   seal,
   batchProgress,
+  play,
+  cycle,
+  animateFlow,
+  reducedMotion,
 }: {
   feedstock: FermentationFeedstock
   invertasePresent: boolean
   seal: FermentationSeal
   batchProgress: number
+  play: number
+  cycle: number
+  animateFlow: boolean
+  reducedMotion: boolean
 }) {
   const res = evaluateFermentation({ feedstock, invertasePresent, seal, batchProgress })
   const ethanolGraph = useMemo(() => parseSmiles('CCO'), [])
   const acidGraph = useMemo(() => parseSmiles('CC(=O)O'), [])
   const isSour = seal === 'air-leak' && res.ethanoicAcidPercent > 0
 
+  const tweened = useTween(
+    { eth: res.ethanolPercent, acid: res.ethanoicAcidPercent },
+    reducedMotion,
+    0.55,
+  )
+  const gaugeScale = smooth01(segmentProgress(play, 0.12, 0.86))
+  const cascadeReveal = smooth01(segmentProgress(play, 0.2, 0.85))
+
   const barTop = 64
   const barBottom = 248
   const barH = barBottom - barTop
-  const ethanolH = Math.round((res.ethanolPercent / FERMENTATION_LIMITS.gaugeMaxPercent) * barH)
-  const acidH = Math.round((res.ethanoicAcidPercent / FERMENTATION_LIMITS.gaugeMaxPercent) * barH)
+  const ethanolH = Math.round(((tweened.eth * gaugeScale) / FERMENTATION_LIMITS.gaugeMaxPercent) * barH)
+  const acidH = Math.round(((tweened.acid * gaugeScale) / FERMENTATION_LIMITS.gaugeMaxPercent) * barH)
   const limitY = Math.round(barBottom - (FERMENTATION_LIMITS.zymaseInhibitionPercent / FERMENTATION_LIMITS.gaugeMaxPercent) * barH)
 
   const vatLiquidColor = !res.hexosesReady
@@ -230,6 +308,8 @@ function FermentationStage({
     : seal === 'air-leak' && res.ethanoicAcidPercent > 0
       ? 'var(--ox)'
       : 'var(--liquid)'
+
+  const o2Shift = animateFlow ? SMath.sin(cycle * Math.PI * 2) * 5 : 0
 
   return (
     <svg
@@ -281,8 +361,8 @@ function FermentationStage({
           <text x={140} y={138} textAnchor="end" fontSize={15} fontWeight={600} fill="var(--atom-o)">
             O₂
           </text>
-          <circle cx={151} cy={133} r={6.5} fill="var(--atom-o)" />
-          <circle cx={164} cy={133} r={6.5} fill="var(--atom-o)" />
+          <circle cx={151 + o2Shift} cy={133} r={6.5} fill="var(--atom-o)" />
+          <circle cx={164 + o2Shift} cy={133} r={6.5} fill="var(--atom-o)" />
         </g>
       )}
 
@@ -299,6 +379,28 @@ function FermentationStage({
         stroke="var(--liquid-edge)"
         strokeWidth={1.4}
       />
+
+      {/* Rising CO2 bubble stream when fermentation is active */}
+      {res.co2Rate > 0 &&
+        animateFlow &&
+        FERM_BUBBLES.map((b, i) => {
+          const p = (cycle + b.offset) % 1
+          const by = lerp(280, 182, p)
+          const bx = b.x + SMath.sin(p * Math.PI * 3 + i) * 3.5
+          return (
+            <circle
+              key={i}
+              cx={bx}
+              cy={by}
+              r={b.r}
+              fill="var(--bubble-fill)"
+              stroke="var(--accent)"
+              strokeWidth={1.1}
+              opacity={0.35 + 0.6 * (1 - p * 0.4)}
+            />
+          )
+        })}
+
       <text x={111} y={226} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
         {feedstock === 'sucrose' ? 'Sucrose vat' : 'Grape must'}
       </text>
@@ -333,66 +435,77 @@ function FermentationStage({
           : 'C₆H₁₂O₆ already ready'}
       </text>
 
-      <line x1={333} y1={110} x2={333} y2={134} stroke={res.hexosesReady ? 'var(--accent)' : 'var(--border)'} strokeWidth={2.5} />
+      <line
+        x1={333}
+        y1={110}
+        x2={333}
+        y2={134}
+        stroke={res.hexosesReady ? 'var(--accent)' : 'var(--border)'}
+        strokeWidth={2.5}
+        strokeDasharray={animateFlow && res.hexosesReady ? '5 3' : undefined}
+        className={animateFlow && res.hexosesReady ? motionStyles.flowDash : undefined}
+      />
       <polygon points="333,142 326,130 340,130" fill={res.hexosesReady ? 'var(--accent)' : 'var(--border)'} />
 
-      <rect
-        x={232}
-        y={144}
-        width={202}
-        height={84}
-        rx={10}
-        fill={res.zymaseInhibited ? 'var(--caution-soft)' : 'var(--surface)'}
-        stroke={
-          res.zymaseInhibited
-            ? 'var(--caution)'
+      <g opacity={0.35 + 0.65 * cascadeReveal}>
+        <rect
+          x={232}
+          y={144}
+          width={202}
+          height={84}
+          rx={10}
+          fill={res.zymaseInhibited ? 'var(--caution-soft)' : 'var(--surface)'}
+          stroke={
+            res.zymaseInhibited
+              ? 'var(--caution)'
+              : !res.hexosesReady
+                ? 'var(--border)'
+                : seal === 'air-leak'
+                  ? 'var(--ox)'
+                  : 'var(--success)'
+          }
+          strokeWidth={1.8}
+        />
+        <text x={333} y={172} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg)">
+          Step 2: Zymase (yeast)
+        </text>
+        <text
+          x={333}
+          y={198}
+          textAnchor="middle"
+          fontSize={15}
+          fontWeight={600}
+          fill={
+            res.zymaseInhibited
+              ? 'var(--caution)'
+              : !res.hexosesReady
+                ? 'var(--fg-muted)'
+                : seal === 'air-leak'
+                  ? 'var(--ox)'
+                  : 'var(--success)'
+          }
+        >
+          {res.zymaseInhibited
+            ? 'Inhibited (>14%)'
             : !res.hexosesReady
-              ? 'var(--border)'
+              ? 'Cannot act on sucrose'
               : seal === 'air-leak'
-                ? 'var(--ox)'
-                : 'var(--success)'
-        }
-        strokeWidth={1.8}
-      />
-      <text x={333} y={172} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg)">
-        Step 2: Zymase (yeast)
-      </text>
-      <text
-        x={333}
-        y={198}
-        textAnchor="middle"
-        fontSize={15}
-        fontWeight={600}
-        fill={
-          res.zymaseInhibited
-            ? 'var(--caution)'
-            : !res.hexosesReady
-              ? 'var(--fg-muted)'
-              : seal === 'air-leak'
-                ? 'var(--ox)'
-                : 'var(--success)'
-        }
-      >
-        {res.zymaseInhibited
-          ? 'Inhibited (>14%)'
-          : !res.hexosesReady
-            ? 'Cannot act on sucrose'
-            : seal === 'air-leak'
-              ? 'O₂ oxidises product'
-              : 'C₆H₁₂O₆ → 2 C₂H₅OH'}
-      </text>
+                ? 'O₂ oxidises product'
+                : 'C₆H₁₂O₆ → 2 C₂H₅OH'}
+        </text>
 
-      {/* Product molecule / outcome box */}
-      <rect x={232} y={244} width={202} height={80} rx={10} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.5} />
-      <g transform="translate(278, 284)">
-        <SkeletalFormula graph={isSour ? acidGraph : ethanolGraph} scale={isSour ? 38 : 42} />
+        {/* Product molecule / outcome box */}
+        <rect x={232} y={244} width={202} height={80} rx={10} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.5} />
+        <g transform="translate(278, 284)">
+          <SkeletalFormula graph={isSour ? acidGraph : ethanolGraph} scale={isSour ? 38 : 42} />
+        </g>
+        <text x={372} y={278} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg)">
+          {isSour ? 'CH₃COOH' : 'C₂H₅OH'}
+        </text>
+        <text x={372} y={302} textAnchor="middle" fontSize={15} fill="var(--fg-muted)">
+          {isSour ? 'acidic' : 'b.p. 351 K'}
+        </text>
       </g>
-      <text x={372} y={278} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg)">
-        {isSour ? 'CH₃COOH' : 'C₂H₅OH'}
-      </text>
-      <text x={372} y={302} textAnchor="middle" fontSize={15} fill="var(--fg-muted)">
-        {isSour ? 'acidic' : 'b.p. 351 K'}
-      </text>
 
       {/* Right: Alcohol % gauge */}
       <rect x={460} y={22} width={164} height={316} rx={12} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.5} />
@@ -449,11 +562,19 @@ function DenaturationAndPropertiesStage({
   ethanolRoute,
   hasCopperSulphate,
   hasPyridine,
+  play,
+  cycle,
+  animateFlow,
+  reducedMotion,
 }: {
   alcohol: CommercialAlcoholChoice
   ethanolRoute: EthanolRoute
   hasCopperSulphate: boolean
   hasPyridine: boolean
+  play: number
+  cycle: number
+  animateFlow: boolean
+  reducedMotion: boolean
 }) {
   const res = evaluateDenaturationAndProperties({
     alcohol,
@@ -466,11 +587,21 @@ function DenaturationAndPropertiesStage({
 
   // Boiling point thermometer scale: 290 K..370 K mapped to y=268..74
   const yOfBp = (bpK: number) => Math.round(268 - ((bpK - 290) / (370 - 290)) * 184)
-  const yMe = yOfBp(COMMERCIAL_BPS.methanolK)
-  const yEt = yOfBp(COMMERCIAL_BPS.ethanolK)
+  const thermScale = smooth01(segmentProgress(play, 0.08, 0.72))
+  const yMeFull = yOfBp(COMMERCIAL_BPS.methanolK)
+  const yEtFull = yOfBp(COMMERCIAL_BPS.ethanolK)
+  const yMe = Math.round(lerp(282, yMeFull, thermScale))
+  const yEt = Math.round(lerp(282, yEtFull, thermScale))
 
   const beakerFill = res.liquidTint === 'blue' ? 'var(--cuso4-blue)' : 'var(--liquid)'
-  const beakerOpacity = res.liquidTint === 'blue' ? 0.45 : 0.72
+  const tweenedTint = useTween(
+    { op: res.liquidTint === 'blue' ? 0.45 : 0.72 },
+    reducedMotion,
+    0.5,
+  )
+  const sway0 = animateFlow ? SMath.sin(cycle * Math.PI * 2) * 3 : 0
+  const sway1 = animateFlow ? SMath.sin((cycle + 0.33) * Math.PI * 2) * 3 : 0
+  const sway2 = animateFlow ? SMath.sin((cycle + 0.66) * Math.PI * 2) * 3 : 0
 
   return (
     <svg
@@ -491,13 +622,13 @@ function DenaturationAndPropertiesStage({
         x={81}
         y={yMe}
         width={12}
-        height={282 - yMe}
+        height={Math.max(0, 282 - yMe)}
         rx={5}
         fill={alcohol === 'methanol' ? 'var(--accent)' : 'var(--fg-muted)'}
       />
       <circle cx={87} cy={286} r={16} fill={alcohol === 'methanol' ? 'var(--accent)' : 'var(--fg-muted)'} stroke="var(--glass-wall)" strokeWidth={1.8} />
-      <text x={87} y={yMe - 10} textAnchor="middle" fontSize={16} fontWeight={600} fill={alcohol === 'methanol' ? 'var(--accent)' : 'var(--fg)'}>
-        337 K
+      <text x={87} y={yMeFull - 10} textAnchor="middle" fontSize={16} fontWeight={600} fill={alcohol === 'methanol' ? 'var(--accent)' : 'var(--fg)'}>
+        {`${COMMERCIAL_BPS.methanolK} K`}
       </text>
       <text x={87} y={324} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg)">
         CH₃OH
@@ -509,24 +640,26 @@ function DenaturationAndPropertiesStage({
         x={203}
         y={yEt}
         width={12}
-        height={282 - yEt}
+        height={Math.max(0, 282 - yEt)}
         rx={5}
         fill={alcohol === 'ethanol' ? 'var(--accent)' : 'var(--fg-muted)'}
       />
       <circle cx={209} cy={286} r={16} fill={alcohol === 'ethanol' ? 'var(--accent)' : 'var(--fg-muted)'} stroke="var(--glass-wall)" strokeWidth={1.8} />
-      <text x={209} y={yEt - 10} textAnchor="middle" fontSize={16} fontWeight={600} fill={alcohol === 'ethanol' ? 'var(--accent)' : 'var(--fg)'}>
-        351 K
+      <text x={209} y={yEtFull - 10} textAnchor="middle" fontSize={16} fontWeight={600} fill={alcohol === 'ethanol' ? 'var(--accent)' : 'var(--fg)'}>
+        {`${COMMERCIAL_BPS.ethanolK} K`}
       </text>
       <text x={209} y={324} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg)">
         C₂H₅OH
       </text>
 
       {/* +14 K delta bracket */}
-      <line x1={104} y1={yMe} x2={192} y2={yMe} stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="4 3" />
-      <line x1={148} y1={yEt} x2={148} y2={yMe} stroke="var(--accent)" strokeWidth={2.2} />
-      <text x={148} y={yEt - 6} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--accent)">
-        +14 K
-      </text>
+      <g opacity={segmentProgress(thermScale, 0.55, 1)}>
+        <line x1={104} y1={yMeFull} x2={192} y2={yMeFull} stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="4 3" />
+        <line x1={148} y1={yEtFull} x2={148} y2={yMeFull} stroke="var(--accent)" strokeWidth={2.2} />
+        <text x={148} y={yEtFull - 6} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--accent)">
+          {`+${COMMERCIAL_BPS.deltaK} K`}
+        </text>
+      </g>
 
       {/* Right: Liquid flask & additives */}
       <rect x={304} y={22} width={320} height={316} rx={12} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.5} />
@@ -537,9 +670,27 @@ function DenaturationAndPropertiesStage({
       {/* Pyridine odour waves above beaker */}
       {res.hasOdourVapour && (
         <g>
-          <path d="M 380 114 Q 372 100 382 88 Q 392 76 382 66" fill="none" stroke="var(--atom-n)" strokeWidth={2.4} strokeLinecap="round" />
-          <path d="M 412 114 Q 404 100 414 88 Q 424 76 414 66" fill="none" stroke="var(--atom-n)" strokeWidth={2.4} strokeLinecap="round" />
-          <path d="M 444 114 Q 436 100 446 88 Q 456 76 446 66" fill="none" stroke="var(--atom-n)" strokeWidth={2.4} strokeLinecap="round" />
+          <path
+            d={`M ${380 + sway0} 114 Q ${372 - sway0} 100 ${382 + sway0} 88 Q ${392 - sway0} 76 ${382 + sway0} 66`}
+            fill="none"
+            stroke="var(--atom-n)"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+          />
+          <path
+            d={`M ${412 + sway1} 114 Q ${404 - sway1} 100 ${414 + sway1} 88 Q ${424 - sway1} 76 ${414 + sway1} 66`}
+            fill="none"
+            stroke="var(--atom-n)"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+          />
+          <path
+            d={`M ${444 + sway2} 114 Q ${436 - sway2} 100 ${446 + sway2} 88 Q ${456 - sway2} 76 ${446 + sway2} 66`}
+            fill="none"
+            stroke="var(--atom-n)"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+          />
           <g transform="translate(546, 108)">
             <SkeletalFormula graph={pyrGraph} scale={42} />
           </g>
@@ -558,7 +709,7 @@ function DenaturationAndPropertiesStage({
         height={100}
         rx={8}
         fill={beakerFill}
-        fillOpacity={beakerOpacity}
+        fillOpacity={tweenedTint.op}
         stroke={res.liquidTint === 'blue' ? 'var(--cuso4-blue)' : 'var(--liquid-edge)'}
         strokeWidth={1.6}
       />
@@ -611,8 +762,11 @@ function DenaturationAndPropertiesStage({
   )
 }
 
-export function CommercialAlcoholsLab(_props: SimulationProps) {
+export function CommercialAlcoholsLab({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const [mode, setMode] = useState<LabMode>('methanol')
+  const [runTick, setRunTick] = useState(0)
 
   // Methanol Reactor controls
   const [catalyst, setCatalyst] = useState<MethanolCatalyst>('zno-cr2o3')
@@ -631,6 +785,14 @@ export function CommercialAlcoholsLab(_props: SimulationProps) {
   const [hasCopperSulphate, setHasCopperSulphate] = useState<boolean>(false)
   const [hasPyridine, setHasPyridine] = useState<boolean>(false)
 
+  const play = useProgressPlay(
+    `${mode}-${catalyst}-${pressureAtm}-${temperatureK}-${feedstock}-${invertasePresent}-${seal}-${batchProgress}-${alcohol}-${ethanolRoute}-${hasCopperSulphate}-${hasPyridine}-${runTick}`,
+    reducedMotion,
+    1.0,
+  )
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
+  const animateFlow = isActive && !reducedMotion
+
   const methanolRes = evaluateMethanolReactor({ catalyst, pressureAtm, temperatureK })
   const fermentationRes = evaluateFermentation({ feedstock, invertasePresent, seal, batchProgress })
   const propertiesRes = evaluateDenaturationAndProperties({
@@ -648,7 +810,7 @@ export function CommercialAlcoholsLab(_props: SimulationProps) {
         : `${propertiesRes.name}: boiling point ${propertiesRes.bpK} K, ${propertiesRes.safetyBadge}.`
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <SimulationControls>
         <div className={styles.controlGroup}>
           <span className={styles.controlLabel}>Mode</span>
@@ -759,11 +921,25 @@ export function CommercialAlcoholsLab(_props: SimulationProps) {
             )}
           </>
         )}
+
+        <div className={styles.actionWrap}>
+          <Button variant="secondary" onClick={() => setRunTick((t) => t + 1)}>
+            Run process
+          </Button>
+        </div>
       </SimulationControls>
 
       <div className={styles.stage}>
         {mode === 'methanol' && (
-          <MethanolReactorStage catalyst={catalyst} pressureAtm={pressureAtm} temperatureK={temperatureK} />
+          <MethanolReactorStage
+            catalyst={catalyst}
+            pressureAtm={pressureAtm}
+            temperatureK={temperatureK}
+            play={play}
+            cycle={cycle}
+            animateFlow={animateFlow}
+            reducedMotion={reducedMotion}
+          />
         )}
         {mode === 'fermentation' && (
           <FermentationStage
@@ -771,6 +947,10 @@ export function CommercialAlcoholsLab(_props: SimulationProps) {
             invertasePresent={invertasePresent}
             seal={seal}
             batchProgress={batchProgress}
+            play={play}
+            cycle={cycle}
+            animateFlow={animateFlow}
+            reducedMotion={reducedMotion}
           />
         )}
         {mode === 'properties' && (
@@ -779,6 +959,10 @@ export function CommercialAlcoholsLab(_props: SimulationProps) {
             ethanolRoute={ethanolRoute}
             hasCopperSulphate={hasCopperSulphate}
             hasPyridine={hasPyridine}
+            play={play}
+            cycle={cycle}
+            animateFlow={animateFlow}
+            reducedMotion={reducedMotion}
           />
         )}
       </div>

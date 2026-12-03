@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import {
   LAB_COMPLEXES,
   WHEEL_SECTORS,
@@ -12,6 +12,18 @@ import {
   type WheelSectorKey,
 } from '@/lib/chem/ligand-colour-lab'
 import type { SimulationProps } from '../registry'
+import { Button } from '@/components/controls'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
 import styles from './ligand-colour-lab.module.css'
 import { SMath } from '@/lib/stable-math'
 
@@ -126,6 +138,7 @@ function WheelDiagram({
   seen,
   markerId,
   disabled,
+  pulse,
 }: {
   cx: number
   cy: number
@@ -134,6 +147,7 @@ function WheelDiagram({
   seen: WheelSectorKey | null
   markerId: string
   disabled: boolean
+  pulse: number
 }) {
   const rad = (deg: number) => (deg * Math.PI) / 180
   const n = WHEEL_SECTORS.length
@@ -158,9 +172,9 @@ function WheelDiagram({
             key={sector.key}
             d={d}
             fill={sector.fill}
-            fillOpacity={disabled ? 0.22 : isAbs ? 0.35 : 0.88}
+            fillOpacity={disabled ? 0.22 : isAbs ? 0.28 + 0.14 * pulse : isSeen ? 0.84 + 0.14 * pulse : 0.88}
             stroke={isAbs || isSeen ? FG : SURFACE}
-            strokeWidth={isAbs || isSeen ? 2.4 : 1.4}
+            strokeWidth={isSeen ? 2.4 + 0.7 * pulse : isAbs ? 2.4 : 1.4}
             strokeDasharray={isAbs ? '5 3' : undefined}
           />
         )
@@ -209,14 +223,22 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
   const [complexId, setComplexId] = useState<string>('ti-h2o-6')
   const [ligandsPresent, setLigandsPresent] = useState<boolean>(true)
   const [readoutUnit, setReadoutUnit] = useState<'nm' | 'joules'>('nm')
+  const [pulseTick, setPulseTick] = useState(0)
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
 
   const complex: LabComplex = findLabComplex(complexId)
-  const tr = reducedMotion ? 'none' : 'all 340ms cubic-bezier(0.22, 1, 0.36, 1)'
+  const play = useProgressPlay(`${complex.id}-${ligandsPresent}-${pulseTick}`, reducedMotion, 1.05)
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 2.6, 0.35)
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
 
   // Energy diagram coordinates (left side of SVG)
   const diagX = 24
   const baryY = 132
-  const halfGap = ligandsPresent ? Math.max(30, Math.round(complex.relativeGap * 58)) : 0
+  const targetHalfGap = ligandsPresent ? Math.max(30, Math.round(complex.relativeGap * 58)) : 0
+  const tweened = useTween({ halfGap: targetHalfGap }, reducedMotion, 0.5)
+  const halfGap = tweened.halfGap
   const egY = baryY - halfGap
   const t2gY = baryY + halfGap
   const occ = groundStateCounts(complex.dCount)
@@ -233,6 +255,27 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
   const bandX = hasVisibleBand
     ? stripX + Math.min(0.96, Math.max(0.04, wavelengthFraction(complex.wavelengthNm!))) * stripW
     : null
+
+  // Continuous photon beam wave crossing the Colour seen solution swatch (x=478..566, y=113)
+  let beamPath = 'M 476 113'
+  for (let i = 1; i <= 16; i++) {
+    const t = i / 16
+    const bx = 476 + t * 92
+    const by = 113 + SMath.sin((t * 4 - (reducedMotion ? 0 : cycle * 2)) * Math.PI * 2) * 5
+    beamPath += ` L ${bx.toFixed(1)} ${by.toFixed(1)}`
+  }
+  const beamPacketX = lerp(478, 566, cycle)
+  const beamPacketY = 113 + SMath.sin((cycle * 4 - cycle * 2) * Math.PI * 2) * 5
+
+  // Electron jump arc t2g -> eg during Pulse excitation (play)
+  const showJumpArc = ligandsPresent && !reducedMotion && play < 0.999 && complex.dCount > 0 && complex.dCount < 10
+  const jumpT = smooth01(segmentProgress(play, 0.15, 0.88))
+  const jumpPt = quadPoint(
+    { x: diagX + 82, y: t2gY - 12 },
+    { x: diagX + 46, y: baryY },
+    { x: diagX + 52, y: egY - 10 },
+    jumpT,
+  )
 
   const seenLabel = ligandsPresent ? complex.observedText : 'Colourless (no ligands)'
   const absorbedLabel = !ligandsPresent
@@ -254,7 +297,7 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
     : `${complex.displayFormula} with ligands removed: crystal field splitting collapses to zero, no visible light is absorbed, and the sample is colourless.`
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <div className={styles.controls}>
         <label htmlFor={selectId} className={styles.field}>
           <span className={styles.fieldLabel}>Complex (Table 5.3 and Ni en series)</span>
@@ -350,6 +393,12 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
       )}
 
       <div className={styles.stage}>
+        <div className={styles.stageActions}>
+          <Button variant="secondary" onClick={() => setPulseTick((t) => t + 1)}>
+            Pulse excitation
+          </Button>
+        </div>
+
         <svg
           className={styles.scene}
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -371,8 +420,8 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
             {ligandsPresent ? (
               <>
                 {/* eg level */}
-                <line x1={diagX + 30} y1={egY} x2={diagX + 74} y2={egY} stroke={FG} strokeWidth={3} strokeLinecap="round" style={{ transition: tr }} />
-                <line x1={diagX + 90} y1={egY} x2={diagX + 134} y2={egY} stroke={FG} strokeWidth={3} strokeLinecap="round" style={{ transition: tr }} />
+                <line x1={diagX + 30} y1={egY} x2={diagX + 74} y2={egY} stroke={FG} strokeWidth={3} strokeLinecap="round" />
+                <line x1={diagX + 90} y1={egY} x2={diagX + 134} y2={egY} stroke={FG} strokeWidth={3} strokeLinecap="round" />
                 <OrbitalElectrons cx={diagX + 52} y={egY} count={occ.eg[0]} />
                 <OrbitalElectrons cx={diagX + 112} y={egY} count={occ.eg[1]} />
                 <text x={diagX + 146} y={egY + 5} fontSize={16} fontWeight={700} fill={FG}>
@@ -380,9 +429,9 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
                 </text>
 
                 {/* t2g level */}
-                <line x1={diagX + 10} y1={t2gY} x2={diagX + 50} y2={t2gY} stroke={FG} strokeWidth={3} strokeLinecap="round" style={{ transition: tr }} />
-                <line x1={diagX + 62} y1={t2gY} x2={diagX + 102} y2={t2gY} stroke={FG} strokeWidth={3} strokeLinecap="round" style={{ transition: tr }} />
-                <line x1={diagX + 114} y1={t2gY} x2={diagX + 154} y2={t2gY} stroke={FG} strokeWidth={3} strokeLinecap="round" style={{ transition: tr }} />
+                <line x1={diagX + 10} y1={t2gY} x2={diagX + 50} y2={t2gY} stroke={FG} strokeWidth={3} strokeLinecap="round" />
+                <line x1={diagX + 62} y1={t2gY} x2={diagX + 102} y2={t2gY} stroke={FG} strokeWidth={3} strokeLinecap="round" />
+                <line x1={diagX + 114} y1={t2gY} x2={diagX + 154} y2={t2gY} stroke={FG} strokeWidth={3} strokeLinecap="round" />
                 <OrbitalElectrons cx={diagX + 30} y={t2gY} count={occ.t2g[0]} />
                 <OrbitalElectrons cx={diagX + 82} y={t2gY} count={occ.t2g[1]} />
                 <OrbitalElectrons cx={diagX + 134} y={t2gY} count={occ.t2g[2]} />
@@ -399,9 +448,16 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
                   stroke={FG}
                   strokeWidth={2.2}
                   strokeDasharray="5 4"
+                  className={!reducedMotion ? motionStyles.flowDash : undefined}
                   markerEnd={`url(#${arrowId})`}
-                  style={{ transition: tr }}
                 />
+
+                {/* Animated t2g -> eg electron jump arc on Pulse excitation */}
+                {showJumpArc && (
+                  <g>
+                    <circle cx={jumpPt.x} cy={jumpPt.y} r={5.5} fill="var(--electron)" stroke={SURFACE} strokeWidth={1.4} />
+                  </g>
+                )}
 
                 {/* Delta_o label */}
                 <text x={diagX + 96} y={baryY + 2} fontSize={16} fontWeight={700} fill={FG}>
@@ -444,6 +500,7 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
               seen={complex.wheelSeen}
               markerId={arrowId}
               disabled={!ligandsPresent || complex.isUv}
+              pulse={pulse}
             />
             {(!ligandsPresent || complex.isUv) && (
               <text x={344} y={232} textAnchor="middle" fontSize={15} fill={MUTED}>
@@ -452,7 +509,7 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
             )}
           </g>
 
-          {/* Right: Swatch of colour seen */}
+          {/* Right: Swatch of colour seen with continuous photon beam & live complementary glow */}
           <g>
             <text x={522} y={28} textAnchor="middle" fontSize={16} fontWeight={700} fill={FG}>
               Colour seen
@@ -465,9 +522,29 @@ export function LigandColourLab({ reducedMotion }: SimulationProps) {
               rx={14}
               fill={ligandsPresent ? complex.swatchFill : 'var(--ion-colourless)'}
               stroke={FG}
-              strokeWidth={2}
-              style={{ transition: tr }}
+              strokeWidth={ligandsPresent ? 2 + 0.6 * pulse : 2}
             />
+            {/* Live complementary glow aura inside solution swatch */}
+            {ligandsPresent && (
+              <rect
+                x={480}
+                y={60}
+                width={84}
+                height={106}
+                rx={10}
+                fill="none"
+                stroke={SURFACE}
+                strokeWidth={2}
+                strokeOpacity={0.2 + 0.35 * pulse}
+              />
+            )}
+            {/* Continuous photon beam wave hitting the solution */}
+            {ligandsPresent && !reducedMotion && (
+              <g>
+                <path d={beamPath} fill="none" stroke={SURFACE} strokeWidth={2} strokeOpacity={0.65} strokeLinecap="round" />
+                <circle cx={beamPacketX} cy={beamPacketY} r={3.6} fill={SURFACE} fillOpacity={0.9} />
+              </g>
+            )}
             <text x={522} y={196} textAnchor="middle" fontSize={15} fontWeight={700} fill={FG}>
               {ligandsPresent ? complex.observedText : 'Colourless'}
             </text>

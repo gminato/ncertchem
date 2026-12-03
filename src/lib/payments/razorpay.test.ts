@@ -48,19 +48,26 @@ function makeOrderPaidPayload(overrides?: {
   orderId?: string
   paymentId?: string | null
   accountId?: string | null
+  referralCode?: unknown
   amount?: number
   currency?: string
 }) {
+  const notes: Record<string, unknown> =
+    overrides && 'accountId' in overrides
+      ? overrides.accountId === null
+        ? {}
+        : { account_id: overrides.accountId }
+      : { account_id: VALID_ACCOUNT_ID }
+
+  if (overrides && 'referralCode' in overrides) {
+    notes.referral_code = overrides.referralCode
+  }
+
   const orderEntity: Record<string, unknown> = {
     id: overrides?.orderId ?? 'order_Q1234567890abc',
     amount: overrides?.amount ?? SUBSCRIPTION_AMOUNT_PAISE,
     currency: overrides?.currency ?? SUBSCRIPTION_CURRENCY,
-    notes:
-      overrides && 'accountId' in overrides
-        ? overrides.accountId === null
-          ? {}
-          : { account_id: overrides.accountId }
-        : { account_id: VALID_ACCOUNT_ID },
+    notes,
   }
 
   const paymentSection =
@@ -174,6 +181,7 @@ describe('parseOrderPaidWebhook', () => {
       orderId: 'order_Q1234567890abc',
       paymentId: 'pay_Q9876543210xyz',
       accountId: VALID_ACCOUNT_ID,
+      referralCode: null,
       amount: 99900,
       currency: 'INR',
     })
@@ -186,8 +194,23 @@ describe('parseOrderPaidWebhook', () => {
       orderId: 'order_Q1234567890abc',
       paymentId: null,
       accountId: VALID_ACCOUNT_ID,
+      referralCode: null,
       amount: 99900,
       currency: 'INR',
+    })
+  })
+
+  it('parses and normalizes optional notes.referral_code and ignores invalid values', () => {
+    const withCode = parseOrderPaidWebhook(makeOrderPaidPayload({ referralCode: '  sharma_sir ' }))
+    expect(withCode).toMatchObject({
+      handled: true,
+      referralCode: 'SHARMA_SIR',
+    })
+
+    const withInvalidCode = parseOrderPaidWebhook(makeOrderPaidPayload({ referralCode: 'bad code!' }))
+    expect(withInvalidCode).toMatchObject({
+      handled: true,
+      referralCode: null,
     })
   })
 
@@ -325,6 +348,37 @@ describe('createRazorpayOrder', () => {
       id: 'order_Created123',
       amount: 99900,
       currency: 'INR',
+    })
+  })
+
+  it('includes normalized referral_code in Razorpay order notes when provided', async () => {
+    let capturedBody = ''
+
+    const fetchMock: typeof fetch = async (_input, init) => {
+      capturedBody = String(init?.body ?? '')
+      return new Response(
+        JSON.stringify({
+          id: 'order_WithReferral123',
+          amount: SUBSCRIPTION_AMOUNT_PAISE,
+          currency: SUBSCRIPTION_CURRENCY,
+          receipt: 'ncertchem_550e8400_1700000000000',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    }
+
+    await createRazorpayOrder({
+      accountId: VALID_ACCOUNT_ID,
+      keyId: 'rzp_test_key123',
+      keySecret: 'rzp_test_secret456',
+      referralCode: '  chem-teacher_1 ',
+      fetchImpl: fetchMock,
+    })
+
+    const sentBody = JSON.parse(capturedBody) as { notes: Record<string, string> }
+    expect(sentBody.notes).toEqual({
+      account_id: VALID_ACCOUNT_ID,
+      referral_code: 'CHEM-TEACHER_1',
     })
   })
 
@@ -495,6 +549,49 @@ describe('/api/webhooks/razorpay route handler', () => {
     expect(duplicate.status).toBe(200)
     expect(await duplicate.json()).toEqual({ received: true, duplicate: true })
     expect(insertMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('persists referral_code on order.paid webhook and falls back gracefully if column is missing', async () => {
+    const insertMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        error: { code: 'PGRST204', message: "Could not find the 'referral_code' column" },
+      })
+      .mockResolvedValueOnce({ error: null })
+
+    mocks.createServiceClient.mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+          }),
+        }),
+        insert: insertMock,
+      }),
+    })
+
+    const body = JSON.stringify(makeOrderPaidPayload({ referralCode: 'sharma_sir' }))
+    const request = new Request('http://localhost:3000/api/webhooks/razorpay', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-razorpay-signature': signPayload(body),
+      },
+      body,
+    })
+
+    const response = await razorpayWebhookPost(request)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ received: true })
+    expect(insertMock).toHaveBeenCalledTimes(2)
+    expect(insertMock).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        account_id: VALID_ACCOUNT_ID,
+        referral_code: 'SHARMA_SIR',
+      })
+    )
+    expect(insertMock.mock.calls[1][0]).not.toHaveProperty('referral_code')
   })
 
   it('returns 200 duplicate when insert hits unique constraint violation 23505', async () => {
@@ -774,6 +871,63 @@ describe('/api/checkout/create-order route handler', () => {
       accountName: 'Aarav Sharma',
     })
   })
+
+  it('forwards a valid referralCode from the request body to Razorpay notes', async () => {
+    mockServerSupabase({
+      user: {
+        id: VALID_ACCOUNT_ID,
+        email: 'learner@ncertchem.test',
+        user_metadata: { full_name: 'Aarav Sharma' },
+      },
+      activeSubscription: null,
+    })
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          id: 'order_RefTest001',
+          amount: SUBSCRIPTION_AMOUNT_PAISE,
+          currency: SUBSCRIPTION_CURRENCY,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const request = new Request('http://localhost:3000/api/checkout/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ referralCode: '  chem_guru  ' }),
+    })
+
+    const response = await createOrderPost(request)
+    expect(response.status).toBe(200)
+    const razorpayInit = fetchMock.mock.calls[0]?.[1] as RequestInit
+    const razorpayBody = JSON.parse(String(razorpayInit.body)) as { notes: Record<string, string> }
+    expect(razorpayBody.notes).toEqual({
+      account_id: VALID_ACCOUNT_ID,
+      referral_code: 'CHEM_GURU',
+    })
+  })
+
+  it('returns 400 when referralCode in the request body is invalid', async () => {
+    mockServerSupabase({
+      user: { id: VALID_ACCOUNT_ID, email: 'learner@ncertchem.test' },
+      activeSubscription: null,
+    })
+
+    const request = new Request('http://localhost:3000/api/checkout/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ referralCode: 'invalid code!' }),
+    })
+
+    const response = await createOrderPost(request)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({
+      error: 'Use 2–32 letters, numbers, hyphens, or underscores.',
+    })
+  })
 })
 
 describe('verifyRazorpayPaymentSignature & fetchRazorpayOrder', () => {
@@ -818,7 +972,54 @@ describe('verifyRazorpayPaymentSignature & fetchRazorpayOrder', () => {
       currency: 'INR',
       status: 'paid',
       accountId: VALID_ACCOUNT_ID,
+      referralCode: null,
     })
+  })
+
+  it('parses valid notes.referral_code and ignores invalid values in fetchRazorpayOrder', async () => {
+    const validFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          id: 'order_Verify002',
+          amount: 99900,
+          amount_paid: 99900,
+          currency: 'INR',
+          status: 'paid',
+          notes: { account_id: VALID_ACCOUNT_ID, referral_code: 'teacher_12' },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
+
+    const validOrder = await fetchRazorpayOrder({
+      orderId: 'order_Verify002',
+      keyId: 'rzp_test_key123',
+      keySecret: 'rzp_test_secret',
+      fetchImpl: validFetch as unknown as typeof fetch,
+    })
+    expect(validOrder.referralCode).toBe('TEACHER_12')
+
+    const invalidFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          id: 'order_Verify003',
+          amount: 99900,
+          amount_paid: 99900,
+          currency: 'INR',
+          status: 'paid',
+          notes: { account_id: VALID_ACCOUNT_ID, referral_code: 'not valid!' },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
+
+    const invalidOrder = await fetchRazorpayOrder({
+      orderId: 'order_Verify003',
+      keyId: 'rzp_test_key123',
+      keySecret: 'rzp_test_secret',
+      fetchImpl: invalidFetch as unknown as typeof fetch,
+    })
+    expect(invalidOrder.referralCode).toBeNull()
   })
 })
 
@@ -946,5 +1147,95 @@ describe('/api/checkout/verify route handler', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ verified: true, subscription: insertedRow })
+  })
+
+  it('persists referral_code on verify and falls back cleanly when referral_code column is absent (42703)', async () => {
+    const orderId = 'order_VerifyRef01'
+    const paymentId = 'pay_VerifyRef01'
+    const signature = createHmac('sha256', 'rzp_test_secret_456')
+      .update(`${orderId}|${paymentId}`, 'utf8')
+      .digest('hex')
+
+    mocks.createServerClient.mockReturnValue({
+      auth: {
+        getUser: vi.fn().mockResolvedValue({ data: { user: { id: VALID_ACCOUNT_ID } }, error: null }),
+      },
+    })
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            id: orderId,
+            amount: 99900,
+            amount_paid: 99900,
+            currency: 'INR',
+            status: 'paid',
+            notes: { account_id: VALID_ACCOUNT_ID, referral_code: 'arjun_11' },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+    )
+
+    const insertedRow = {
+      id: 'sub-ref-1',
+      account_id: VALID_ACCOUNT_ID,
+      status: 'active',
+      razorpay_order_id: orderId,
+      razorpay_payment_id: paymentId,
+      starts_at: '2026-11-30T00:00:00.000Z',
+      expires_at: '2027-11-30T00:00:00.000Z',
+      created_at: '2026-11-30T00:00:00.000Z',
+    }
+
+    const singleMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: null,
+        error: { code: '42703', message: 'column "referral_code" of relation "subscriptions" does not exist' },
+      })
+      .mockResolvedValueOnce({ data: insertedRow, error: null })
+
+    const insertMock = vi.fn().mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        single: singleMock,
+      }),
+    })
+
+    mocks.createServiceClient.mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+          }),
+        }),
+        insert: insertMock,
+      }),
+    })
+
+    const res = await verifyCheckoutPost(
+      new Request('http://localhost:3000/api/checkout/verify', {
+        method: 'POST',
+        body: JSON.stringify({
+          razorpay_order_id: orderId,
+          razorpay_payment_id: paymentId,
+          razorpay_signature: signature,
+        }),
+      })
+    )
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ verified: true, subscription: insertedRow })
+    expect(insertMock).toHaveBeenCalledTimes(2)
+    expect(insertMock).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        account_id: VALID_ACCOUNT_ID,
+        referral_code: 'ARJUN_11',
+      })
+    )
+    expect(insertMock.mock.calls[1][0]).not.toHaveProperty('referral_code')
   })
 })

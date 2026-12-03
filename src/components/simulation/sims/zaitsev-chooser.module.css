@@ -10,6 +10,14 @@
   gap: var(--space-3);
 }
 
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .stage {
   background: var(--surface-raised);
   border: 1px solid var(--border);
@@ -57,10 +65,20 @@
   font-size: 15px;
 }
 
+.clickable {
+  cursor: pointer;
+}
+
 .card {
   fill: var(--surface);
   stroke: var(--border);
   stroke-width: 1;
+}
+
+.cardSpotlight {
+  fill: var(--surface);
+  stroke: var(--success);
+  stroke-width: 2;
 }
 
 .cardZaitsev {
@@ -100,6 +118,12 @@
 
 .barFill {
   fill: var(--accent);
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--fg-muted);
 }
 
 .srOnly {

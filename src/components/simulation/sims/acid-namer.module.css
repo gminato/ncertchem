@@ -35,6 +35,11 @@
   min-width: 0;
 }
 
+.action {
+  display: flex;
+  align-items: center;
+}
+
 .dimmed {
   opacity: 0.45;
 }

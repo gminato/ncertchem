@@ -1,10 +1,19 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Button, Toggle } from '@/components/controls'
 import { CurvedArrow, deltaText } from '@/components/organic'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
 import {
   PHENOL_GROUP_LABELS,
   PHENOL_PATHWAYS,
@@ -22,6 +31,7 @@ import {
   PhenolRing,
   ReactionArrow,
 } from '@/components/animations/c12-unit7/phenols/PhenolStructureSvg'
+import { SMath } from '@/lib/stable-math'
 import styles from './phenol-reaction-bench.module.css'
 
 const STAGE_W = 620
@@ -35,12 +45,27 @@ const GROUP_ORDER: readonly PhenolPathwayGroup[] = [
   'redox',
 ]
 
-function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
+function UpperReactionSvg({
+  pathway,
+  play,
+  cycle,
+  reducedMotion,
+}: {
+  pathway: PhenolPathway
+  play: number
+  cycle: number
+  reducedMotion: boolean
+}) {
   const products = pathway.stageProducts
   const twoProducts = products.length > 1
   const hasLeftStoich = Boolean(pathway.stageStoichRight)
+  const prodOp = smooth01(segmentProgress(play, 0.28, 0.92))
+  const arrowTraceP = smooth01(segmentProgress(play, 0.05, 0.65))
+  const pulse = reducedMotion ? 0 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
 
   if (twoProducts) {
+    const majorIdx = products[1]?.tag?.includes('major') ? 1 : 0
+    const majorCx = majorIdx === 0 ? 336 : 518
     return (
       <svg
         viewBox={`0 0 ${STAGE_W} ${UPPER_H}`}
@@ -63,6 +88,21 @@ function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
           above={pathway.stageArrowAbove}
           below={pathway.stageArrowBelow}
         />
+        {!reducedMotion && arrowTraceP < 0.96 && (
+          <circle cx={lerp(126, 238, arrowTraceP)} cy={106} r={3.8} fill="var(--accent)" />
+        )}
+        {!reducedMotion && (
+          <circle
+            cx={majorCx}
+            cy={98}
+            r={38 + 3 * pulse}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth={1.4}
+            strokeDasharray="4 4"
+            opacity={0.45 * prodOp}
+          />
+        )}
         <PhenolRing
           spec={products[0]}
           cx={336}
@@ -70,6 +110,7 @@ function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
           radius={26}
           showName
           nameYOffset={78}
+          opacity={prodOp}
         />
         <text
           x={426}
@@ -80,6 +121,7 @@ function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
           fontWeight={600}
           fontFamily="var(--font-sans)"
           fill="var(--fg-muted)"
+          opacity={prodOp}
         >
           +
         </text>
@@ -90,6 +132,7 @@ function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
           radius={26}
           showName
           nameYOffset={78}
+          opacity={prodOp}
         />
       </svg>
     )
@@ -99,6 +142,14 @@ function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
   const productCx = pathway.id === 'bromination-water' ? 416 : pathway.id === 'zinc-dust' ? 426 : 458
   const arrowX1 = hasLeftStoich ? 204 : 158
   const arrowX2 = hasLeftStoich ? 316 : 332
+
+  const pptGrow = smooth01(segmentProgress(play, 0.35, 1))
+  const pptBedH = lerp(3, 14, pptGrow)
+  const flakes = [
+    { x: 526, y0: 158, y1: 196, off: 0 },
+    { x: 544, y0: 156, y1: 194, off: 0.28 },
+    { x: 562, y0: 160, y1: 197, off: 0.56 },
+  ]
 
   return (
     <svg
@@ -139,6 +190,9 @@ function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
         below={pathway.stageArrowBelow}
         belowTone={pathway.isPoorYield ? 'var(--caution)' : 'var(--fg-muted)'}
       />
+      {!reducedMotion && arrowTraceP < 0.96 && (
+        <circle cx={lerp(arrowX1 + 4, arrowX2 - 6, arrowTraceP)} cy={104} r={3.8} fill="var(--accent)" />
+      )}
 
       <PhenolRing
         spec={products[0]}
@@ -147,21 +201,50 @@ function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
         radius={28}
         showName
         nameYOffset={76}
+        opacity={prodOp}
       />
 
       {pathway.id === 'bromination-water' ? (
-        <text
-          x={548}
-          y={100}
-          textAnchor="middle"
-          dominantBaseline="central"
-          fontSize={16}
-          fontWeight={600}
-          fontFamily="var(--font-sans)"
-          fill="var(--fg)"
-        >
-          + 3 HBr
-        </text>
+        <>
+          <text
+            x={548}
+            y={100}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={16}
+            fontWeight={600}
+            fontFamily="var(--font-sans)"
+            fill="var(--fg)"
+            opacity={prodOp}
+          >
+            + 3 HBr
+          </text>
+
+          {/* Animated settling white precipitate crystals in corner beaker (clear of all text) */}
+          <g opacity={prodOp}>
+            <rect x={514} y={148} width={68} height={64} rx={8} fill="var(--surface)" stroke="var(--bond)" strokeWidth={1.6} />
+            {!reducedMotion &&
+              flakes.map((f, idx) => {
+                const p = (cycle + f.off) % 1
+                const cy = lerp(f.y0, f.y1, p)
+                return (
+                  <rect
+                    key={idx}
+                    x={f.x - 2.5}
+                    y={cy - 2.5}
+                    width={5}
+                    height={5}
+                    rx={1}
+                    fill="var(--precipitate)"
+                    stroke="var(--border-strong)"
+                    strokeWidth={0.8}
+                    opacity={1 - p * 0.35}
+                  />
+                )
+              })}
+            <rect x={517} y={209 - pptBedH} width={62} height={pptBedH} rx={5} fill="var(--precipitate)" />
+          </g>
+        </>
       ) : null}
 
       {pathway.id === 'zinc-dust' ? (
@@ -174,6 +257,7 @@ function UpperReactionSvg({ pathway }: { pathway: PhenolPathway }) {
           fontWeight={600}
           fontFamily="var(--font-sans)"
           fill="var(--fg)"
+          opacity={prodOp}
         >
           + ZnO
         </text>
@@ -186,12 +270,23 @@ function MultiStepDetailSvg({
   pathway,
   activeStep,
   showMechanism,
+  play,
+  cycle,
+  reducedMotion,
 }: {
   pathway: PhenolPathway
   activeStep: PathwayStepSpec
   showMechanism: boolean
+  play: number
+  cycle: number
+  reducedMotion: boolean
 }) {
   const total = pathway.multiSteps?.length ?? 1
+  const arrowP = smooth01(segmentProgress(play, 0.08, 0.7))
+  const prodOp = smooth01(segmentProgress(play, 0.34, 0.94))
+  const pulse = reducedMotion ? 0 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const packetPt = quadPoint({ x: 84, y: 50 }, { x: 108, y: 48 }, { x: 108, y: 70 }, arrowP)
+
   return (
     <svg
       viewBox={`0 0 ${STAGE_W} ${LOWER_H}`}
@@ -222,7 +317,12 @@ function MultiStepDetailSvg({
       />
 
       {showMechanism && activeStep.reactant.id === 'phenoxide' ? (
-        <CurvedArrow from={{ x: 84, y: 50 }} to={{ x: 108, y: 70 }} bend={0.42} />
+        <>
+          <CurvedArrow from={{ x: 84, y: 50 }} to={{ x: 108, y: 70 }} bend={0.42} progress={arrowP} />
+          {!reducedMotion && arrowP > 0.05 && arrowP < 0.96 && (
+            <circle cx={packetPt.x} cy={packetPt.y} r={3.6 + pulse} fill="var(--e-arrow)" opacity={0.85} />
+          )}
+        </>
       ) : null}
 
       <ReactionArrow
@@ -232,6 +332,9 @@ function MultiStepDetailSvg({
         above={activeStep.reagentAbove}
         below={activeStep.conditionBelow}
       />
+      {!reducedMotion && arrowP < 0.96 && (
+        <circle cx={lerp(240, 358, arrowP)} cy={104} r={3.6} fill="var(--accent)" />
+      )}
 
       <PhenolRing
         spec={activeStep.intermediateOrProduct}
@@ -240,6 +343,7 @@ function MultiStepDetailSvg({
         radius={26}
         showName
         nameYOffset={80}
+        opacity={prodOp}
       />
 
       {activeStep.byProductText ? (
@@ -252,6 +356,7 @@ function MultiStepDetailSvg({
           fontWeight={600}
           fontFamily="var(--font-sans)"
           fill="var(--fg-muted)"
+          opacity={prodOp}
         >
           {activeStep.byProductText}
         </text>
@@ -283,12 +388,21 @@ function DetailSvg({
   pathway,
   stepIndex,
   showMechanism,
+  play,
+  cycle,
+  reducedMotion,
 }: {
   pathway: PhenolPathway
   stepIndex: number
   showMechanism: boolean
+  play: number
+  cycle: number
+  reducedMotion: boolean
 }) {
   const pkas = useMemo(() => nitrophenolPkaData(), [])
+  const arrowP = smooth01(segmentProgress(play, 0.08, 0.75))
+  const revealOp = lerp(0.55, 1, smooth01(segmentProgress(play, 0, 0.6)))
+  const pulse = reducedMotion ? 0 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
 
   // Explicit H-bonding / polarisation comparisons when toggled for Nitration or Bromination
   if (showMechanism && pathway.hasHBondComparison) {
@@ -299,7 +413,9 @@ function DetailSvg({
         aria-label="Comparison of intramolecular hydrogen bonding in o-nitrophenol and intermolecular hydrogen bonding in p-nitrophenol"
         className={styles.svg}
       >
-        <HBondNitrophenolComparison variant="side-by-side" />
+        <g opacity={revealOp}>
+          <HBondNitrophenolComparison variant="side-by-side" />
+        </g>
       </svg>
     )
   }
@@ -312,7 +428,9 @@ function DetailSvg({
         aria-label="Comparison showing phenol polarises Br2 directly without FeBr3 catalyst whereas benzene requires FeBr3"
         className={styles.svg}
       >
-        <Br2PolarisationComparison aqueous={pathway.id === 'bromination-water'} />
+        <g opacity={revealOp}>
+          <Br2PolarisationComparison aqueous={pathway.id === 'bromination-water'} />
+        </g>
       </svg>
     )
   }
@@ -325,9 +443,18 @@ function DetailSvg({
         pathway={pathway}
         activeStep={pathway.multiSteps[safeIdx]}
         showMechanism={showMechanism}
+        play={play}
+        cycle={cycle}
+        reducedMotion={reducedMotion}
       />
     )
   }
+
+  const ringSites = [
+    { x: 116 + 34 * SMath.cos(-Math.PI / 6), y: 126 + 34 * SMath.sin(-Math.PI / 6) },
+    { x: 116, y: 126 + 34 },
+    { x: 116 + 34 * SMath.cos((-150 * Math.PI) / 180), y: 126 + 34 * SMath.sin((-150 * Math.PI) / 180) },
+  ]
 
   // Single-step mechanistic / physical insight panel
   if (pathway.id === 'nitration-dilute') {
@@ -341,8 +468,12 @@ function DetailSvg({
         <text x={310} y={24} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
           Activated ortho &amp; para sites + steam distillation note
         </text>
+        {!reducedMotion &&
+          ringSites.map((pt, idx) => (
+            <circle key={idx} cx={pt.x} cy={pt.y} r={10 + 3 * pulse} fill="var(--delta-minus)" fillOpacity={0.14 + 0.1 * pulse} />
+          ))}
         <PhenolRing spec={STRUCT_PHENOL_ACTIVATED} cx={116} cy={126} radius={34} />
-        <CurvedArrow from={{ x: 88, y: 66 }} to={{ x: 112, y: 84 }} bend={0.42} />
+        <CurvedArrow from={{ x: 88, y: 66 }} to={{ x: 112, y: 84 }} bend={0.42} progress={arrowP} />
         <rect x={228} y={56} width={376} height={148} rx={12} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.2} />
         <text x={244} y={84} fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
           {`Table 7.3 pKₐ values: Phenol (${pkas.phenol.printed})`}
@@ -421,8 +552,12 @@ function DetailSvg({
         <text x={310} y={24} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
           {isWater ? 'Aqueous Medium: 2,4,6-Tribromophenol Precipitate' : 'Low-Polarity Medium: Selective Monobromination'}
         </text>
+        {!reducedMotion &&
+          ringSites.map((pt, idx) => (
+            <circle key={idx} cx={pt.x} cy={pt.y} r={10 + 3 * pulse} fill="var(--delta-minus)" fillOpacity={0.14 + 0.1 * pulse} />
+          ))}
         <PhenolRing spec={STRUCT_PHENOL_ACTIVATED} cx={116} cy={126} radius={34} />
-        <CurvedArrow from={{ x: 88, y: 66 }} to={{ x: 112, y: 84 }} bend={0.42} />
+        <CurvedArrow from={{ x: 88, y: 66 }} to={{ x: 112, y: 84 }} bend={0.42} progress={arrowP} />
         <rect x={228} y={56} width={376} height={150} rx={12} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.2} />
         <text x={244} y={84} fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--accent)">
           {isWater ? 'White precipitate + 3 HBr' : 'Major para + Minor ortho at 273 K'}
@@ -446,6 +581,7 @@ function DetailSvg({
 
   // Reduction (Zn dust) or Oxidation (Na2Cr2O7 + H2SO4)
   const isZinc = pathway.id === 'zinc-dust'
+  const progressBarW = lerp(40, 548, smooth01(play))
   return (
     <svg
       viewBox={`0 0 ${STAGE_W} ${LOWER_H}`}
@@ -481,6 +617,9 @@ function DetailSvg({
           )}
         </text>
       ) : null}
+
+      <rect x={36} y={202} width={548} height={6} rx={3} fill="var(--surface)" />
+      <rect x={36} y={202} width={progressBarW} height={6} rx={3} fill={isZinc ? 'var(--accent)' : 'var(--ox)'} />
     </svg>
   )
 }
@@ -490,10 +629,17 @@ function DetailSvg({
  * Nitration (dilute, conc., modern two-step), Bromination (CS2/CHCl3, bromine water),
  * Kolbe, Reimer-Tiemann, Zn dust reduction, and chromic acid oxidation.
  */
-export function PhenolReactionBench(_props: SimulationProps) {
+export function PhenolReactionBench({ reducedMotion }: SimulationProps) {
   const [pathwayId, setPathwayId] = useState<PhenolPathwayId>('nitration-dilute')
   const [stepIndex, setStepIndex] = useState(0)
   const [showMechanism, setShowMechanism] = useState(false)
+  const [runTick, setRunTick] = useState(0)
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
+  const play = useProgressPlay(`${pathwayId}-${stepIndex}-${showMechanism}-${runTick}`, reducedMotion, 1.15)
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 2.8, 0.35)
 
   const pathway = useMemo(() => getPathway(pathwayId), [pathwayId])
   const multiSteps = pathway.multiSteps
@@ -522,7 +668,7 @@ export function PhenolReactionBench(_props: SimulationProps) {
       : pathway.temperatureText
 
   return (
-    <div className={styles.root} data-testid="phenol-reaction-bench">
+    <div ref={rootRef} className={styles.root} data-testid="phenol-reaction-bench">
       <div className={styles.twoZone}>
         {/* Left visual column: Upper overall reaction + Lower step/mechanism focus */}
         <div className={styles.visualCol}>
@@ -533,7 +679,7 @@ export function PhenolReactionBench(_props: SimulationProps) {
                 {badgeLabel}
               </span>
             </div>
-            <UpperReactionSvg pathway={pathway} />
+            <UpperReactionSvg pathway={pathway} play={play} cycle={cycle} reducedMotion={reducedMotion} />
           </div>
 
           <div className={styles.stageCard}>
@@ -546,7 +692,14 @@ export function PhenolReactionBench(_props: SimulationProps) {
                     : 'Ring State & Mechanistic Insight'}
               </span>
             </div>
-            <DetailSvg pathway={pathway} stepIndex={stepIndex} showMechanism={showMechanism} />
+            <DetailSvg
+              pathway={pathway}
+              stepIndex={stepIndex}
+              showMechanism={showMechanism}
+              play={play}
+              cycle={cycle}
+              reducedMotion={reducedMotion}
+            />
           </div>
         </div>
 
@@ -649,11 +802,16 @@ export function PhenolReactionBench(_props: SimulationProps) {
               )}
             </div>
 
-            <Toggle
-              label="Show Mechanistic / H-Bonding View"
-              checked={showMechanism}
-              onChange={setShowMechanism}
-            />
+            <div className={styles.buttonWrap}>
+              <Toggle
+                label="Show Mechanistic / H-Bonding View"
+                checked={showMechanism}
+                onChange={setShowMechanism}
+              />
+              <Button variant="secondary" onClick={() => setRunTick((t) => t + 1)}>
+                Run reaction
+              </Button>
+            </div>
           </div>
         </div>
       </SimulationControls>

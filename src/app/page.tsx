@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import type { Metadata, ResolvingMetadata } from 'next'
 import Link from 'next/link'
 import { sections } from '#site/content'
 import { Check } from '@/components/check/Check'
@@ -10,10 +11,41 @@ import { UnitGlyph } from '@/components/landing/UnitGlyph'
 import { Hook } from '@/components/section/Hook'
 import { LockIcon } from '@/components/ui/AccessBadge'
 import { SiteHeader, Wordmark } from '@/components/ui/SiteHeader'
-import { unitsForClass } from '@/content/units'
-import { BRAND } from '@/lib/brand'
+import { UNITS, unitsForClass } from '@/content/units'
+import { BRAND, SITE_URL } from '@/lib/brand'
+import { absoluteUrl, HOME_DESCRIPTION, HOME_TITLE, serializeJsonLd } from '@/lib/seo'
 import { siteStats, unitStats } from '@/lib/syllabus-stats'
 import styles from './page.module.css'
+
+export async function generateMetadata(
+  _props: Record<string, never>,
+  parent?: ResolvingMetadata
+): Promise<Metadata> {
+  const previousImages = parent ? (await parent).openGraph?.images : undefined
+
+  return {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    alternates: {
+      canonical: '/',
+    },
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      siteName: BRAND,
+      url: '/',
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      ...(previousImages?.length ? { images: previousImages } : {}),
+    },
+  }
+}
 
 type SectionEntry = (typeof sections)[number]
 
@@ -117,8 +149,47 @@ export default function Home() {
     { value: totals.simulations, label: 'Simulations' },
   ]
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: BRAND,
+        url: SITE_URL,
+        description: HOME_DESCRIPTION,
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'EducationalOrganization',
+        '@id': `${SITE_URL}/#organization`,
+        name: BRAND,
+        url: SITE_URL,
+        logo: absoluteUrl('/apple-icon'),
+        email: 'support@ncertchem.com',
+        description:
+          'Independent visual-first learning platform for Class 11 and Class 12 NCERT Chemistry.',
+      },
+      {
+        '@type': 'ItemList',
+        name: 'NCERT Class 11 and 12 Chemistry Syllabus Map',
+        numberOfItems: UNITS.length,
+        itemListElement: UNITS.map((info, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: `Class ${info.class} Unit ${info.unit}: ${info.title}`,
+          url: absoluteUrl(`/class-${info.class}/unit-${info.unit}`),
+        })),
+      },
+    ],
+  }
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <SiteHeader>
         <a href="#inside-a-section">Inside a Section</a>
         <a href="#simulations">Simulations</a>
@@ -356,6 +427,8 @@ export default function Home() {
           </p>
           <nav aria-label="Footer links" className={styles.footerNav}>
             <Link href="/pricing">Pricing</Link>
+            <Link href="/terms">Terms of Use</Link>
+            <Link href="/privacy">Privacy Policy</Link>
           </nav>
         </div>
         <p>Follows the NCERT Chemistry syllabus for Classes 11 and 12.</p>

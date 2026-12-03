@@ -18,9 +18,18 @@
   overflow: visible;
 }
 
+.stageFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
 .stageLabel {
   text-align: center;
-  font-size: var(--text-sm);
+  font-size: 15px;
   color: var(--fg-muted);
 }
 
@@ -36,10 +45,80 @@
 
 .reason {
   margin: 0;
-  font-size: var(--text-sm);
+  font-size: 15px;
   color: var(--fg-muted);
   text-align: center;
   text-wrap: balance;
+}
+
+.reactivity {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  max-width: 820px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.reactivityTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.bars {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(110px, 140px) minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+  opacity: 0.65;
+  transition: opacity 150ms ease;
+}
+
+.barRowActive {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.barLabel {
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.barTrack {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.barFast {
+  background: var(--accent);
+}
+
+.barSlow {
+  background: var(--fg-muted);
+}
+
+.barRate {
+  font-size: 14px;
+  color: var(--fg-muted);
+  text-align: right;
 }
 
 .srOnly {

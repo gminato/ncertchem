@@ -1,11 +1,19 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
-import { useReveal } from '@/components/animations/unit4/vbt/useStepTween'
+import { useRef, useState, type ReactNode } from 'react'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/scrolly-motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
+import { SMath } from '@/lib/stable-math'
 import { AromaticRing, StraightArrow, TagPill } from './PhenolChemSvg'
 import { PHENOL_PREP_STEP_COUNT, phenolPrepStepMeta } from './phenol-prep-steps'
-import { SMath } from '@/lib/stable-math'
 
 export interface PhenolPrepRoutesProps {
   step: number
@@ -49,8 +57,94 @@ function Frame({ title, captions, children }: { title: string; captions: readonl
   )
 }
 
-function StepHaloarene({ reveal }: { reveal: number }) {
+function FlowDot({
+  x1,
+  y1,
+  x2,
+  y2,
+  phase,
+  visible,
+  color = 'var(--accent)',
+}: {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  phase: number
+  visible: boolean
+  color?: string
+}) {
+  if (!visible) return null
+  const pt = quadPoint({ x: x1, y: y1 }, { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }, { x: x2, y: y2 }, phase)
+  const fade = phase < 0.12 ? phase / 0.12 : phase > 0.85 ? (1 - phase) / 0.15 : 1
+  return (
+    <g opacity={Math.max(0.15, fade)}>
+      <circle cx={pt.x} cy={pt.y} r={6} fill={color} fillOpacity={0.22} />
+      <circle cx={pt.x} cy={pt.y} r={2.8} fill={color} />
+    </g>
+  )
+}
+
+function RisingGasBubbles({
+  baseX,
+  yStart,
+  yEnd,
+  cycle,
+  visible,
+  color = 'var(--success)',
+}: {
+  baseX: number
+  yStart: number
+  yEnd: number
+  cycle: number
+  visible: boolean
+  color?: string
+}) {
+  if (!visible) return null
+  const offsets = [
+    { dx: -14, r: 3.2, off: 0.0 },
+    { dx: 0, r: 4.0, off: 0.33 },
+    { dx: 14, r: 2.8, off: 0.66 },
+  ]
+  return (
+    <g>
+      {offsets.map((b, idx) => {
+        const t = (cycle * 1.4 + b.off) % 1
+        const cy = lerp(yStart, yEnd, t)
+        const cx = baseX + b.dx + SMath.sin(t * Math.PI * 2 + idx) * 2.5
+        const alpha = SMath.sin(t * Math.PI) * 0.8
+        return (
+          <circle
+            key={idx}
+            cx={cx}
+            cy={cy}
+            r={b.r}
+            fill="var(--accent-soft)"
+            stroke={color}
+            strokeWidth={1.5}
+            opacity={alpha}
+          />
+        )
+      })}
+    </g>
+  )
+}
+
+function StepHaloarene({
+  progress,
+  cycle,
+  reducedMotion,
+}: {
+  progress: number
+  cycle: number
+  reducedMotion: boolean
+}) {
   const y = 248
+  const step1P = smooth01(segmentProgress(progress, 0.08, 0.52))
+  const step2P = smooth01(segmentProgress(progress, 0.5, 0.96))
+  const heatPulse = reducedMotion ? 0.2 : 0.15 + 0.14 * SMath.sin(cycle * Math.PI * 2)
+  const flowPhase = (cycle * 1.4) % 1
+
   return (
     <Frame
       title="1. From haloarenes: alkali fusion of chlorobenzene"
@@ -77,6 +171,17 @@ function StepHaloarene({ reveal }: { reveal: number }) {
         subcaption="+ NaOH"
       />
 
+      {/* Subtle thermal glow along fusion step */}
+      <line
+        x1={156}
+        y1={y}
+        x2={256}
+        y2={y}
+        stroke="var(--heat)"
+        strokeWidth={10}
+        strokeLinecap="round"
+        opacity={heatPulse * step1P}
+      />
       <StraightArrow
         x1={154}
         y1={y}
@@ -86,13 +191,15 @@ function StepHaloarene({ reveal }: { reveal: number }) {
         below={['300 atm']}
         color="var(--heat)"
         aboveColor="var(--heat)"
+        opacity={0.35 + 0.65 * step1P}
       />
+      <FlowDot x1={160} y1={y} x2={252} y2={y} phase={flowPhase} visible={!reducedMotion && step1P > 0.5} color="var(--heat)" />
 
       <AromaticRing
         x={320}
         y={y}
         r={42}
-        opacity={0.3 + 0.7 * reveal}
+        opacity={0.25 + 0.75 * step1P}
         topSubstituent={{ label: 'O⁻ Na⁺', color: 'var(--atom-o)', anchor: 'first-atom' }}
         caption="Sodium phenoxide"
         subcaption="trapped salt"
@@ -107,13 +214,15 @@ function StepHaloarene({ reveal }: { reveal: number }) {
         below={['protonation']}
         color="var(--accent)"
         aboveColor="var(--accent)"
+        opacity={0.25 + 0.75 * step2P}
       />
+      <FlowDot x1={380} y1={y} x2={460} y2={y} phase={(flowPhase + 0.35) % 1} visible={!reducedMotion && step2P > 0.5} color="var(--accent)" />
 
       <AromaticRing
         x={535}
         y={y}
         r={42}
-        opacity={reveal}
+        opacity={0.2 + 0.8 * step2P}
         highlightRing
         ringFill="var(--success-soft)"
         topSubstituent={{ label: 'OH', color: 'var(--atom-o)', anchor: 'first-atom' }}
@@ -125,11 +234,26 @@ function StepHaloarene({ reveal }: { reveal: number }) {
   )
 }
 
-function StepSulphonic({ reveal }: { reveal: number }) {
+function StepSulphonic({
+  progress,
+  cycle,
+  reducedMotion,
+}: {
+  progress: number
+  cycle: number
+  reducedMotion: boolean
+}) {
   const topY = 148
   const botY = 398
   const leftX = 160
   const rightX = 480
+
+  const step1P = smooth01(segmentProgress(progress, 0.06, 0.38))
+  const step2P = smooth01(segmentProgress(progress, 0.34, 0.68))
+  const step3P = smooth01(segmentProgress(progress, 0.64, 0.98))
+  const flowPhase = (cycle * 1.4) % 1
+  const heatPulse = reducedMotion ? 0.2 : 0.15 + 0.14 * SMath.sin(cycle * Math.PI * 2)
+
   return (
     <Frame
       title="2. From benzenesulphonic acid (via benzene)"
@@ -138,13 +262,7 @@ function StepSulphonic({ reveal }: { reveal: number }) {
         'Acidification (H⁺) restores neutral phenol.',
       ]}
     >
-      <AromaticRing
-        x={leftX}
-        y={topY}
-        r={34}
-        caption="Benzene"
-        subcaption="C₆H₆"
-      />
+      <AromaticRing x={leftX} y={topY} r={34} caption="Benzene" subcaption="C₆H₆" />
 
       <StraightArrow
         x1={212}
@@ -154,43 +272,52 @@ function StepSulphonic({ reveal }: { reveal: number }) {
         above={['Oleum']}
         below={['(fuming H₂SO₄)']}
         color="var(--el-S)"
+        opacity={0.35 + 0.65 * step1P}
       />
+      <FlowDot x1={220} y1={topY} x2={410} y2={topY} phase={flowPhase} visible={!reducedMotion && step1P > 0.5} color="var(--el-S)" />
 
       <AromaticRing
         x={rightX}
         y={topY}
         r={34}
-        opacity={0.35 + 0.65 * reveal}
+        opacity={0.25 + 0.75 * step1P}
         topSubstituent={{ label: 'SO₃H', color: 'var(--atom-s)', anchor: 'first-atom' }}
         caption="Benzenesulphonic acid"
       />
 
       {/* Downward step from Benzenesulphonic acid (top-right) to Sodium phenoxide (bottom-right) */}
-      <StraightArrow
-        x1={rightX}
-        y1={226}
-        x2={rightX}
-        y2={294}
-        color="var(--heat)"
-      />
-      <text
-        x={rightX - 18}
-        y={260}
-        textAnchor="end"
-        dominantBaseline="central"
-        fontSize={17}
-        fontWeight={600}
-        fontFamily="var(--font-sans)"
-        fill="var(--heat)"
-      >
-        (i) molten NaOH, heat
-      </text>
+      <g opacity={0.25 + 0.75 * step2P}>
+        <line
+          x1={rightX}
+          y1={230}
+          x2={rightX}
+          y2={286}
+          stroke="var(--heat)"
+          strokeWidth={10}
+          strokeLinecap="round"
+          opacity={heatPulse}
+        />
+        <StraightArrow x1={rightX} y1={226} x2={rightX} y2={294} color="var(--heat)" />
+        <FlowDot x1={rightX} y1={230} x2={rightX} y2={284} phase={(flowPhase + 0.33) % 1} visible={!reducedMotion && step2P > 0.5} color="var(--heat)" />
+        <text
+          x={rightX - 18}
+          y={260}
+          textAnchor="end"
+          dominantBaseline="central"
+          fontSize={17}
+          fontWeight={600}
+          fontFamily="var(--font-sans)"
+          fill="var(--heat)"
+        >
+          (i) molten NaOH, heat
+        </text>
+      </g>
 
       <AromaticRing
         x={rightX}
         y={botY}
         r={34}
-        opacity={0.35 + 0.65 * reveal}
+        opacity={0.25 + 0.75 * step2P}
         topSubstituent={{ label: 'O⁻ Na⁺', color: 'var(--atom-o)', anchor: 'first-atom' }}
         caption="Sodium phenoxide"
       />
@@ -204,13 +331,15 @@ function StepSulphonic({ reveal }: { reveal: number }) {
         below={['acid workup']}
         color="var(--accent)"
         aboveColor="var(--accent)"
+        opacity={0.25 + 0.75 * step3P}
       />
+      <FlowDot x1={416} y1={botY} x2={224} y2={botY} phase={(flowPhase + 0.66) % 1} visible={!reducedMotion && step3P > 0.5} color="var(--accent)" />
 
       <AromaticRing
         x={leftX}
         y={botY}
         r={34}
-        opacity={reveal}
+        opacity={0.2 + 0.8 * step3P}
         highlightRing
         ringFill="var(--success-soft)"
         topSubstituent={{ label: 'OH', color: 'var(--atom-o)', anchor: 'first-atom' }}
@@ -221,9 +350,21 @@ function StepSulphonic({ reveal }: { reveal: number }) {
   )
 }
 
-function StepDiazonium({ reveal, time, reducedMotion }: { reveal: number; time: number; reducedMotion: boolean }) {
+function StepDiazonium({
+  progress,
+  cycle,
+  reducedMotion,
+}: {
+  progress: number
+  cycle: number
+  reducedMotion: boolean
+}) {
   const y = 252
-  const drift = reducedMotion ? 0 : SMath.sin(time * 2.2) * 4
+  const step1P = smooth01(segmentProgress(progress, 0.06, 0.48))
+  const step2P = smooth01(segmentProgress(progress, 0.44, 0.94))
+  const drift = reducedMotion ? 0 : SMath.sin(cycle * Math.PI * 2) * 3.5
+  const flowPhase = (cycle * 1.4) % 1
+
   return (
     <Frame
       title="3. From diazonium salts (cold then warm)"
@@ -260,13 +401,15 @@ function StepDiazonium({ reveal, time, reducedMotion }: { reveal: number; time: 
         below={['273-278 K']}
         color="var(--coolant)"
         belowColor="var(--accent)"
+        opacity={0.35 + 0.65 * step1P}
       />
+      <FlowDot x1={158} y1={y} x2={248} y2={y} phase={flowPhase} visible={!reducedMotion && step1P > 0.5} color="var(--coolant)" />
 
       <AromaticRing
         x={320}
         y={y}
         r={42}
-        opacity={0.35 + 0.65 * reveal}
+        opacity={0.25 + 0.75 * step1P}
         topSubstituent={{ label: 'N₂⁺ Cl⁻', color: 'var(--atom-n)', anchor: 'first-atom' }}
         caption="Benzene diazonium"
         subcaption="chloride"
@@ -281,9 +424,21 @@ function StepDiazonium({ reveal, time, reducedMotion }: { reveal: number; time: 
         below={['warm']}
         color="var(--heat)"
         belowColor="var(--heat)"
+        opacity={0.25 + 0.75 * step2P}
+      />
+      <FlowDot x1={380} y1={y} x2={460} y2={y} phase={(flowPhase + 0.4) % 1} visible={!reducedMotion && step2P > 0.5} color="var(--heat)" />
+
+      {/* Rising N2 gas bubbles */}
+      <RisingGasBubbles
+        baseX={424}
+        yStart={210}
+        yEnd={136}
+        cycle={cycle}
+        visible={!reducedMotion && step2P > 0.5}
+        color="var(--success)"
       />
 
-      <g transform={`translate(0, ${drift.toFixed(2)})`} opacity={reveal}>
+      <g transform={`translate(0, ${drift.toFixed(2)})`} opacity={0.2 + 0.8 * step2P}>
         <TagPill
           x={424}
           y={110}
@@ -294,7 +449,7 @@ function StepDiazonium({ reveal, time, reducedMotion }: { reveal: number; time: 
           textColor="var(--success)"
         />
       </g>
-      <g opacity={reveal}>
+      <g opacity={0.2 + 0.8 * step2P}>
         <TagPill
           x={538}
           y={110}
@@ -310,7 +465,7 @@ function StepDiazonium({ reveal, time, reducedMotion }: { reveal: number; time: 
         x={536}
         y={y}
         r={42}
-        opacity={reveal}
+        opacity={0.2 + 0.8 * step2P}
         highlightRing
         ringFill="var(--success-soft)"
         topSubstituent={{ label: 'OH', color: 'var(--atom-o)', anchor: 'first-atom' }}
@@ -322,7 +477,26 @@ function StepDiazonium({ reveal, time, reducedMotion }: { reveal: number; time: 
   )
 }
 
-function StepWorkupComparison({ reveal }: { reveal: number }) {
+function StepWorkupComparison({
+  progress,
+  cycle,
+  reducedMotion,
+  selectedLane,
+  onSelectLane,
+}: {
+  progress: number
+  cycle: number
+  reducedMotion: boolean
+  selectedLane: string | null
+  onSelectLane: (id: string) => void
+}) {
+  const topP = smooth01(segmentProgress(progress, 0.06, 0.54))
+  const botP = smooth01(segmentProgress(progress, 0.38, 0.94))
+  const flowPhase = (cycle * 1.35) % 1
+
+  const topDim = selectedLane && selectedLane !== 'alkali' ? 0.5 : 1
+  const botDim = selectedLane && selectedLane !== 'diazonium' ? 0.5 : 1
+
   return (
     <Frame
       title="4. Comparing workups: trapped phenoxide vs direct release"
@@ -332,108 +506,136 @@ function StepWorkupComparison({ reveal }: { reveal: number }) {
       ]}
     >
       {/* Top comparison lane: Basic alkali fusion routes */}
-      <rect
-        x={28}
-        y={74}
-        width={584}
-        height={186}
-        rx={14}
-        fill="var(--surface-raised)"
-        stroke="var(--border)"
-      />
-      <text
-        x={48}
-        y={98}
-        textAnchor="start"
-        dominantBaseline="central"
-        fontSize={17}
-        fontWeight={700}
-        fontFamily="var(--font-sans)"
-        fill="var(--fg)"
+      <g
+        opacity={topDim * (0.25 + 0.75 * topP)}
+        className={motionStyles.clickable}
+        onClick={() => onSelectLane('alkali')}
       >
-        Routes 1 & 2 (Alkali fusion in excess NaOH)
-      </text>
+        <rect
+          x={28}
+          y={74}
+          width={584}
+          height={186}
+          rx={14}
+          fill="var(--surface-raised)"
+          stroke="var(--border)"
+        />
+        <text
+          x={48}
+          y={98}
+          textAnchor="start"
+          dominantBaseline="central"
+          fontSize={17}
+          fontWeight={700}
+          fontFamily="var(--font-sans)"
+          fill="var(--fg)"
+        >
+          Routes 1 &amp; 2 (Alkali fusion in excess NaOH)
+        </text>
 
-      <AromaticRing
-        x={124}
-        y={192}
-        r={30}
-        topSubstituent={{ label: 'O⁻ Na⁺', color: 'var(--atom-o)', bondHighlight: true, haloColor: 'var(--caution-soft)', anchor: 'first-atom' }}
-        caption="Trapped phenoxide"
-      />
-      <StraightArrow
-        x1={194}
-        y1={192}
-        x2={446}
-        y2={192}
-        above={['Acid workup (HCl / H⁺)']}
-        below={['protonates C₆H₅O⁻']}
-        color="var(--accent)"
-        aboveColor="var(--accent)"
-      />
-      <AromaticRing
-        x={516}
-        y={192}
-        r={30}
-        opacity={reveal}
-        highlightRing
-        ringFill="var(--success-soft)"
-        topSubstituent={{ label: 'OH', color: 'var(--atom-o)', anchor: 'first-atom' }}
-        caption="Free phenol"
-        captionColor="var(--success)"
-      />
+        <AromaticRing
+          x={124}
+          y={192}
+          r={30}
+          topSubstituent={{
+            label: 'O⁻ Na⁺',
+            color: 'var(--atom-o)',
+            bondHighlight: true,
+            haloColor: 'var(--caution-soft)',
+            anchor: 'first-atom',
+          }}
+          caption="Trapped phenoxide"
+        />
+        <StraightArrow
+          x1={194}
+          y1={192}
+          x2={446}
+          y2={192}
+          above={['Acid workup (HCl / H⁺)']}
+          below={['protonates C₆H₅O⁻']}
+          color="var(--accent)"
+          aboveColor="var(--accent)"
+        />
+        <FlowDot x1={204} y1={192} x2={430} y2={192} phase={flowPhase} visible={!reducedMotion && topP > 0.5} color="var(--accent)" />
+        <AromaticRing
+          x={516}
+          y={192}
+          r={30}
+          opacity={topP}
+          highlightRing
+          ringFill="var(--success-soft)"
+          topSubstituent={{ label: 'OH', color: 'var(--atom-o)', anchor: 'first-atom' }}
+          caption="Free phenol"
+          captionColor="var(--success)"
+        />
+      </g>
 
       {/* Bottom comparison lane: Diazonium hydrolysis */}
-      <rect
-        x={28}
-        y={278}
-        width={584}
-        height={186}
-        rx={14}
-        fill="var(--surface-raised)"
-        stroke="var(--border)"
-      />
-      <text
-        x={48}
-        y={302}
-        textAnchor="start"
-        dominantBaseline="central"
-        fontSize={17}
-        fontWeight={700}
-        fontFamily="var(--font-sans)"
-        fill="var(--fg)"
+      <g
+        opacity={botDim * (0.25 + 0.75 * botP)}
+        className={motionStyles.clickable}
+        onClick={() => onSelectLane('diazonium')}
       >
-        Route 3 (Diazonium hydrolysis in warm water)
-      </text>
+        <rect
+          x={28}
+          y={278}
+          width={584}
+          height={186}
+          rx={14}
+          fill="var(--surface-raised)"
+          stroke="var(--border)"
+        />
+        <text
+          x={48}
+          y={302}
+          textAnchor="start"
+          dominantBaseline="central"
+          fontSize={17}
+          fontWeight={700}
+          fontFamily="var(--font-sans)"
+          fill="var(--fg)"
+        >
+          Route 3 (Diazonium hydrolysis in warm water)
+        </text>
 
-      <AromaticRing
-        x={124}
-        y={394}
-        r={30}
-        topSubstituent={{ label: 'N₂⁺ Cl⁻', color: 'var(--atom-n)', anchor: 'first-atom' }}
-        caption="Diazonium salt"
-      />
-      <StraightArrow
-        x1={194}
-        y1={394}
-        x2={446}
-        y2={394}
-        above={['H₂O, warm (direct hydrolysis)']}
-        below={['releases N₂ ↑ + HCl']}
-        color="var(--success)"
-        aboveColor="var(--success)"
-      />
-      <AromaticRing
-        x={516}
-        y={394}
-        r={30}
-        opacity={reveal}
-        highlightRing
-        ringFill="var(--success-soft)"
-        topSubstituent={{ label: 'OH', color: 'var(--atom-o)', anchor: 'first-atom' }}
-        caption="Direct phenol"
-        captionColor="var(--success)"
-      />
+        <AromaticRing
+          x={124}
+          y={394}
+          r={30}
+          topSubstituent={{ label: 'N₂⁺ Cl⁻', color: 'var(--atom-n)', anchor: 'first-atom' }}
+          caption="Diazonium salt"
+        />
+        <StraightArrow
+          x1={194}
+          y1={394}
+          x2={446}
+          y2={394}
+          above={['H₂O, warm (direct hydrolysis)']}
+          below={['releases N₂ ↑ + HCl']}
+          color="var(--success)"
+          aboveColor="var(--success)"
+        />
+        <FlowDot x1={204} y1={394} x2={430} y2={394} phase={(flowPhase + 0.35) % 1} visible={!reducedMotion && botP > 0.5} color="var(--success)" />
+        <RisingGasBubbles
+          baseX={320}
+          yStart={364}
+          yEnd={322}
+          cycle={cycle}
+          visible={!reducedMotion && botP > 0.5}
+          color="var(--success)"
+        />
+        <AromaticRing
+          x={516}
+          y={394}
+          r={30}
+          opacity={botP}
+          highlightRing
+          ringFill="var(--success-soft)"
+          topSubstituent={{ label: 'OH', color: 'var(--atom-o)', anchor: 'first-atom' }}
+          caption="Direct phenol"
+          captionColor="var(--success)"
+        />
+      </g>
     </Frame>
   )
 }
@@ -444,24 +646,58 @@ function StepWorkupComparison({ reveal }: { reveal: number }) {
  * and contrasts phenoxide trapping with direct diazonium hydrolysis.
  */
 export function PhenolPrepRoutes({ step, reducedMotion }: PhenolPrepRoutesProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const index = Math.min(PHENOL_PREP_STEP_COUNT - 1, Math.max(0, Math.round(step)))
-  const reveal = useReveal(index, reducedMotion)
-  const time = useAmbientTime(reducedMotion || index !== 2)
   const meta = phenolPrepStepMeta(index)
 
+  const [replayTick, setReplayTick] = useState(0)
+  const [laneState, setLaneState] = useState<{ step: number; lane: string | null }>({ step: index, lane: null })
+  const selectedLane = laneState.step === index ? laneState.lane : null
+
+  const progress = useProgressPlay(`${index}-${replayTick}`, reducedMotion, 1.35)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
+
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      role="img"
-      aria-label={meta.ariaLabel}
-      data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
-    >
-      {index === 0 && <StepHaloarene reveal={reveal} />}
-      {index === 1 && <StepSulphonic reveal={reveal} />}
-      {index === 2 && <StepDiazonium reveal={reveal} time={time} reducedMotion={reducedMotion} />}
-      {index === 3 && <StepWorkupComparison reveal={reveal} />}
-    </svg>
+    <div ref={rootRef} className={motionStyles.scrollyWrap}>
+      <svg
+        className={motionStyles.scrollySvg}
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        role="img"
+        aria-label={meta.ariaLabel}
+        data-step={index}
+      >
+        {index === 0 && <StepHaloarene progress={progress} cycle={cycle} reducedMotion={reducedMotion} />}
+        {index === 1 && <StepSulphonic progress={progress} cycle={cycle} reducedMotion={reducedMotion} />}
+        {index === 2 && <StepDiazonium progress={progress} cycle={cycle} reducedMotion={reducedMotion} />}
+        {index === 3 && (
+          <StepWorkupComparison
+            progress={progress}
+            cycle={cycle}
+            reducedMotion={reducedMotion}
+            selectedLane={selectedLane}
+            onSelectLane={(id) => setLaneState({ step: index, lane: selectedLane === id ? null : id })}
+          />
+        )}
+      </svg>
+
+      <div className={motionStyles.scrollyToolbar}>
+        <p className={motionStyles.scrollyHint}>
+          {index === 3
+            ? 'Click either comparison lane to isolate its workup.'
+            : `Step ${index + 1} of ${PHENOL_PREP_STEP_COUNT} · Watch reagents & intermediates build`}
+        </p>
+        <div className={motionStyles.scrollyBtnGroup}>
+          <button
+            type="button"
+            className={motionStyles.scrollyBtn}
+            onClick={() => setReplayTick((t) => t + 1)}
+          >
+            Replay step
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }

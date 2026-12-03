@@ -49,11 +49,24 @@
   position: relative;
 }
 
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 .heading {
   margin: 0;
   font-size: 19px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.traceButton {
+  font-size: 14px;
+  padding: 0.45rem 0.85rem;
 }
 
 .verdict {
@@ -66,6 +79,38 @@
   margin: 0;
   font-size: 17px;
   line-height: 1.45;
+}
+
+.focusRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.focusPill {
+  appearance: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.focusPill:hover {
+  border-color: var(--accent);
+}
+
+.focusPill[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .condition {

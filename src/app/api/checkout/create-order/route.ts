@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { fetchActiveSubscription } from '@/lib/account/subscriptions'
 import { createRazorpayOrder } from '@/lib/payments/razorpay'
+import { parseReferralCode } from '@/lib/payments/referral'
 
 function readAccountName(metadata: unknown): string | null {
   if (typeof metadata !== 'object' || metadata === null) return null
@@ -12,7 +13,7 @@ function readAccountName(metadata: unknown): string | null {
   return text(record.full_name) ?? text(record.name)
 }
 
-export async function POST() {
+export async function POST(request?: Request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
@@ -56,6 +57,37 @@ export async function POST() {
     )
   }
 
+  let referralCode: string | null = null
+  if (request) {
+    let rawBody = ''
+    try {
+      rawBody = await request.text()
+    } catch {
+      return NextResponse.json({ error: 'Could not read request body.' }, { status: 400 })
+    }
+
+    if (rawBody.trim() !== '') {
+      let body: unknown
+      try {
+        body = JSON.parse(rawBody)
+      } catch {
+        return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 })
+      }
+
+      if (body !== null && (typeof body !== 'object' || Array.isArray(body))) {
+        return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+      }
+
+      if (body && 'referralCode' in body) {
+        const parsedReferral = parseReferralCode((body as Record<string, unknown>).referralCode)
+        if (!parsedReferral.ok) {
+          return NextResponse.json({ error: parsedReferral.error }, { status: 400 })
+        }
+        referralCode = parsedReferral.code
+      }
+    }
+  }
+
   const keyId = process.env.RAZORPAY_KEY_ID
   const keySecret = process.env.RAZORPAY_KEY_SECRET
   if (!keyId || !keySecret) {
@@ -67,6 +99,7 @@ export async function POST() {
       accountId: account.id,
       keyId,
       keySecret,
+      referralCode,
     })
 
     return NextResponse.json(

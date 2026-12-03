@@ -36,10 +36,12 @@ test.describe('Home page', () => {
     const class11 = page.getByRole('list', { name: 'Class 11 Units' })
     const hrefs = await class11.getByRole('link').evaluateAll((els) => els.map((el) => el.getAttribute('href')))
     expect(hrefs).toEqual(Array.from({ length: 9 }, (_, i) => `/class-11/unit-${i + 1}`))
+    await expect(class11.locator('a > svg[viewBox="0 0 64 64"]')).toHaveCount(9)
     await expect(class11.getByRole('link', { name: /Unit 9\s*Hydrocarbons/ })).toContainText('15 Sections')
 
     const class12Live = page.getByRole('list', { name: 'Class 12 Units' })
     await expect(class12Live.getByRole('link')).toHaveCount(10)
+    await expect(class12Live.locator('a > svg[viewBox="0 0 64 64"]')).toHaveCount(10)
     await expect(class12Live.getByRole('link', { name: /Unit 1\s*Solutions/ })).toHaveAttribute('href', '/class-12/unit-1')
     await expect(class12Live.getByRole('link', { name: /Unit 1\s*Solutions/ })).toContainText('8 Sections')
     await expect(class12Live.getByRole('link', { name: /Unit 2\s*Electrochemistry/ })).toHaveAttribute('href', '/class-12/unit-2')
@@ -174,7 +176,11 @@ test.describe('Home page', () => {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth
         )
         expect(overflow, `sideways scroll at ${width}px`).toBe(0)
-        await page.screenshot({ path: path.join(SCREEN_DIR, `landing-${name}-${scheme}.png`), fullPage: true })
+        await page.screenshot({
+          path: path.join(SCREEN_DIR, `landing-${name}-${scheme}.png`),
+          fullPage: true,
+          caret: 'initial',
+        })
       }
 
       expect(errors).toEqual([])
@@ -185,11 +191,11 @@ test.describe('Home page', () => {
 test.describe('Brand on the inner pages', () => {
   test('a Unit page and a Section page carry the brand in the header and the title', async ({ page }) => {
     await page.goto('/class-11/unit-2')
-    await expect(page).toHaveTitle('Structure of Atom · NCERTCHEM')
+    await expect(page).toHaveTitle('Structure of Atom (Class 11 Unit 2) · NCERTCHEM')
     await expect(page.getByRole('banner').first().getByRole('link', { name: 'NCERTCHEM' })).toHaveAttribute('href', '/')
 
     await page.goto('/class-11/unit-2/2-4-bohr-model')
-    await expect(page).toHaveTitle("Bohr's Model for Hydrogen Atom · NCERTCHEM")
+    await expect(page).toHaveTitle("Bohr's Model for Hydrogen Atom (Class 11 §2.4) · NCERTCHEM")
     await page.getByRole('banner').first().getByRole('link', { name: 'NCERTCHEM' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('See the chemistry your textbook describes.')

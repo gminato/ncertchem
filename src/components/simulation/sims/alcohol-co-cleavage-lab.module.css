@@ -30,6 +30,13 @@
   max-width: 100%;
 }
 
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .stageGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);

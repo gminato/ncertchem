@@ -6,7 +6,7 @@
 }
 
 .enter {
-  animation: vitaminStepFade 340ms ease-out both;
+  animation: vitaminStepFade 750ms cubic-bezier(0.42, 0, 0.58, 1) both;
 }
 
 @keyframes vitaminStepFade {

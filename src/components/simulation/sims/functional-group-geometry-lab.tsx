@@ -1,9 +1,17 @@
 'use client'
 
-import { useState } from 'react'
-import { Segmented, Toggle } from '@/components/controls'
+import { useRef, useState } from 'react'
+import { Button, Segmented, Toggle } from '@/components/controls'
 import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/motion'
 import { FunctionalGroupMolecule } from '@/components/animations/c12-unit7/structures/FunctionalGroupMolecule'
 import { TETRAHEDRAL_ANGLE } from '@/lib/chem/ncert-c12-unit7-data'
 import {
@@ -14,6 +22,7 @@ import {
   geometrySummary,
   type MoleculeId,
 } from '@/lib/chem/c12-u7-s3-geometry'
+import { SMath } from '@/lib/stable-math'
 import styles from './functional-group-geometry-lab.module.css'
 
 const MOLECULE_OPTIONS = MOLECULE_ORDER.map((id) => {
@@ -27,11 +36,17 @@ const SHORT_FORMULA: Record<MoleculeId, string> = {
   methoxymethane: 'CH₃OCH₃',
 }
 
+const DEG = Math.PI / 180
+
 function BondLengthChart({
   selected,
+  tweenCoPm,
+  reducedMotion,
   onSelect,
 }: {
   selected: MoleculeId
+  tweenCoPm: number
+  reducedMotion: boolean
   onSelect: (id: MoleculeId) => void
 }) {
   const W = 340
@@ -46,6 +61,7 @@ function BondLengthChart({
   const yMax = 146
   const yTicks = [130, 134, 138, 142, 146]
   const mapY = (pm: number) => bottom - ((pm - yMin) / (yMax - yMin)) * plotH
+  const tweenY = mapY(tweenCoPm)
 
   return (
     <svg
@@ -80,6 +96,19 @@ function BondLengthChart({
 
       <line x1={left} y1={top} x2={left} y2={bottom} stroke="var(--kin-axis)" strokeWidth={1.6} />
       <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="var(--kin-axis)" strokeWidth={1.6} />
+
+      {!reducedMotion && (
+        <line
+          x1={left}
+          y1={tweenY}
+          x2={right}
+          y2={tweenY}
+          stroke="var(--accent)"
+          strokeWidth={1.6}
+          strokeDasharray="4 4"
+          opacity={0.55}
+        />
+      )}
 
       {MOLECULE_ORDER.map((id, i) => {
         const rec = geometryRecord(id)
@@ -134,11 +163,15 @@ function BondLengthChart({
 
 function BondAngleChart({
   selected,
+  tweenAngleDeg,
   showTetrahedralRef,
+  reducedMotion,
   onSelect,
 }: {
   selected: MoleculeId
+  tweenAngleDeg: number
   showTetrahedralRef: boolean
+  reducedMotion: boolean
   onSelect: (id: MoleculeId) => void
 }) {
   const W = 340
@@ -154,6 +187,7 @@ function BondAngleChart({
   const yTicks = [106, 108, 110, 112, 114]
   const mapY = (deg: number) => bottom - ((deg - yMin) / (yMax - yMin)) * plotH
   const refY = mapY(TETRAHEDRAL_ANGLE.deg)
+  const tweenY = mapY(tweenAngleDeg)
 
   return (
     <svg
@@ -212,6 +246,19 @@ function BondAngleChart({
             {TETRAHEDRAL_ANGLE.printed}
           </text>
         </g>
+      )}
+
+      {!reducedMotion && (
+        <line
+          x1={left}
+          y1={tweenY}
+          x2={right}
+          y2={tweenY}
+          stroke="var(--accent)"
+          strokeWidth={1.6}
+          strokeDasharray="4 4"
+          opacity={0.55}
+        />
       )}
 
       {MOLECULE_ORDER.map((id, i) => {
@@ -278,17 +325,53 @@ function BondAngleChart({
  * against NCERT Fig. 7.1 bond lengths, bond angles, and 109°28′ reference.
  */
 export function FunctionalGroupGeometryLab({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
   const [moleculeId, setMoleculeId] = useState<MoleculeId>('methanol')
   const [showLonePairs, setShowLonePairs] = useState(true)
   const [showTetrahedralRef, setShowTetrahedralRef] = useState(true)
   const [showMechanism, setShowMechanism] = useState(true)
   const [compareAll, setCompareAll] = useState(false)
+  const [pulseTick, setPulseTick] = useState(0)
 
   const readout = buildGeometryReadout(moleculeId)
   const { record } = readout
 
+  const tween = useTween(
+    {
+      coPm: record.coBondLengthPm,
+      angleDeg: record.bondAngleDeg,
+    },
+    reducedMotion,
+    0.75,
+    'power2.inOut',
+  )
+
+  const play = useProgressPlay(`${moleculeId}-${compareAll}-${pulseTick}`, reducedMotion, 0.9)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
+  const pulseWave = reducedMotion ? 0 : SMath.sin(cycle * Math.PI * 2)
+  const driftX = reducedMotion ? 0 : SMath.cos(cycle * Math.PI * 2) * 2.2
+  const driftY = reducedMotion ? 0 : pulseWave * 2.4
+
+  const singleOx = 214
+  const singleOy = 84
+  const singleS = 0.76
+  const leftRad = (90 + tween.angleDeg / 2) * DEG
+  const singleC1X = singleOx + tween.coPm * singleS * SMath.cos(leftRad)
+  const singleC1Y = singleOy + tween.coPm * singleS * SMath.sin(leftRad)
+
+  const coDisplay =
+    reducedMotion || Math.abs(tween.coPm - record.coBondLengthPm) < 0.12
+      ? `${record.coBondLengthPm} pm`
+      : `${Math.round(tween.coPm)} pm`
+  const angleDisplay =
+    reducedMotion || Math.abs(tween.angleDeg - record.bondAngleDeg) < 0.04
+      ? readout.angleDisplay
+      : `${tween.angleDeg.toFixed(1)}°`
+
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <SimulationControls>
         <div className={styles.controlsWrap}>
           <Segmented
@@ -318,6 +401,13 @@ export function FunctionalGroupGeometryLab({ reducedMotion }: SimulationProps) {
               checked={compareAll}
               onChange={setCompareAll}
             />
+            <Button
+              variant="secondary"
+              className={styles.actionBtn}
+              onClick={() => setPulseTick((t) => t + 1)}
+            >
+              Pulse geometry
+            </Button>
           </div>
         </div>
       </SimulationControls>
@@ -347,6 +437,27 @@ export function FunctionalGroupGeometryLab({ reducedMotion }: SimulationProps) {
                     role="img"
                     aria-label={`${r.name} (${r.unicode}) scaled geometry: C–O ${r.coBondLengthPm} pm, angle ${formatBondAngle(r.bondAngleDeg)}`}
                   >
+                    {!reducedMotion && showLonePairs && (
+                      <ellipse
+                        cx={196 + (active ? driftX : 0)}
+                        cy={86 - 18 + (active ? driftY : 0)}
+                        rx={24 + (active ? 2.5 * pulseWave : 0)}
+                        ry={13 + (active ? 1.5 * pulseWave : 0)}
+                        fill="var(--lone-pair)"
+                        fillOpacity={active ? 0.2 : 0.1}
+                      />
+                    )}
+                    {!reducedMotion && active && play > 0.04 && play < 0.96 && (
+                      <circle
+                        cx={196}
+                        cy={86}
+                        r={lerp(14, 38, smooth01(play))}
+                        fill="none"
+                        stroke="var(--accent)"
+                        strokeWidth={2}
+                        opacity={SMath.sin(play * Math.PI) * 0.65}
+                      />
+                    )}
                     <FunctionalGroupMolecule
                       moleculeId={id}
                       ox={196}
@@ -371,12 +482,19 @@ export function FunctionalGroupGeometryLab({ reducedMotion }: SimulationProps) {
           </div>
           <div className={styles.chartsRow}>
             <div className={styles.chartCard}>
-              <BondLengthChart selected={moleculeId} onSelect={setMoleculeId} />
+              <BondLengthChart
+                selected={moleculeId}
+                tweenCoPm={tween.coPm}
+                reducedMotion={reducedMotion}
+                onSelect={setMoleculeId}
+              />
             </div>
             <div className={styles.chartCard}>
               <BondAngleChart
                 selected={moleculeId}
+                tweenAngleDeg={tween.angleDeg}
                 showTetrahedralRef={showTetrahedralRef}
+                reducedMotion={reducedMotion}
                 onSelect={setMoleculeId}
               />
             </div>
@@ -401,11 +519,45 @@ export function FunctionalGroupGeometryLab({ reducedMotion }: SimulationProps) {
               role="img"
               aria-label={geometrySummary(moleculeId)}
             >
+              {/* Lone-pair cloud drift & orbital pulse behind oxygen/carbon */}
+              {!reducedMotion && showLonePairs && (
+                <ellipse
+                  cx={singleOx + driftX}
+                  cy={singleOy - 20 + driftY}
+                  rx={27 + 2.8 * pulseWave}
+                  ry={14 + 1.8 * pulseWave}
+                  fill="var(--lone-pair)"
+                  fillOpacity={0.18}
+                />
+              )}
+              {!reducedMotion && showMechanism && (
+                <circle
+                  cx={singleC1X}
+                  cy={singleC1Y}
+                  r={18 * singleS * (1.1 + 0.14 * pulseWave)}
+                  fill="none"
+                  stroke={record.carbonHybridisation === 'sp²' ? 'var(--ox)' : 'var(--accent)'}
+                  strokeWidth={1.8}
+                  strokeOpacity={0.55 - 0.18 * pulseWave}
+                />
+              )}
+              {!reducedMotion && play > 0.04 && play < 0.96 && (
+                <circle
+                  cx={singleOx}
+                  cy={singleOy}
+                  r={lerp(14, 42, smooth01(play))}
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth={2.2}
+                  opacity={SMath.sin(play * Math.PI) * 0.65}
+                />
+              )}
+
               <FunctionalGroupMolecule
                 moleculeId={moleculeId}
-                ox={214}
-                oy={84}
-                unitsPerPm={0.76}
+                ox={singleOx}
+                oy={singleOy}
+                unitsPerPm={singleS}
                 showLonePairs={showLonePairs}
                 showTetrahedralRef={showTetrahedralRef}
                 showOrbitalOverlap={showMechanism && moleculeId === 'methanol'}
@@ -422,12 +574,19 @@ export function FunctionalGroupGeometryLab({ reducedMotion }: SimulationProps) {
 
           <div className={styles.chartsStack}>
             <div className={styles.chartCard}>
-              <BondLengthChart selected={moleculeId} onSelect={setMoleculeId} />
+              <BondLengthChart
+                selected={moleculeId}
+                tweenCoPm={tween.coPm}
+                reducedMotion={reducedMotion}
+                onSelect={setMoleculeId}
+              />
             </div>
             <div className={styles.chartCard}>
               <BondAngleChart
                 selected={moleculeId}
+                tweenAngleDeg={tween.angleDeg}
                 showTetrahedralRef={showTetrahedralRef}
+                reducedMotion={reducedMotion}
                 onSelect={setMoleculeId}
               />
             </div>
@@ -447,7 +606,7 @@ export function FunctionalGroupGeometryLab({ reducedMotion }: SimulationProps) {
         <div className={styles.stat}>
           <span className={styles.statLabel}>C–O bond length</span>
           <span className={styles.statValue} data-testid="readout-co-length">
-            {`${record.coBondLengthPm} pm`}
+            {coDisplay}
           </span>
           <span className={styles.statSub}>
             {record.id === 'phenol' ? '6 pm shorter than methanol' : 'sp³ carbon σ bond'}
@@ -471,7 +630,7 @@ export function FunctionalGroupGeometryLab({ reducedMotion }: SimulationProps) {
         <div className={styles.stat}>
           <span className={styles.statLabel}>{`Bond angle (${record.bondAngleLabel})`}</span>
           <span className={styles.statValue} data-testid="readout-bond-angle">
-            {readout.angleDisplay}
+            {angleDisplay}
           </span>
           <span className={styles.statSub} data-testid="readout-angle-delta">
             {`${readout.deviationDisplay} vs ${TETRAHEDRAL_ANGLE.printed}`}

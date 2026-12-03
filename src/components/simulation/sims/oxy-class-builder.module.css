@@ -40,11 +40,27 @@
   aspect-ratio: 560 / 340;
 }
 
+.stageFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--border);
+}
+
 .caption {
   margin: 0;
   font-size: 0.9375rem;
   color: var(--fg-muted);
-  text-align: center;
+  text-align: left;
+}
+
+.replayBtn {
+  font-size: 0.9375rem;
+  padding: var(--space-2) var(--space-3);
+  flex-shrink: 0;
 }
 
 .panel {
@@ -88,6 +104,7 @@
   font-size: 1.05rem;
   font-weight: 700;
   overflow-wrap: anywhere;
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
 }
 
 .verdictCaution {

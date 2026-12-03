@@ -1,6 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type { SimulationProps } from '../registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import { Button } from '@/components/controls'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import {
   DEFAULT_COMPLEX,
   REVERSE_CHALLENGES,
@@ -21,6 +31,7 @@ import {
 } from '@/lib/chem/complex-namer'
 import { romanNumeral } from '@/lib/chem/ncert-c12-unit5-s3-tables'
 import styles from './complex-namer.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const SVG_W = 600
 const SVG_H = 176
@@ -36,10 +47,16 @@ function ComplexDiagram({
   spec,
   result,
   hideNameDetails,
+  play,
+  cycle,
+  reducedMotion,
 }: {
   spec: ComplexSpec
   result: ComplexResult
   hideNameDetails: boolean
+  play: number
+  cycle: number
+  reducedMotion: boolean
 }) {
   const ligands = result.mergedLigands
   const showLeftCounter = result.balanced && result.entityCharge < 0 && result.counterIonCount > 0
@@ -48,7 +65,7 @@ function ComplexDiagram({
 
   // Compute dynamic horizontal positions inside 600px viewBox so nothing ever clips.
   const tileH = 66
-  const tileY = 26
+  const tileY = 22
   const metalW = 76
   const ligCount = ligands.length
   const ligW = ligCount === 0 ? 0 : Math.min(118, Math.floor(310 / ligCount))
@@ -85,6 +102,14 @@ function ComplexDiagram({
 
   const rightCounterX = showRightCounter ? cursor : null
 
+  const pMetal = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.02, 0.34))
+  const pBracket = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.34, 0.68))
+  const pCounter = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.50, 0.84))
+  const pEq = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.62, 0.96))
+
+  const flowEnd = reducedMotion ? SVG_W - 24 : lerp(24, SVG_W - 24, smooth01(segmentProgress(play, 0.08, 0.92)))
+  const flowPulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+
   return (
     <svg
       className={styles.scene}
@@ -94,7 +119,7 @@ function ComplexDiagram({
     >
       {/* Left counter ion (cation) */}
       {showLeftCounter && leftCounterX !== null && counterObj && (
-        <g>
+        <g opacity={pCounter} transform={`translate(${lerp(-6, 0, pCounter).toFixed(1)} 0)`}>
           <rect
             x={leftCounterX}
             y={tileY}
@@ -137,10 +162,12 @@ function ComplexDiagram({
         strokeWidth={2.6}
         strokeLinecap="round"
         strokeLinejoin="round"
+        opacity={pBracket}
+        transform={`translate(${lerp(-6, 0, pBracket).toFixed(1)} 0)`}
       />
 
       {/* Metal tile */}
-      <g>
+      <g opacity={pMetal} transform={`translate(0 ${lerp(8, 0, pMetal).toFixed(1)})`}>
         <rect
           x={metalX}
           y={tileY}
@@ -179,8 +206,9 @@ function ComplexDiagram({
         const x = ligandXs[idx]
         const isAnion = item.ligand.charge < 0
         const tone = isAnion ? 'var(--ion-anion)' : 'var(--accent)'
+        const pLig = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.14 + idx * 0.1, 0.48 + idx * 0.1))
         return (
-          <g key={item.ligand.formula}>
+          <g key={item.ligand.formula} opacity={pLig} transform={`translate(0 ${lerp(8, 0, pLig).toFixed(1)})`}>
             <rect
               x={x}
               y={tileY}
@@ -223,6 +251,8 @@ function ComplexDiagram({
         strokeWidth={2.6}
         strokeLinecap="round"
         strokeLinejoin="round"
+        opacity={pBracket}
+        transform={`translate(${lerp(6, 0, pBracket).toFixed(1)} 0)`}
       />
 
       {/* Entity multiplicity subscript when more than one entity balances the counter ion */}
@@ -235,6 +265,7 @@ function ComplexDiagram({
           fontWeight={700}
           fill="var(--fg)"
           data-testid="entity-count-subscript"
+          opacity={pCounter}
         >
           {String(result.entityCount)}
         </text>
@@ -242,7 +273,7 @@ function ComplexDiagram({
 
       {/* Right counter ion (anion) */}
       {showRightCounter && rightCounterX !== null && counterObj && (
-        <g>
+        <g opacity={pCounter} transform={`translate(${lerp(6, 0, pCounter).toFixed(1)} 0)`}>
           <rect
             x={rightCounterX}
             y={tileY}
@@ -277,6 +308,10 @@ function ComplexDiagram({
         </g>
       )}
 
+      {/* Assembly flow track */}
+      <line x1={24} y1={106} x2={SVG_W - 24} y2={106} stroke="var(--border)" strokeWidth={1.6} />
+      <line x1={24} y1={106} x2={flowEnd} y2={106} stroke="var(--accent)" strokeWidth={2.4} strokeLinecap="round" />
+
       {/* Charge balance equation bar */}
       <rect
         x={22}
@@ -285,10 +320,10 @@ function ComplexDiagram({
         height={44}
         rx={10}
         fill="var(--surface)"
-        stroke="var(--border)"
-        strokeWidth={1.2}
+        stroke={pEq > 0.85 ? 'var(--accent)' : 'var(--border)'}
+        strokeWidth={1.2 + (reducedMotion ? 0 : flowPulse * 0.5)}
       />
-      <text x={SVG_W / 2} y={146} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
+      <text x={SVG_W / 2} y={146} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)" opacity={pEq}>
         {hideNameDetails
           ? `Entity charge: ${signedText(spec.oxidationState)} + (${signedText(result.ligandChargeSum)}) = ${signedText(result.entityCharge)}`
           : `Entity charge: ${signedText(spec.oxidationState)} + (${signedText(result.ligandChargeSum)}) = ${signedText(result.entityCharge)}  |  CN = ${result.coordinationNumber}`}
@@ -297,16 +332,24 @@ function ComplexDiagram({
   )
 }
 
-export function ComplexNamer() {
+export function ComplexNamer({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
   const [mode, setMode] = useState<'forward' | 'reverse'>('forward')
   const [spec, setSpec] = useState<ComplexSpec>(DEFAULT_COMPLEX)
   const [challengeIdx, setChallengeIdx] = useState(0)
   const [checkResult, setCheckResult] = useState<{ matched: boolean; feedback: string } | null>(null)
   const [revealed, setRevealed] = useState(false)
+  const [assemblyTick, setAssemblyTick] = useState(0)
 
   const result = evaluateComplex(spec)
   const challenge = REVERSE_CHALLENGES[challengeIdx]
   const oxStates = oxidationStatesForMetal(spec.metal)
+
+  const play = useProgressPlay(`${result.fullFormula}-${mode}-${assemblyTick}`, reducedMotion, 1.0)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 3.0, 0.35)
+  const readoutReveal = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.35, 0.85))
 
   const updateMetal = (metal: MetalSymbol) => {
     const allowed = oxidationStatesForMetal(metal)
@@ -394,7 +437,7 @@ export function ComplexNamer() {
       : `Name to formula challenge: ${challenge.targetName}. Current formula ${result.fullFormula}. ${checkResult ? checkResult.feedback : ''}`
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       {/* Mode toggle bar */}
       <div className={styles.modeBar} role="group" aria-label="Simulation direction">
         <button
@@ -525,7 +568,23 @@ export function ComplexNamer() {
 
       {/* Stage: SVG Diagram + Formula & Name Readouts */}
       <div className={styles.stage}>
-        <ComplexDiagram spec={spec} result={result} hideNameDetails={mode === 'reverse' && !revealed} />
+        <div className={styles.stageToolbar}>
+          <p className={styles.stageHint}>
+            Watch metal, ligands, brackets and counter ions assemble in order
+          </p>
+          <Button variant="secondary" onClick={() => setAssemblyTick((t) => t + 1)}>
+            Replay assembly
+          </Button>
+        </div>
+
+        <ComplexDiagram
+          spec={spec}
+          result={result}
+          hideNameDetails={mode === 'reverse' && !revealed}
+          play={play}
+          cycle={cycle}
+          reducedMotion={reducedMotion}
+        />
 
         {!result.balanced && result.balanceNote && (
           <div className={styles.warningBox} role="status">
@@ -545,7 +604,11 @@ export function ComplexNamer() {
         <div className={styles.readouts}>
           <div className={styles.readoutCard}>
             <span className={styles.readoutLabel}>Formula</span>
-            <p className={styles.formulaValue} data-testid="complex-formula">
+            <p
+              className={styles.formulaValue}
+              data-testid="complex-formula"
+              style={reducedMotion ? undefined : { opacity: 0.4 + 0.6 * readoutReveal }}
+            >
               {result.fullFormula}
             </p>
             <p className={styles.metaLine}>
@@ -560,7 +623,11 @@ export function ComplexNamer() {
           {mode === 'forward' ? (
             <div className={styles.readoutCard}>
               <span className={styles.readoutLabel}>Systematic IUPAC name</span>
-              <p className={styles.nameValue} data-testid="complex-name">
+              <p
+                className={styles.nameValue}
+                data-testid="complex-name"
+                style={reducedMotion ? undefined : { opacity: 0.4 + 0.6 * readoutReveal }}
+              >
                 {result.fullName}
               </p>
               <p className={styles.metaLine}>

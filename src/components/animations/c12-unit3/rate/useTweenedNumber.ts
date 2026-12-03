@@ -8,7 +8,7 @@ import gsap from 'gsap'
  * reduced motion it is simply `target`. The tween is killed on cleanup, so a fast scroll never
  * leaves two tweens fighting over one value.
  */
-export function useTweenedNumber(target: number, reducedMotion: boolean, duration = 1.0): number {
+export function useTweenedNumber(target: number, reducedMotion: boolean, duration = 1.45): number {
   const [value, setValue] = useState(target)
   const current = useRef(target)
 
@@ -41,7 +41,7 @@ export function useSweptNumber(
   from: number,
   to: number,
   reducedMotion: boolean,
-  duration = 1.6
+  duration = 2.1
 ): number {
   const [value, setValue] = useState(from)
 

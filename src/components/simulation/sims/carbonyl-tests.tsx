@@ -1,8 +1,17 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/controls'
 import { SimulationControls } from '@/components/simulation/Simulation'
+import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import { SkeletalFormula } from '@/components/organic'
 import { molecularFormula, parseSmiles } from '@/lib/chem/molecule-parse'
 import {
@@ -17,6 +26,7 @@ import {
   type ReductionId,
   type TestId,
 } from '@/lib/chem/carbonyl-tests'
+import { SMath } from '@/lib/stable-math'
 import styles from './carbonyl-tests.module.css'
 
 const REDUCTIONS: readonly { id: ReductionId; label: string; reagent: string }[] = [
@@ -43,6 +53,12 @@ const SHORT_RESULT: Record<Outcome, string> = {
   'no-change': 'no change',
 }
 
+const SPECIES_BADGE: Record<Exclude<Outcome, 'no-change'>, string> = {
+  mirror: 'Ag ↓',
+  'red-precipitate': 'Cu₂O ↓',
+  'yellow-precipitate': 'CHI₃ ↓',
+}
+
 function outcomeSentence(outcome: Outcome, test: TestId): string {
   switch (outcome) {
     case 'mirror':
@@ -58,29 +74,123 @@ function outcomeSentence(outcome: Outcome, test: TestId): string {
   }
 }
 
-/** Glass tube at horizontal centre cx, with a liquid level and the test result drawn in it. */
-function Tube({ cx, test, outcome, selected }: { cx: number; test: TestId; outcome: Outcome; selected: boolean }) {
+/** Glass tube at horizontal centre cx, with animated silver mirror or settling precipitate. */
+function Tube({
+  cx,
+  test,
+  outcome,
+  selected,
+  progress,
+  cycle,
+  reducedMotion,
+  onSelect,
+}: {
+  cx: number
+  test: TestId
+  outcome: Outcome
+  selected: boolean
+  progress: number
+  cycle: number
+  reducedMotion: boolean
+  onSelect: () => void
+}) {
   const blue = test === 'fehling'
+  const settle = smooth01(segmentProgress(progress, 0.12, 0.92))
+  const mirrorP = smooth01(segmentProgress(progress, 0.1, 0.9))
+  const glintY = lerp(246, 342, (cycle * 1.2) % 1)
+  const pulse = 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+
   return (
-    <g data-testid={`tube-${test}`} data-outcome={outcome}>
+    <g
+      data-testid={`tube-${test}`}
+      data-outcome={outcome}
+      className={styles.clickableTube}
+      onClick={onSelect}
+    >
       {selected ? <rect x={cx - 38} y={96} width={76} height={296} rx={16} className={styles.selectedRack} /> : null}
+      {outcome !== 'no-change' ? (
+        <text
+          x={cx}
+          y={82}
+          textAnchor="middle"
+          fontSize={15}
+          fontWeight={600}
+          fontFamily="var(--font-sans)"
+          fill="var(--fg)"
+          opacity={settle}
+        >
+          {SPECIES_BADGE[outcome]}
+        </text>
+      ) : null}
       <path d={`M${cx - 24} 120 V348 A24 24 0 0 0 ${cx + 24} 348 V120`} fill="var(--surface)" stroke="var(--fg-subtle)" strokeWidth={2} />
       <path
         d={`M${cx - 22} 232 V348 A22 22 0 0 0 ${cx + 22} 348 V232 Z`}
         className={blue ? styles.blueLiquid : styles.clearLiquid}
       />
       {outcome === 'mirror' ? (
-        <path d={`M${cx - 21} 240 V348 A21 21 0 0 0 ${cx + 21} 348 V240`} fill="none" stroke="var(--neutron)" strokeWidth={5} strokeLinecap="round" />
+        <g>
+          <path
+            d={`M${cx - 21} 240 V348 A21 21 0 0 0 ${cx + 21} 348 V240`}
+            fill="none"
+            stroke="var(--neutron)"
+            strokeWidth={5}
+            strokeLinecap="round"
+            pathLength={1}
+            strokeDasharray="1 1"
+            strokeDashoffset={1 - mirrorP}
+          />
+          {!reducedMotion && mirrorP > 0.75 ? (
+            <line
+              x1={cx - 16}
+              y1={glintY}
+              x2={cx - 11}
+              y2={glintY - 12}
+              stroke="var(--surface)"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              opacity={0.85}
+            />
+          ) : null}
+        </g>
       ) : null}
       {outcome === 'red-precipitate'
-        ? [[-10, 354], [-2, 359], [6, 355], [12, 360], [-5, 364], [3, 366]].map(([dx, y]) => (
-            <circle key={`${dx}-${y}`} cx={cx + dx} cy={y} r={2.8} fill="var(--el-Br)" />
-          ))
+        ? [
+            [-10, 354, 0],
+            [-2, 359, 0.08],
+            [6, 355, 0.04],
+            [12, 360, 0.12],
+            [-5, 364, 0.06],
+            [3, 366, 0.1],
+          ].map(([dx, y, delay]) => {
+            const p = smooth01(segmentProgress(progress, 0.1 + delay, 0.85 + delay * 0.5))
+            const curY = reducedMotion ? y : lerp(248, y, p)
+            return <circle key={`${dx}-${y}`} cx={cx + dx} cy={curY} r={2.8} fill="var(--el-Br)" opacity={lerp(0.25, 1, p)} />
+          })
         : null}
       {outcome === 'yellow-precipitate'
-        ? [[-10, 356], [-1, 362], [8, 357], [4, 366], [-6, 365]].map(([dx, y]) => (
-            <rect key={`${dx}-${y}`} x={cx + dx - 2.5} y={y - 2.5} width={5} height={5} fill="var(--el-S)" transform={`rotate(45 ${cx + dx} ${y})`} />
-          ))
+        ? [
+            [-10, 356, 0],
+            [-1, 362, 0.08],
+            [8, 357, 0.04],
+            [4, 366, 0.12],
+            [-6, 365, 0.06],
+          ].map(([dx, y, delay]) => {
+            const p = smooth01(segmentProgress(progress, 0.1 + delay, 0.85 + delay * 0.5))
+            const curY = reducedMotion ? y : lerp(250, y, p)
+            const xPos = cx + dx
+            return (
+              <rect
+                key={`${dx}-${y}`}
+                x={xPos - 2.5}
+                y={curY - 2.5}
+                width={5}
+                height={5}
+                fill="var(--el-S)"
+                opacity={lerp(0.3, 0.85 + 0.15 * pulse, p)}
+                transform={`rotate(45 ${xPos} ${curY})`}
+              />
+            )
+          })
         : null}
       <rect x={cx - 30} y={112} width={60} height={8} rx={3} fill="var(--fg-subtle)" />
       <text x={cx} y={410} textAnchor="middle" fontSize={17} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
@@ -93,10 +203,17 @@ function Tube({ cx, test, outcome, selected }: { cx: number; test: TestId; outco
   )
 }
 
-export function CarbonylTests() {
+export function CarbonylTests({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
   const [compound, setCompound] = useState<CompoundId>('butanal')
   const [test, setTest] = useState<TestId>('tollens')
   const [reduction, setReduction] = useState<ReductionId>('none')
+  const [runTick, setRunTick] = useState(0)
+
+  const play = useProgressPlay(`${compound}-${test}-${reduction}-${runTick}`, reducedMotion, 1.2)
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 2.8, 0.35)
 
   const smiles = compoundSmiles(compound)
   const graph = useMemo(() => parseSmiles(smiles), [smiles])
@@ -110,15 +227,18 @@ export function CarbonylTests() {
 
   const testLabel = TESTS.find((t) => t.id === test)?.label ?? ''
   const productLine = active.productLabel ? `Product: ${active.productLabel}.` : 'No product to name.'
-  const reductionLine = reduction === 'none'
-    ? ''
-    : reduced
-      ? `Reduced with ${reagent}: ${reduced.name}.`
-      : `${reagent} has no carbonyl group to reduce, so ${name} is unchanged.`
+  const reductionLine =
+    reduction === 'none'
+      ? ''
+      : reduced
+        ? `Reduced with ${reagent}: ${reduced.name}.`
+        : `${reagent} has no carbonyl group to reduce, so ${name} is unchanged.`
   const live = `${name}, ${testLabel}: ${outcomeSentence(active.outcome, test)} ${productLine} ${reductionLine}`.trim()
 
+  const pRed = smooth01(segmentProgress(play, 0, 0.45))
+
   return (
-    <div className={styles.root} data-testid="carbonyl-tests">
+    <div ref={rootRef} className={styles.root} data-testid="carbonyl-tests">
       <div className={styles.layout}>
         <figure className={styles.stage}>
           <svg viewBox="0 0 560 480" role="img" aria-label={live} className={styles.drawing} data-testid="carbonyl-drawing">
@@ -131,15 +251,41 @@ export function CarbonylTests() {
             <SkeletalFormula graph={graph} scale={40} x={130} y={150} />
             {reduced && reducedGraph ? (
               <g>
-                <line x1={130} y1={222} x2={130} y2={262} stroke="var(--fg-muted)" strokeWidth={2} />
-                <path d="M124 256 L130 268 L136 256 Z" fill="var(--fg-muted)" />
+                <line x1={130} y1={222} x2={130} y2={lerp(230, 262, pRed)} stroke="var(--fg-muted)" strokeWidth={2} />
+                {pRed > 0.6 && <path d="M124 256 L130 268 L136 256 Z" fill="var(--fg-muted)" />}
                 <text x={146} y={248} fontSize={16} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
                   {reagent}
                 </text>
-                <SkeletalFormula graph={reducedGraph} scale={40} x={130} y={340} />
-                <text x={24} y={420} fontSize={16} fontFamily="var(--font-sans)" fill="var(--fg)">
-                  {`Product: ${reduced.name}`}
-                </text>
+                {reduction === 'hydrocarbon' && !reducedMotion ? (
+                  <g>
+                    {[0, 1, 2].map((i) => {
+                      const t = (cycle + i * 0.33) % 1
+                      const op = t < 0.2 ? t / 0.2 : t > 0.8 ? (1 - t) / 0.2 : 1
+                      return (
+                        <circle
+                          key={i}
+                          cx={94 + i * 9 + SMath.sin(t * Math.PI * 2) * 2}
+                          cy={262 - t * 28}
+                          r={3}
+                          fill="var(--accent)"
+                          fillOpacity={0.28 * op}
+                          stroke="var(--accent)"
+                          strokeWidth={1.1}
+                          strokeOpacity={0.8 * op}
+                        />
+                      )
+                    })}
+                    <text x={52} y={252} fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
+                      N₂ ↑
+                    </text>
+                  </g>
+                ) : null}
+                <g opacity={pRed}>
+                  <SkeletalFormula graph={reducedGraph} scale={40} x={130} y={340} />
+                  <text x={24} y={420} fontSize={16} fontFamily="var(--font-sans)" fill="var(--fg)">
+                    {`Product: ${reduced.name}`}
+                  </text>
+                </g>
               </g>
             ) : reduction !== 'none' ? (
               <text x={24} y={262} fontSize={16} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
@@ -153,14 +299,23 @@ export function CarbonylTests() {
                 test={t.id}
                 outcome={results[i].outcome}
                 selected={t.id === test}
+                progress={play}
+                cycle={cycle}
+                reducedMotion={reducedMotion}
+                onSelect={() => setTest(t.id)}
               />
             ))}
           </svg>
-          <figcaption className={styles.caption}>
-            {name}, {formula}. Tube results for the three tests on the same compound.
-            <br />
-            {`Tests run on: ${reduced ? reduced.name : name}.`}
-          </figcaption>
+          <div className={styles.stageFooter}>
+            <figcaption className={styles.caption}>
+              {name}, {formula}. Tube results for the three tests on the same compound.
+              <br />
+              {`Tests run on: ${reduced ? reduced.name : name}.`}
+            </figcaption>
+            <Button variant="secondary" onClick={() => setRunTick((t) => t + 1)}>
+              Run test
+            </Button>
+          </div>
         </figure>
 
         <div className={styles.panel}>

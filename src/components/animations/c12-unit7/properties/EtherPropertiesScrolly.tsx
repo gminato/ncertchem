@@ -1,5 +1,16 @@
 'use client'
 
+import { useRef, useState } from 'react'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/scrolly-motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import { SMath } from '@/lib/stable-math'
 import {
   LonePairDots,
   StatusPill,
@@ -12,7 +23,6 @@ import {
   ETHER_PROPERTIES_STEPS,
   PROPERTIES_RECORDS,
 } from './ether-properties-steps'
-import { SMath } from '@/lib/stable-math'
 
 export interface EtherPropertiesScrollyProps {
   step: number
@@ -22,8 +32,16 @@ export interface EtherPropertiesScrollyProps {
 const W = 560
 const H = 472
 
-function StepDipoleNoSelfHBond() {
-  // Bent C-O-C at 111.7 deg around O(260, 126)
+function StepDipoleNoSelfHBond({
+  play,
+  cycle,
+  animateFlow,
+}: {
+  play: number
+  cycle: number
+  animateFlow: boolean
+}) {
+  // Bent C-O-C at 111.7 deg around O(248, 124)
   const ox = 248
   const oy = 124
   const halfAngleRad = ((ETHER_GEOMETRY.angleDeg / 2) * Math.PI) / 180
@@ -32,6 +50,11 @@ function StepDipoleNoSelfHBond() {
   const leftCy = oy + SMath.cos(halfAngleRad) * bondLen
   const rightCx = ox + SMath.sin(halfAngleRad) * bondLen
   const rightCy = oy + SMath.cos(halfAngleRad) * bondLen
+
+  const dipoleP = smooth01(segmentProgress(play, 0.1, 0.65))
+  const cardsReveal = smooth01(segmentProgress(play, 0.42, 0.92))
+  const netY2 = lerp(202, 116, dipoleP)
+  const pulseOp = animateFlow ? 0.72 + 0.28 * SMath.sin(cycle * Math.PI * 2) : 1
 
   return (
     <g>
@@ -60,17 +83,43 @@ function StepDipoleNoSelfHBond() {
       </text>
 
       {/* Bond dipole arrows pointing C -> O */}
-      <line x1={leftCx + 8} y1={leftCy - 24} x2={ox - 20} y2={oy - 6} stroke="var(--dipole)" strokeWidth={2} />
-      <polygon points={`${ox - 20},${oy - 6} ${ox - 30},${oy - 4} ${ox - 25},${oy + 5}`} fill="var(--dipole)" />
-      <line x1={rightCx - 8} y1={rightCy - 24} x2={ox + 20} y2={oy - 6} stroke="var(--dipole)" strokeWidth={2} />
-      <polygon points={`${ox + 20},${oy - 6} ${ox + 30},${oy - 4} ${ox + 25},${oy + 5}`} fill="var(--dipole)" />
+      <g opacity={dipoleP}>
+        <line
+          x1={leftCx + 8}
+          y1={leftCy - 24}
+          x2={lerp(leftCx + 8, ox - 20, dipoleP)}
+          y2={lerp(leftCy - 24, oy - 6, dipoleP)}
+          stroke="var(--dipole)"
+          strokeWidth={2}
+        />
+        <polygon
+          points={`${ox - 20},${oy - 6} ${ox - 30},${oy - 4} ${ox - 25},${oy + 5}`}
+          fill="var(--dipole)"
+          opacity={segmentProgress(dipoleP, 0.75, 1)}
+        />
+        <line
+          x1={rightCx - 8}
+          y1={rightCy - 24}
+          x2={lerp(rightCx - 8, ox + 20, dipoleP)}
+          y2={lerp(rightCy - 24, oy - 6, dipoleP)}
+          stroke="var(--dipole)"
+          strokeWidth={2}
+        />
+        <polygon
+          points={`${ox + 20},${oy - 6} ${ox + 30},${oy - 4} ${ox + 25},${oy + 5}`}
+          fill="var(--dipole)"
+          opacity={segmentProgress(dipoleP, 0.75, 1)}
+        />
+      </g>
 
       {/* Oxygen and methyl labels */}
       <text x={ox} y={oy} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--atom-o)">
         O
       </text>
-      <LonePairDots cx={ox} cy={oy} angleDeg={-120} radius={18} />
-      <LonePairDots cx={ox} cy={oy} angleDeg={-60} radius={18} />
+      <g opacity={pulseOp}>
+        <LonePairDots cx={ox} cy={oy} angleDeg={-120} radius={18} />
+        <LonePairDots cx={ox} cy={oy} angleDeg={-60} radius={18} />
+      </g>
       <text x={ox + 28} y={oy - 22} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--delta-minus)">
         δ⁻
       </text>
@@ -90,8 +139,12 @@ function StepDipoleNoSelfHBond() {
       </text>
 
       {/* Net dipole resultant */}
-      <line x1={436} y1={202} x2={436} y2={116} stroke="var(--dipole)" strokeWidth={2.8} strokeLinecap="round" />
-      <polygon points="436,106 429,118 443,118" fill="var(--dipole)" />
+      <line x1={436} y1={202} x2={436} y2={netY2} stroke="var(--dipole)" strokeWidth={2.8} strokeLinecap="round" />
+      <polygon
+        points="436,106 429,118 443,118"
+        fill="var(--dipole)"
+        opacity={segmentProgress(dipoleP, 0.75, 1)}
+      />
       <text x={436} y={222} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--dipole)">
         Net dipole &gt; 0
       </text>
@@ -100,43 +153,54 @@ function StepDipoleNoSelfHBond() {
       </text>
 
       {/* Pure ether vs Pure alcohol comparison */}
-      <SvgCard x={20} y={262} width={250} height={146} tone="caution" />
-      <text x={145} y={288} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--caution)">
-        Pure Ether (R₂O)
-      </text>
-      <text x={82} y={326} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
-        R–O–R
-      </text>
-      <text x={145} y={326} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--caution)">
-        ×
-      </text>
-      <text x={208} y={326} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
-        R–O–R
-      </text>
-      <text x={145} y={358} textAnchor="middle" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
-        No hydrogen on oxygen
-      </text>
-      <text x={145} y={384} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--caution)">
-        No self H-bonding
-      </text>
+      <g opacity={0.3 + 0.7 * cardsReveal}>
+        <SvgCard x={20} y={262} width={250} height={146} tone="caution" />
+        <text x={145} y={288} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--caution)">
+          Pure Ether (R₂O)
+        </text>
+        <text x={82} y={326} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
+          R–O–R
+        </text>
+        <text x={145} y={326} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--caution)">
+          ×
+        </text>
+        <text x={208} y={326} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
+          R–O–R
+        </text>
+        <text x={145} y={358} textAnchor="middle" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
+          No hydrogen on oxygen
+        </text>
+        <text x={145} y={384} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--caution)">
+          No self H-bonding
+        </text>
 
-      <SvgCard x={290} y={262} width={250} height={146} tone="success" />
-      <text x={415} y={288} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--success)">
-        Pure Alcohol (ROH)
-      </text>
-      <text x={346} y={326} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
-        R–O–H
-      </text>
-      <line x1={380} y1={321} x2={428} y2={321} stroke="var(--accent)" strokeWidth={2.6} strokeDasharray="5 4" />
-      <text x={476} y={326} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
-        O(H)–R
-      </text>
-      <text x={415} y={358} textAnchor="middle" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
-        Carries polar O–H group
-      </text>
-      <text x={415} y={384} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--success)">
-        Strong O–H⋯O network
-      </text>
+        <SvgCard x={290} y={262} width={250} height={146} tone="success" />
+        <text x={415} y={288} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--success)">
+          Pure Alcohol (ROH)
+        </text>
+        <text x={346} y={326} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
+          R–O–H
+        </text>
+        <line
+          x1={380}
+          y1={321}
+          x2={428}
+          y2={321}
+          stroke="var(--accent)"
+          strokeWidth={2.6}
+          strokeDasharray="5 4"
+          className={animateFlow ? motionStyles.flowDash : undefined}
+        />
+        <text x={476} y={326} textAnchor="middle" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
+          O(H)–R
+        </text>
+        <text x={415} y={358} textAnchor="middle" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
+          Carries polar O–H group
+        </text>
+        <text x={415} y={384} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--success)">
+          Strong O–H⋯O network
+        </text>
+      </g>
 
       <StatusPill cx={W / 2} cy={440} width={450} tone="accent">
         Weak dipole-dipole forces → alkane-like boiling point
@@ -145,7 +209,7 @@ function StepDipoleNoSelfHBond() {
   )
 }
 
-function StepBoilingPointBars() {
+function StepBoilingPointBars({ play }: { play: number }) {
   const chartX = 86
   const chartY = 92
   const chartW = 446
@@ -159,6 +223,7 @@ function StepBoilingPointBars() {
 
   const etherY = yOf(307.6)
   const alcoholY = yOf(390)
+  const gapAlpha = smooth01(segmentProgress(play, 0.72, 1))
 
   return (
     <g>
@@ -211,28 +276,33 @@ function StepBoilingPointBars() {
       <line x1={chartX} y1={chartY + chartH} x2={chartX + chartW} y2={chartY + chartH} stroke="var(--fg-muted)" strokeWidth={1.8} />
 
       {/* Dashed reference line from ethoxyethane bp across to alcohol column */}
-      <line
-        x1={barCenters[1]}
-        y1={etherY}
-        x2={barCenters[2] - 34}
-        y2={etherY}
-        stroke="var(--accent)"
-        strokeWidth={1.6}
-        strokeDasharray="5 4"
-      />
-      {/* Vertical gap indicator */}
-      <line x1={386} y1={alcoholY} x2={386} y2={etherY} stroke="var(--success)" strokeWidth={2} />
-      <line x1={380} y1={alcoholY} x2={392} y2={alcoholY} stroke="var(--success)" strokeWidth={2} />
-      <line x1={380} y1={etherY} x2={392} y2={etherY} stroke="var(--success)" strokeWidth={2} />
-      <text x={386} y={(alcoholY + etherY) / 2} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--success)" stroke="var(--surface)" strokeWidth={5} paintOrder="stroke">
-        +82.4 K
-      </text>
+      <g opacity={gapAlpha}>
+        <line
+          x1={barCenters[1]}
+          y1={etherY}
+          x2={barCenters[2] - 34}
+          y2={etherY}
+          stroke="var(--accent)"
+          strokeWidth={1.6}
+          strokeDasharray="5 4"
+        />
+        {/* Vertical gap indicator */}
+        <line x1={386} y1={alcoholY} x2={386} y2={etherY} stroke="var(--success)" strokeWidth={2} />
+        <line x1={380} y1={alcoholY} x2={392} y2={alcoholY} stroke="var(--success)" strokeWidth={2} />
+        <line x1={380} y1={etherY} x2={392} y2={etherY} stroke="var(--success)" strokeWidth={2} />
+        <text x={386} y={(alcoholY + etherY) / 2} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--success)" stroke="var(--surface)" strokeWidth={5} paintOrder="stroke">
+          {`+${ETHER_GEOMETRY.alcoholEtherBpGapK} K`}
+        </text>
+      </g>
 
       {/* Bars */}
       {PROPERTIES_RECORDS.map((rec, i) => {
         const cx = barCenters[i]
-        const top = yOf(rec.bpK)
-        const h = chartY + chartH - top
+        const barP = smooth01(segmentProgress(play, i * 0.1, 0.72 + i * 0.1))
+        const topFull = yOf(rec.bpK)
+        const top = yOf(rec.bpK * barP)
+        const h = Math.max(0, chartY + chartH - top)
+        const labelAlpha = segmentProgress(barP, 0.6, 1)
         return (
           <g key={rec.id}>
             <rect
@@ -246,7 +316,7 @@ function StepBoilingPointBars() {
             />
             <text
               x={cx}
-              y={top - 12}
+              y={topFull - 12}
               textAnchor="middle"
               fontSize={16}
               fontWeight={700}
@@ -255,6 +325,7 @@ function StepBoilingPointBars() {
               stroke="var(--surface)"
               strokeWidth={4}
               paintOrder="stroke"
+              opacity={labelAlpha}
             >
               {`${rec.printedBp} K`}
             </text>
@@ -282,6 +353,8 @@ function MiniBeaker({
   value,
   note,
   mode,
+  fillScale,
+  meniscusShift,
 }: {
   cx: number
   topY: number
@@ -289,11 +362,17 @@ function MiniBeaker({
   value: string
   note: string
   mode: 'immiscible' | 'ether' | 'alcohol'
+  fillScale: number
+  meniscusShift: number
 }) {
   const bx = cx - 32
   const by = topY + 26
   const bw = 64
   const bh = 68
+  const fullH = 52
+  const h = Math.max(4, fullH * fillScale)
+  const y = by + 14 + (fullH - h) + meniscusShift * 0.5
+
   return (
     <g>
       <text x={cx} y={topY + 12} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
@@ -303,15 +382,23 @@ function MiniBeaker({
       <rect x={bx} y={by} width={bw} height={bh} rx={6} fill="var(--glass-fill)" stroke="var(--glass-wall)" strokeWidth={1.8} />
       {mode === 'immiscible' ? (
         <>
-          <rect x={bx + 2} y={by + 12} width={bw - 4} height={20} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={1.2} />
+          <rect
+            x={bx + 2}
+            y={by + 12 + meniscusShift * 0.5}
+            width={bw - 4}
+            height={20 * fillScale}
+            fill="var(--caution-soft)"
+            stroke="var(--caution)"
+            strokeWidth={1.2}
+          />
           <rect x={bx + 2} y={by + 32} width={bw - 4} height={34} rx={4} fill="var(--liquid)" />
         </>
       ) : (
         <rect
           x={bx + 2}
-          y={by + 14}
+          y={y}
           width={bw - 4}
-          height={52}
+          height={h}
           rx={4}
           fill={mode === 'ether' ? 'var(--accent-soft)' : 'var(--success-soft)'}
           stroke={mode === 'ether' ? 'var(--accent)' : 'var(--success)'}
@@ -328,7 +415,22 @@ function MiniBeaker({
   )
 }
 
-function StepWaterMiscibility() {
+function StepWaterMiscibility({
+  play,
+  cycle,
+  animateFlow,
+}: {
+  play: number
+  cycle: number
+  animateFlow: boolean
+}) {
+  const b0 = smooth01(segmentProgress(play, 0.15, 0.68))
+  const b1 = smooth01(segmentProgress(play, 0.25, 0.78))
+  const b2 = smooth01(segmentProgress(play, 0.35, 0.88))
+  const wave0 = animateFlow ? SMath.sin(cycle * Math.PI * 2) * 1.4 : 0
+  const wave1 = animateFlow ? SMath.sin((cycle + 0.3) * Math.PI * 2) * 1.4 : 0
+  const wave2 = animateFlow ? SMath.sin((cycle + 0.6) * Math.PI * 2) * 1.4 : 0
+
   return (
     <g>
       <SvgHeader
@@ -357,7 +459,16 @@ function StepWaterMiscibility() {
       <LonePairDots cx={194} cy={146} angleDeg={-85} radius={18} />
 
       {/* Dashed H-bond to water H */}
-      <line x1={218} y1={146} x2={292} y2={146} stroke="var(--accent)" strokeWidth={2.6} strokeDasharray="6 4" />
+      <line
+        x1={218}
+        y1={146}
+        x2={292}
+        y2={146}
+        stroke="var(--accent)"
+        strokeWidth={2.6}
+        strokeDasharray="6 4"
+        className={animateFlow ? motionStyles.flowDash : undefined}
+      />
       <text x={255} y={128} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--accent)">
         H-bond
       </text>
@@ -386,13 +497,13 @@ function StepWaterMiscibility() {
 
       {/* Three miscibility beakers */}
       <SvgCard x={20} y={232} width={164} height={176} tone="caution" />
-      <MiniBeaker cx={102} topY={240} title="n-Pentane" value="Immiscible" note="No O atom" mode="immiscible" />
+      <MiniBeaker cx={102} topY={240} title="n-Pentane" value="Immiscible" note="No O atom" mode="immiscible" fillScale={b0} meniscusShift={wave0} />
 
       <SvgCard x={198} y={232} width={164} height={176} tone="accent" />
-      <MiniBeaker cx={280} topY={240} title="Ethoxyethane" value="7.5 g / 100 mL" note="Accepts H-bond" mode="ether" />
+      <MiniBeaker cx={280} topY={240} title="Ethoxyethane" value="7.5 g / 100 mL" note="Accepts H-bond" mode="ether" fillScale={b1} meniscusShift={wave1} />
 
       <SvgCard x={376} y={232} width={164} height={176} tone="success" />
-      <MiniBeaker cx={458} topY={240} title="Butan-1-ol" value="9 g / 100 mL" note="Donor &amp; acceptor" mode="alcohol" />
+      <MiniBeaker cx={458} topY={240} title="Butan-1-ol" value="9 g / 100 mL" note="Donor &amp; acceptor" mode="alcohol" fillScale={b2} meniscusShift={wave2} />
 
       <StatusPill cx={W / 2} cy={440} width={446} tone="success">
         Lower ethers show alcohol-like miscibility in water
@@ -401,24 +512,53 @@ function StepWaterMiscibility() {
   )
 }
 
-export function EtherPropertiesScrolly({ step }: EtherPropertiesScrollyProps) {
+export function EtherPropertiesScrolly({ step, reducedMotion }: EtherPropertiesScrollyProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const index = clampStep(step, ETHER_PROPERTIES_STEPS.length)
+  const [replayTick, setReplayTick] = useState(0)
+
+  const play = useProgressPlay(`${index}-${replayTick}`, reducedMotion, 1.1)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 3.0, 0.35)
+  const animateFlow = isActive && !reducedMotion
+
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      role="img"
-      aria-label={`Physical properties of ethers: ${ETHER_PROPERTIES_STEPS[index].title}`}
-      data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
-    >
-      {index === 0 ? (
-        <StepDipoleNoSelfHBond />
-      ) : index === 1 ? (
-        <StepBoilingPointBars />
-      ) : (
-        <StepWaterMiscibility />
-      )}
-    </svg>
+    <div ref={rootRef} className={motionStyles.scrollyWrap}>
+      <svg
+        className={motionStyles.scrollySvg}
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        role="img"
+        aria-label={`Physical properties of ethers: ${ETHER_PROPERTIES_STEPS[index].title}`}
+        data-step={index}
+      >
+        {index === 0 ? (
+          <StepDipoleNoSelfHBond play={play} cycle={cycle} animateFlow={animateFlow} />
+        ) : index === 1 ? (
+          <StepBoilingPointBars play={play} />
+        ) : (
+          <StepWaterMiscibility play={play} cycle={cycle} animateFlow={animateFlow} />
+        )}
+      </svg>
+
+      <div className={motionStyles.scrollyToolbar}>
+        <p className={motionStyles.scrollyHint}>
+          {index === 0
+            ? 'Bent C–O–C creates a net dipole without O–H self H-bonding.'
+            : index === 1
+              ? 'Compare boiling points across similar molar-mass families.'
+              : 'Ether lone pairs accept H-bonds from water molecules.'}
+        </p>
+        <div className={motionStyles.scrollyBtnGroup}>
+          <button
+            type="button"
+            className={motionStyles.scrollyBtn}
+            onClick={() => setReplayTick((t) => t + 1)}
+          >
+            Replay step
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }

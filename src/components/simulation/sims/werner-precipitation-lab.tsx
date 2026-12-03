@@ -1,7 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { SimulationProps } from '../registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import { Button } from '@/components/controls'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import {
   evaluateWernerComplex,
   MAX_AMMONIA,
@@ -45,10 +54,23 @@ function siteCoords(cx: number, cy: number, r: number, index: number) {
   return { x: cx + r * SMath.cos(rad), y: cy + r * SMath.sin(rad) }
 }
 
-function SiteNode({ x, y, site }: { x: number; y: number; site: OctahedralSite }) {
+function SiteNode({
+  x,
+  y,
+  site,
+  scale = 1,
+}: {
+  x: number
+  y: number
+  site: OctahedralSite
+  scale?: number
+}) {
+  const transform =
+    scale === 1 ? undefined : `translate(${x} ${y}) scale(${scale.toFixed(3)}) translate(${-x} ${-y})`
+
   if (site === 'empty') {
     return (
-      <g>
+      <g transform={transform}>
         <circle
           cx={x}
           cy={y}
@@ -71,7 +93,7 @@ function SiteNode({ x, y, site }: { x: number; y: number; site: OctahedralSite }
   const pillH = 28
 
   return (
-    <g>
+    <g transform={transform}>
       <rect
         x={x - pillW / 2}
         y={y - pillH / 2}
@@ -100,13 +122,25 @@ function SiteNode({ x, y, site }: { x: number; y: number; site: OctahedralSite }
 }
 
 export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
   const [ammonia, setAmmonia] = useState(6)
   const [boundCl, setBoundCl] = useState(0)
   const [arrangement, setArrangement] = useState<IsomerArrangement>('trans')
   const [agno3Added, setAgno3Added] = useState(false)
+  const [precipTick, setPrecipTick] = useState(0)
 
   const evalState = evaluateWernerComplex(ammonia, boundCl, arrangement)
   const ringSwatch = evalState.matchedPreset ? PRESET_SWATCH[evalState.matchedPreset] : CO_TONE
+
+  const complexPlay = useProgressPlay(`${ammonia}-${boundCl}-${arrangement}`, reducedMotion, 0.55)
+  const precipPlay = useProgressPlay(
+    `${agno3Added}-${ammonia}-${boundCl}-${precipTick}`,
+    reducedMotion,
+    1.25,
+  )
+  const ionPhase = useAmbientCycle(isActive, reducedMotion, 3.2, 0.25)
 
   const selectPreset = (presetId: WernerPresetId) => {
     const found = WERNER_PRESETS.find((p) => p.id === presetId)
@@ -141,6 +175,8 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
   const startY = 174 - ((Math.max(1, counterCount) - 1) * spacing) / 2
 
   const chargeText = evalState.entityCharge > 0 ? `+${evalState.entityCharge}` : '0'
+  const spherePulse = reducedMotion ? 0 : 0.5 + 0.5 * SMath.sin(ionPhase * Math.PI * 2)
+  const siteScale = reducedMotion ? 1 : lerp(0.88, 1, smooth01(complexPlay))
 
   const liveSummary =
     `Formula ${evalState.fullFormula}, entity ${evalState.entityFormula}, charge ${chargeText}, ` +
@@ -151,7 +187,7 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
       : 'Silver nitrate not yet added.')
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       {/* Preset selector + steppers + AgNO3 action */}
       <div className={styles.controls}>
         <div className={styles.presetBlock}>
@@ -236,13 +272,22 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
 
           <div className={styles.actionCard}>
             <span className={styles.controlLabel}>Precipitation test</span>
-            <button
-              type="button"
-              className={`${styles.actionBtn} ${agno3Added ? styles.actionBtnDone : ''}`}
-              onClick={() => setAgno3Added((v) => !v)}
-            >
-              {agno3Added ? 'Reset AgNO₃ test' : 'Add AgNO₃ (excess, cold)'}
-            </button>
+            <div className={styles.actionBtnRow}>
+              <button
+                type="button"
+                className={`${styles.actionBtn} ${agno3Added ? styles.actionBtnDone : ''}`}
+                onClick={() => setAgno3Added((v) => !v)}
+              >
+                {agno3Added ? 'Reset AgNO₃ test' : 'Add AgNO₃ (excess, cold)'}
+              </button>
+              <Button
+                variant="secondary"
+                disabled={!agno3Added || counterCount === 0}
+                onClick={() => setPrecipTick((t) => t + 1)}
+              >
+                Replay precipitation
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -278,7 +323,7 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
           <circle
             cx={cx}
             cy={cy}
-            r={114}
+            r={114 + (reducedMotion ? 0 : spherePulse * 1.5)}
             fill={ringSwatch}
             fillOpacity={0.07}
             stroke={ringSwatch}
@@ -307,13 +352,14 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
           {/* Bonds from Co3+ to occupied sites */}
           {pts.map((p, i) => {
             const site = evalState.sites[i]
+            const bondP = reducedMotion ? 1 : smooth01(segmentProgress(complexPlay, i * 0.05, 0.55 + i * 0.05))
             return (
               <line
                 key={`bond-${i}`}
                 x1={cx}
                 y1={cy}
-                x2={p.x}
-                y2={p.y}
+                x2={lerp(cx, p.x, bondP)}
+                y2={lerp(cy, p.y, bondP)}
                 stroke={site === 'empty' ? CAUTION : site === 'Cl' ? CL_TONE : BOND}
                 strokeWidth={site === 'Cl' ? 2.6 : site === 'empty' ? 1.5 : 2}
                 strokeDasharray={site === 'empty' ? '4 4' : undefined}
@@ -330,7 +376,7 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
 
           {/* Six octahedral sites */}
           {pts.map((p, i) => (
-            <SiteNode key={`site-${i}`} x={p.x} y={p.y} site={evalState.sites[i]} />
+            <SiteNode key={`site-${i}`} x={p.x} y={p.y} site={evalState.sites[i]} scale={siteScale} />
           ))}
 
           {/* Overflow indicator when > 6 groups */}
@@ -359,7 +405,7 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
             </text>
           )}
 
-          {/* Right zone: Outer counter ions & AgNO3 precipitation */}
+          {/* Right zone: Aqueous beaker with electrolyte drift & AgNO3 precipitation */}
           <text x={464} y={26} textAnchor="middle" fontSize={16} fontWeight={700} fill={FG}>
             {agno3Added ? 'After adding AgNO₃' : 'Free counter ions in solution'}
           </text>
@@ -374,6 +420,38 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
             stroke={BORDER}
             strokeWidth={1.4}
           />
+          {/* Solution meniscus tint inside beaker */}
+          <rect
+            x={348}
+            y={64}
+            width={232}
+            height={230}
+            rx={8}
+            fill={CO_TONE}
+            fillOpacity={counterCount > 0 ? 0.05 : 0.02}
+            stroke="none"
+          />
+          <line
+            x1={348}
+            y1={64}
+            x2={580}
+            y2={64}
+            stroke={CO_TONE}
+            strokeOpacity={0.35}
+            strokeWidth={1.4}
+            strokeDasharray="5 4"
+          />
+
+          {/* Subtle electrolyte conductivity wave when ions drift */}
+          {counterCount > 0 && !agno3Added && (
+            <path
+              d={`M 366 280 Q 416 ${275 + (reducedMotion ? 0 : SMath.sin(ionPhase * Math.PI * 2) * 3)} 464 280 T 562 280`}
+              fill="none"
+              stroke={CL_TONE}
+              strokeOpacity={0.28 + 0.1 * counterCount}
+              strokeWidth={1.6}
+            />
+          )}
 
           {counterCount === 0 ? (
             <g>
@@ -385,23 +463,32 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
               </text>
             </g>
           ) : (
-            <g style={reducedMotion ? undefined : { transition: 'opacity 220ms ease' }}>
+            <g>
               {Array.from({ length: counterCount }, (_, i) => {
                 const y = startY + i * spacing
                 if (!agno3Added) {
+                  const driftX = reducedMotion ? 0 : SMath.sin((ionPhase + i * 0.31) * Math.PI * 2) * 4.5
+                  const driftY = reducedMotion ? 0 : SMath.cos((ionPhase + i * 0.31) * Math.PI * 2) * 3.5
                   return (
                     <g key={`free-${i}`}>
                       <circle
-                        cx={418}
-                        cy={y}
+                        cx={418 + driftX}
+                        cy={y + driftY}
                         r={20}
                         fill={SURFACE}
                         stroke={CL_TONE}
                         strokeWidth={2}
                         strokeDasharray="4 3"
                       />
-                      <circle cx={418} cy={y} r={20} fill={CL_TONE} fillOpacity={0.14} stroke="none" />
-                      <text x={418} y={y + 5} textAnchor="middle" fontSize={15} fontWeight={600} fill={FG}>
+                      <circle
+                        cx={418 + driftX}
+                        cy={y + driftY}
+                        r={20}
+                        fill={CL_TONE}
+                        fillOpacity={0.14}
+                        stroke="none"
+                      />
+                      <text x={418 + driftX} y={y + driftY + 5} textAnchor="middle" fontSize={15} fontWeight={600} fill={FG}>
                         Cl⁻
                       </text>
                       <text x={454} y={y + 5} fontSize={15} fill={MUTED}>
@@ -410,6 +497,12 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
                     </g>
                   )
                 }
+
+                const agSweep = reducedMotion ? 1 : smooth01(segmentProgress(precipPlay, i * 0.08, 0.48 + i * 0.08))
+                const settleP = reducedMotion ? 1 : smooth01(segmentProgress(precipPlay, 0.4 + i * 0.08, 0.94 + i * 0.04))
+                const agY = lerp(74, y - 8, agSweep)
+                const arrowEndX = lerp(404, 458, agSweep)
+                const agclY = lerp(Math.max(82, y - 24), y, settleP)
 
                 return (
                   <g key={`ppt-${i}`}>
@@ -425,31 +518,34 @@ export function WernerPrecipitationLab({ reducedMotion }: SimulationProps) {
                     <text x={380} y={y + 5} textAnchor="middle" fontSize={15} fontWeight={600} fill={FG}>
                       Cl⁻
                     </text>
-                    <text x={432} y={y - 8} textAnchor="middle" fontSize={15} fill={MUTED}>
+                    <text x={432} y={agY} textAnchor="middle" fontSize={15} fill={MUTED} opacity={agSweep}>
                       Ag⁺
                     </text>
                     <line
                       x1={404}
                       y1={y}
-                      x2={458}
+                      x2={arrowEndX}
                       y2={y}
                       stroke={MUTED}
                       strokeWidth={2}
-                      markerEnd="url(#sim-werner-arrow)"
+                      markerEnd={agSweep > 0.2 ? 'url(#sim-werner-arrow)' : undefined}
+                      opacity={agSweep}
                     />
-                    <rect
-                      x={468}
-                      y={y - 16}
-                      width={98}
-                      height={32}
-                      rx={6}
-                      fill={AGCL_BG}
-                      stroke={MUTED}
-                      strokeWidth={1.6}
-                    />
-                    <text x={517} y={y + 5} textAnchor="middle" fontSize={15} fontWeight={600} fill="#1F2023">
-                      AgCl(s)
-                    </text>
+                    <g opacity={settleP}>
+                      <rect
+                        x={468}
+                        y={agclY - 16}
+                        width={98}
+                        height={32}
+                        rx={6}
+                        fill={AGCL_BG}
+                        stroke={MUTED}
+                        strokeWidth={1.6}
+                      />
+                      <text x={517} y={agclY + 5} textAnchor="middle" fontSize={15} fontWeight={600} fill="#1F2023">
+                        AgCl ↓
+                      </text>
+                    </g>
                   </g>
                 )
               })}

@@ -1,7 +1,7 @@
 'use client'
 
 import { Sub, useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
-import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
+import { useTweenedNumber } from '@/components/animations/c12-unit1/useSmoothTween'
 import { Beaker, ConductivityCell } from '@/components/vocab'
 import {
   ACETATE_LAMBDA0,

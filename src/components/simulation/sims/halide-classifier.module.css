@@ -9,7 +9,21 @@
 
 .modeRow {
   display: flex;
-  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actionButton {
+  font-size: 0.9rem;
+  padding: 0.5rem 0.85rem;
 }
 
 .layout {
@@ -95,6 +109,36 @@
   align-items: flex-start;
   line-height: 1.5;
   font-size: 1rem;
+}
+
+.detailButton {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  padding: 0.35rem 0.45rem;
+  margin: -0.35rem -0.45rem;
+  border-radius: var(--radius-sm, 6px);
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  width: calc(100% + 0.9rem);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.detailButton:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.detailButton[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .legend {

@@ -1,10 +1,20 @@
 'use client'
 
-import { useState } from 'react'
-import { Segmented } from '@/components/controls'
+import { useRef, useState } from 'react'
+import { Button, Segmented } from '@/components/controls'
 import { SkeletalFormula, skeletalBounds } from '@/components/organic'
+import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
 import type { MolGraph } from '@/lib/chem/molecule-graph'
 import { parseSmiles } from '@/lib/chem/molecule-parse'
+import { SMath } from '@/lib/stable-math'
 import {
   FAMILIES,
   GRIGNARD_OPTIONS,
@@ -157,6 +167,9 @@ function SchemeArrow({
   below,
   dashed = false,
   blocked = false,
+  opacity = 1,
+  flowPhase,
+  showFlow = false,
 }: {
   x1: number
   x2: number
@@ -165,10 +178,26 @@ function SchemeArrow({
   below: string[]
   dashed?: boolean
   blocked?: boolean
+  opacity?: number
+  flowPhase?: number
+  showFlow?: boolean
 }) {
   const mid = (x1 + x2) / 2
+  const pt =
+    showFlow && flowPhase !== undefined
+      ? quadPoint({ x: x1 + 4, y }, { x: mid, y: y - 10 }, { x: x2 - 14, y }, flowPhase)
+      : null
+  const fade =
+    flowPhase === undefined
+      ? 1
+      : flowPhase < 0.14
+        ? flowPhase / 0.14
+        : flowPhase > 0.85
+          ? (1 - flowPhase) / 0.15
+          : 1
+
   return (
-    <g>
+    <g opacity={opacity}>
       <line
         x1={x1}
         y1={y}
@@ -177,6 +206,13 @@ function SchemeArrow({
         className={dashed ? styles.arrowDashed : styles.arrowLine}
       />
       <polygon points={`${x2},${y} ${x2 - 11},${y - 6} ${x2 - 11},${y + 6}`} className={styles.arrowHead} />
+      {pt ? (
+        <g opacity={Math.max(0.15, fade)}>
+          <circle cx={pt.x} cy={pt.y} r={6} fill="var(--e-arrow)" fillOpacity={0.22} />
+          <circle cx={pt.x - 2.2} cy={pt.y - 1.2} r={2} fill="var(--e-arrow)" />
+          <circle cx={pt.x + 2.2} cy={pt.y + 1.2} r={2} fill="var(--e-arrow)" />
+        </g>
+      ) : null}
       {blocked ? (
         <g stroke="var(--caution)" strokeWidth={3} strokeLinecap="round">
           <line x1={mid - 9} y1={y - 9} x2={mid + 9} y2={y + 9} />
@@ -210,11 +246,15 @@ function degreeBadgeClass(degree: WorkbenchOutcome['degree']): string {
   return `${styles.degreeBadge} ${styles.badgeAccent}`
 }
 
-export function AlcoholPrepLab() {
+export function AlcoholPrepLab({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
   const [family, setFamily] = useState<SubstrateFamilyId>('alkenes')
   const [substrateId, setSubstrateId] = useState<SubstrateId>('propene')
   const [reagentId, setReagentId] = useState<WorkbenchReagentId>('acid-hydration')
   const [grignardId, setGrignardId] = useState<GrignardAlkylId>('ch3mgbr')
+  const [synthesisTick, setSynthesisTick] = useState(0)
 
   const familySubstrates = substratesForFamily(family)
   const familyReagents = reagentsForFamily(family)
@@ -233,6 +273,20 @@ export function AlcoholPrepLab() {
   }
 
   const outcome = computeWorkbenchOutcome(activeSubstrate, activeReagent, grignardId)
+
+  const playKey = `${activeSubstrate}-${activeReagent}-${grignardId}-${synthesisTick}`
+  const progress = useProgressPlay(playKey, reducedMotion, 1.25)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
+
+  const arrow1P = smooth01(segmentProgress(progress, 0.04, 0.38))
+  const intP = smooth01(segmentProgress(progress, 0.2, 0.6))
+  const arrow2P = smooth01(segmentProgress(progress, 0.44, 0.78))
+  const prodP = smooth01(segmentProgress(progress, 0.56, 0.98))
+  const flowPhase = (cycle * 1.4) % 1
+  const bondGlowOpacity =
+    reducedMotion || outcome.status !== 'reaction'
+      ? 0
+      : (0.14 + 0.14 * SMath.sin(cycle * Math.PI * 2)) * prodP
 
   const subGraph = getGraph(outcome.substrate.smiles)
   const subScale = fitMoleculeScale(subGraph)
@@ -255,7 +309,7 @@ export function AlcoholPrepLab() {
   const intCardClass = outcome.status === 'no-reaction' ? styles.card : styles.cardIntermediate
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <div className={styles.controls}>
         <div className={styles.controlGroup}>
           <span className={styles.controlLabel}>Substrate family</span>
@@ -324,6 +378,15 @@ export function AlcoholPrepLab() {
             ))}
           </div>
         </div>
+
+        <div className={styles.actionRow}>
+          <span className={styles.actionHint}>
+            Watch electron flow from substrate through key intermediate to alcohol product.
+          </span>
+          <Button variant="secondary" onClick={() => setSynthesisTick((t) => t + 1)}>
+            Run synthesis
+          </Button>
+        </div>
       </div>
 
       <div className={styles.stage}>
@@ -354,62 +417,67 @@ export function AlcoholPrepLab() {
             above={arrows.a1Above}
             below={arrows.a1Below}
             blocked={outcome.status === 'no-reaction'}
+            opacity={0.3 + 0.7 * arrow1P}
+            flowPhase={flowPhase}
+            showFlow={!reducedMotion && outcome.status !== 'no-reaction' && arrow1P > 0.5}
           />
 
           {/* Card 2: Key Intermediate */}
-          <rect x={INT_X} y={CARD_Y} width={INT_W} height={CARD_H} rx={12} className={intCardClass} />
-          <text x={INT_X + INT_W / 2} y={38} textAnchor="middle" className={styles.cardEyebrow}>
-            Key intermediate
-          </text>
-          {intGraph ? (
-            <SkeletalFormula
-              graph={intGraph}
-              scale={intScale}
-              x={INT_X + INT_W / 2}
-              y={MOL_Y}
-              highlightAtoms={outcome.intermediate.highlightAtoms ?? []}
-            />
-          ) : (
-            <g>
-              <rect
-                x={INT_X + 12}
-                y={96}
-                width={INT_W - 24}
-                height={70}
-                rx={8}
-                fill={outcome.status === 'no-reaction' ? 'var(--caution-soft)' : 'var(--accent-soft)'}
-              />
-              {intFormulaLines.map((line, i) => (
-                <text
-                  key={`if-${i}`}
-                  x={INT_X + INT_W / 2}
-                  y={intFormulaLines.length === 1 ? 136 : 122 + i * 24}
-                  textAnchor="middle"
-                  className={styles.cardTitle}
-                >
-                  {line}
-                </text>
-              ))}
-            </g>
-          )}
-          {intTitleLines.map((line, i) => (
-            <text
-              key={`it-${i}`}
-              x={INT_X + INT_W / 2}
-              y={intTitleLines.length === 1 ? 226 : 216 + i * 20}
-              textAnchor="middle"
-              className={styles.cardTitle}
-            >
-              {line}
+          <g opacity={0.25 + 0.75 * intP}>
+            <rect x={INT_X} y={CARD_Y} width={INT_W} height={CARD_H} rx={12} className={intCardClass} />
+            <text x={INT_X + INT_W / 2} y={38} textAnchor="middle" className={styles.cardEyebrow}>
+              Key intermediate
             </text>
-          ))}
-          <text x={INT_X + INT_W / 2} y={258} textAnchor="middle" className={styles.cardSub}>
-            {outcome.status === 'no-reaction'
-              ? 'Barrier not crossed'
-              : outcome.grignard
-                ? `ΔC = +${outcome.deltaC} carbon${outcome.deltaC === 1 ? '' : 's'}`
-                : 'Intermediate stage'}
-          </text>
+            {intGraph ? (
+              <SkeletalFormula
+                graph={intGraph}
+                scale={intScale}
+                x={INT_X + INT_W / 2}
+                y={MOL_Y}
+                highlightAtoms={outcome.intermediate.highlightAtoms ?? []}
+              />
+            ) : (
+              <g>
+                <rect
+                  x={INT_X + 12}
+                  y={96}
+                  width={INT_W - 24}
+                  height={70}
+                  rx={8}
+                  fill={outcome.status === 'no-reaction' ? 'var(--caution-soft)' : 'var(--accent-soft)'}
+                />
+                {intFormulaLines.map((line, i) => (
+                  <text
+                    key={`if-${i}`}
+                    x={INT_X + INT_W / 2}
+                    y={intFormulaLines.length === 1 ? 136 : 122 + i * 24}
+                    textAnchor="middle"
+                    className={styles.cardTitle}
+                  >
+                    {line}
+                  </text>
+                ))}
+              </g>
+            )}
+            {intTitleLines.map((line, i) => (
+              <text
+                key={`it-${i}`}
+                x={INT_X + INT_W / 2}
+                y={intTitleLines.length === 1 ? 226 : 216 + i * 20}
+                textAnchor="middle"
+                className={styles.cardTitle}
+              >
+                {line}
+              </text>
+            ))}
+            <text x={INT_X + INT_W / 2} y={258} textAnchor="middle" className={styles.cardSub}>
+              {outcome.status === 'no-reaction'
+                ? 'Barrier not crossed'
+                : outcome.grignard
+                  ? `ΔC = +${outcome.deltaC} carbon${outcome.deltaC === 1 ? '' : 's'}`
+                  : 'Intermediate stage'}
+            </text>
+          </g>
 
           {/* Arrow 2 */}
           <SchemeArrow
@@ -419,68 +487,86 @@ export function AlcoholPrepLab() {
             above={arrows.a2Above}
             below={arrows.a2Below}
             dashed={outcome.status !== 'reaction'}
+            opacity={0.25 + 0.75 * arrow2P}
+            flowPhase={(flowPhase + 0.4) % 1}
+            showFlow={!reducedMotion && outcome.status === 'reaction' && arrow2P > 0.5}
           />
 
           {/* Card 3: Alcohol Product */}
-          <rect x={PROD_X} y={CARD_Y} width={PROD_W} height={CARD_H} rx={12} className={prodCardClass} />
-          <text x={PROD_X + PROD_W / 2} y={38} textAnchor="middle" className={styles.cardEyebrow}>
-            {outcome.status === 'reaction'
-              ? 'Major product'
-              : outcome.status === 'intermediate-only'
-                ? 'Next step'
-                : 'Outcome'}
-          </text>
-
-          {outcome.product && prodGraph ? (
-            <g>
-              <SkeletalFormula
-                graph={prodGraph}
-                scale={prodScale}
-                x={PROD_X + PROD_W / 2}
-                y={MOL_Y}
-                highlightAtoms={outcome.product.highlightAtoms}
-                highlightBonds={outcome.product.highlightBonds}
+          <g opacity={0.2 + 0.8 * prodP}>
+            {bondGlowOpacity > 0 ? (
+              <rect
+                x={PROD_X - 3}
+                y={CARD_Y - 3}
+                width={PROD_W + 6}
+                height={CARD_H + 6}
+                rx={15}
+                fill="none"
+                stroke="var(--success)"
+                strokeWidth={3}
+                opacity={bondGlowOpacity}
               />
-              <text x={PROD_X + PROD_W / 2} y={214} textAnchor="middle" className={styles.cardTitle}>
-                {outcome.product.iupacName}
-              </text>
-              <text x={PROD_X + PROD_W / 2} y={236} textAnchor="middle" className={styles.cardSub}>
-                {`${outcome.product.formulaUnicode} · ${outcome.degree} alcohol`}
-              </text>
-              <text x={PROD_X + PROD_W / 2} y={260} textAnchor="middle" className={styles.cardHighlightTag}>
-                {outcome.product.newBondLabel}
-              </text>
-            </g>
-          ) : outcome.status === 'intermediate-only' ? (
-            <g>
-              <rect x={PROD_X + 14} y={96} width={PROD_W - 28} height={70} rx={8} fill="var(--accent-soft)" />
-              <text x={PROD_X + PROD_W / 2} y={124} textAnchor="middle" className={styles.cardTitle}>
-                Add H₂O in
-              </text>
-              <text x={PROD_X + PROD_W / 2} y={148} textAnchor="middle" className={styles.cardTitle}>
-                Step (ii)
-              </text>
-              <text x={PROD_X + PROD_W / 2} y={222} textAnchor="middle" className={styles.cardTitle}>
-                Hydrolysis pending
-              </text>
-              <text x={PROD_X + PROD_W / 2} y={248} textAnchor="middle" className={styles.cardSub}>
-                {outcome.degree}
-              </text>
-            </g>
-          ) : (
-            <g>
-              <rect x={PROD_X + 14} y={96} width={PROD_W - 28} height={70} rx={8} fill="var(--caution-soft)" />
-              <text x={PROD_X + PROD_W / 2} y={136} textAnchor="middle" className={styles.cardCautionTag}>
-                No alcohol formed
-              </text>
-              <text x={PROD_X + PROD_W / 2} y={222} textAnchor="middle" className={styles.cardTitle}>
-                No reaction
-              </text>
-              <text x={PROD_X + PROD_W / 2} y={248} textAnchor="middle" className={styles.cardSub}>
-                Choose stronger route
-              </text>
-            </g>
-          )}
+            ) : null}
+            <rect x={PROD_X} y={CARD_Y} width={PROD_W} height={CARD_H} rx={12} className={prodCardClass} />
+            <text x={PROD_X + PROD_W / 2} y={38} textAnchor="middle" className={styles.cardEyebrow}>
+              {outcome.status === 'reaction'
+                ? 'Major product'
+                : outcome.status === 'intermediate-only'
+                  ? 'Next step'
+                  : 'Outcome'}
+            </text>
+
+            {outcome.product && prodGraph ? (
+              <g>
+                <SkeletalFormula
+                  graph={prodGraph}
+                  scale={prodScale}
+                  x={PROD_X + PROD_W / 2}
+                  y={MOL_Y}
+                  highlightAtoms={outcome.product.highlightAtoms}
+                  highlightBonds={outcome.product.highlightBonds}
+                />
+                <text x={PROD_X + PROD_W / 2} y={214} textAnchor="middle" className={styles.cardTitle}>
+                  {outcome.product.iupacName}
+                </text>
+                <text x={PROD_X + PROD_W / 2} y={236} textAnchor="middle" className={styles.cardSub}>
+                  {`${outcome.product.formulaUnicode} · ${outcome.degree} alcohol`}
+                </text>
+                <text x={PROD_X + PROD_W / 2} y={260} textAnchor="middle" className={styles.cardHighlightTag}>
+                  {outcome.product.newBondLabel}
+                </text>
+              </g>
+            ) : outcome.status === 'intermediate-only' ? (
+              <g>
+                <rect x={PROD_X + 14} y={96} width={PROD_W - 28} height={70} rx={8} fill="var(--accent-soft)" />
+                <text x={PROD_X + PROD_W / 2} y={124} textAnchor="middle" className={styles.cardTitle}>
+                  Add H₂O in
+                </text>
+                <text x={PROD_X + PROD_W / 2} y={148} textAnchor="middle" className={styles.cardTitle}>
+                  Step (ii)
+                </text>
+                <text x={PROD_X + PROD_W / 2} y={222} textAnchor="middle" className={styles.cardTitle}>
+                  Hydrolysis pending
+                </text>
+                <text x={PROD_X + PROD_W / 2} y={248} textAnchor="middle" className={styles.cardSub}>
+                  {outcome.degree}
+                </text>
+              </g>
+            ) : (
+              <g>
+                <rect x={PROD_X + 14} y={96} width={PROD_W - 28} height={70} rx={8} fill="var(--caution-soft)" />
+                <text x={PROD_X + PROD_W / 2} y={136} textAnchor="middle" className={styles.cardCautionTag}>
+                  No alcohol formed
+                </text>
+                <text x={PROD_X + PROD_W / 2} y={222} textAnchor="middle" className={styles.cardTitle}>
+                  No reaction
+                </text>
+                <text x={PROD_X + PROD_W / 2} y={248} textAnchor="middle" className={styles.cardSub}>
+                  Choose stronger route
+                </text>
+              </g>
+            )}
+          </g>
         </svg>
       </div>
 

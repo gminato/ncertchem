@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef, useState } from 'react'
 import {
   COORDINATION_APP_STEPS,
   FIELD_STRIP,
@@ -8,10 +9,26 @@ import {
 } from './applications-steps'
 import type { ApplicationField } from '@/lib/chem/ncert-c12-unit5-s9-tables'
 import { SMath } from '@/lib/stable-math'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '../motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
 
 export interface CoordinationApplicationsProps {
   /** 0-based Step index from Scrolly. */
   step: number
+  reducedMotion: boolean
+}
+
+interface StepMotionProps {
+  play: number
+  cycle: number
   reducedMotion: boolean
 }
 
@@ -93,7 +110,12 @@ function CaptionBox({ line1, line2 }: { line1: string; line2: string }) {
 }
 
 /** Step 1: Colour reaction test tube + Ca2+/Mg2+ EDTA titration with stability bars. */
-function AnalysisStep() {
+function AnalysisStep({ play, cycle, reducedMotion }: StepMotionProps) {
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const dropOffset1 = reducedMotion ? 0 : lerp(0, 48, cycle)
+  const dropOffset2 = reducedMotion ? 0 : lerp(0, 46, (cycle + 0.45) % 1)
+  const barGrow = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.12, 0.86))
+
   return (
     <g>
       {/* Left panel: Colour reaction */}
@@ -106,7 +128,9 @@ function AnalysisStep() {
       <rect x={110} y={ZONE_Y + 42} width={20} height={18} rx={4} fill={MUTED} />
       <path d="M115 114 L115 144 L120 156 L125 144 L125 114 Z" fill={SURFACE} stroke={MUTED} strokeWidth={1.5} />
       {/* Falling crimson drop */}
-      <path d="M120 164 C114 173 114 181 120 181 C126 181 126 173 120 164 Z" fill="var(--blood-red)" />
+      <g transform={`translate(0, ${dropOffset1.toFixed(1)})`}>
+        <path d="M120 164 C114 173 114 181 120 181 C126 181 126 173 120 164 Z" fill="var(--blood-red)" />
+      </g>
       <text x={144} y={ZONE_Y + 76} fontSize={15} fill={MUTED}>
         DMG /
       </text>
@@ -122,7 +146,7 @@ function AnalysisStep() {
         strokeWidth={2.5}
       />
       {/* Deep coloured complex liquid */}
-      <path d="M97 228 V272 A23 23 0 0 0 143 272 V228 Z" fill="var(--blood-red)" opacity={0.72} />
+      <path d="M97 228 V272 A23 23 0 0 0 143 272 V228 Z" fill="var(--blood-red)" opacity={0.68 + 0.14 * pulse} />
       <ellipse cx={120} cy={228} rx={23} ry={5} fill="var(--blood-red)" opacity={0.9} />
       <line x1={90} y1={190} x2={150} y2={190} stroke="var(--glass-wall)" strokeWidth={3} strokeLinecap="round" />
 
@@ -139,7 +163,9 @@ function AnalysisStep() {
       {/* Burette tip */}
       <rect x={286} y={ZONE_Y + 42} width={16} height={44} rx={2} fill={SURFACE} stroke="var(--glass-wall)" strokeWidth={1.8} />
       <line x1={280} y1={ZONE_Y + 70} x2={308} y2={ZONE_Y + 70} stroke={MUTED} strokeWidth={3} />
-      <path d="M294 146 C290 153 290 159 294 159 C298 159 298 153 294 146 Z" fill={ACCENT} />
+      <g transform={`translate(0, ${dropOffset2.toFixed(1)})`}>
+        <path d="M294 146 C290 153 290 159 294 159 C298 159 298 153 294 146 Z" fill={ACCENT} />
+      </g>
       <text x={314} y={ZONE_Y + 64} fontSize={15} fontWeight={600} fill={ACCENT}>
         Na₂EDTA
       </text>
@@ -152,7 +178,7 @@ function AnalysisStep() {
         strokeWidth={2.2}
       />
       <path d="M275 206 V252 A19 19 0 0 0 313 252 V206 Z" fill="var(--liquid)" />
-      <circle cx={288} cy={230} r={5} fill="var(--ion-cation)" />
+      <circle cx={288} cy={230} r={5 + 0.8 * pulse} fill="var(--ion-cation)" />
       <circle cx={302} cy={244} r={5} fill="var(--spec-green)" />
       <text x={294} y={ZONE_Y + 244} textAnchor="middle" fontSize={15} fill={INK}>
         Ca²⁺, Mg²⁺
@@ -167,13 +193,13 @@ function AnalysisStep() {
         Ca-EDTA (1st)
       </text>
       <rect x={338} y={ZONE_Y + 148} width={156} height={22} rx={6} fill={SURFACE} stroke={LINE} strokeWidth={1.2} />
-      <rect x={338} y={ZONE_Y + 148} width={144} height={22} rx={6} fill="var(--ion-cation)" opacity={0.82} />
+      <rect x={338} y={ZONE_Y + 148} width={144 * barGrow} height={22} rx={6} fill="var(--ion-cation)" opacity={0.82} />
 
       <text x={338} y={ZONE_Y + 198} fontSize={15} fill={INK}>
         Mg-EDTA (2nd)
       </text>
       <rect x={338} y={ZONE_Y + 206} width={156} height={22} rx={6} fill={SURFACE} stroke={LINE} strokeWidth={1.2} />
-      <rect x={338} y={ZONE_Y + 206} width={96} height={22} rx={6} fill="var(--spec-green)" opacity={0.82} />
+      <rect x={338} y={ZONE_Y + 206} width={96 * barGrow} height={22} rx={6} fill="var(--spec-green)" opacity={0.82} />
 
       <text x={378} y={ZONE_Y + 272} textAnchor="middle" fontSize={15} fill={MUTED}>
         Higher K binds first
@@ -183,8 +209,14 @@ function AnalysisStep() {
 }
 
 /** Step 2: Gold extraction via [Au(CN)2]- and Zn displacement. */
-function GoldExtractionStep() {
+function GoldExtractionStep({ play, cycle, reducedMotion }: StepMotionProps) {
   const gold = applicationById('gold')
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const feedPt = quadPoint({ x: 176, y: 85 }, { x: 214, y: 85 }, { x: 224, y: 114 }, cycle)
+  const dissT = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.1, 0.72))
+  const auDissPt = quadPoint({ x: 204, y: 234 }, { x: 216, y: 218 }, { x: 228, y: 218 }, cycle)
+  const depositScale = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.45, 0.95))
+
   return (
     <g>
       <rect x={8} y={ZONE_Y} width={W - 16} height={292} rx={12} fill={PANEL} stroke={LINE} strokeWidth={1.5} />
@@ -196,6 +228,7 @@ function GoldExtractionStep() {
       </text>
       <path d="M176 85 Q214 85 224 114" fill="none" stroke={ACCENT} strokeWidth={2.2} />
       <polygon points="224,118 218,108 230,109" fill={ACCENT} />
+      {!reducedMotion && <circle cx={feedPt.x} cy={feedPt.y} r={4} fill={ACCENT} />}
 
       {/* Central open-mouth reaction vessel with crushed ore */}
       <path
@@ -220,11 +253,30 @@ function GoldExtractionStep() {
       <line x1={134} y1={ZONE_Y + 192} x2={176} y2={ZONE_Y + 192} stroke={MUTED} strokeWidth={1.4} />
 
       {/* Dissolved linear [Au(CN)2]- complex in solution */}
-      <path d="M204 234 Q216 218 228 218" fill="none" stroke="var(--agi-yellow)" strokeWidth={2.2} strokeDasharray="4 3" />
-      <line x1={232} y1={218} x2={280} y2={218} stroke={INK} strokeWidth={2.2} />
-      <circle cx={232} cy={218} r={7} fill="var(--el-C)" />
-      <circle cx={256} cy={218} r={9} fill="var(--agi-yellow)" stroke={INK} strokeWidth={1.2} />
-      <circle cx={280} cy={218} r={7} fill="var(--el-C)" />
+      <path
+        d="M204 234 Q216 218 228 218"
+        fill="none"
+        stroke="var(--agi-yellow)"
+        strokeWidth={2.2}
+        strokeDasharray="4 3"
+        className={!reducedMotion ? motionStyles.flowDash : undefined}
+      />
+      {!reducedMotion && <circle cx={auDissPt.x} cy={auDissPt.y} r={3.5} fill="var(--agi-yellow)" />}
+      <g opacity={dissT}>
+        <circle
+          cx={256}
+          cy={218}
+          r={13 + 3 * pulse}
+          fill="none"
+          stroke="var(--agi-yellow)"
+          strokeWidth={1.4}
+          strokeOpacity={0.55 - 0.3 * pulse}
+        />
+        <line x1={232} y1={218} x2={280} y2={218} stroke={INK} strokeWidth={2.2} />
+        <circle cx={232} cy={218} r={7} fill="var(--el-C)" />
+        <circle cx={256} cy={218} r={9} fill="var(--agi-yellow)" stroke={INK} strokeWidth={1.2} />
+        <circle cx={280} cy={218} r={7} fill="var(--el-C)" />
+      </g>
       <text x={236} y={ZONE_Y + 124} textAnchor="middle" fontSize={16} fontWeight={700} fill={INK}>
         [Au(CN)₂]⁻
       </text>
@@ -237,7 +289,13 @@ function GoldExtractionStep() {
       <line x1={322} y1={ZONE_Y + 72} x2={356} y2={ZONE_Y + 72} stroke={MUTED} strokeWidth={1.5} />
 
       {/* Pure solid gold deposit at bottom right */}
-      <path d="M286 258 Q308 238 328 258 Z" fill="var(--agi-yellow)" stroke={INK} strokeWidth={1.2} />
+      <path
+        d="M286 258 Q308 238 328 258 Z"
+        fill="var(--agi-yellow)"
+        stroke={INK}
+        strokeWidth={1.2}
+        opacity={depositScale}
+      />
       <text x={422} y={ZONE_Y + 196} textAnchor="middle" fontSize={15} fontWeight={600} fill={INK}>
         Solid Au(s)
       </text>
@@ -257,7 +315,24 @@ function GoldExtractionStep() {
 }
 
 /** Step 3: Nickel purification via volatile [Ni(CO)4]. */
-function NickelPurificationStep() {
+function NickelPurificationStep({ play, cycle, reducedMotion }: StepMotionProps) {
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const wallGrow = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.25, 0.9))
+
+  // Vapour path: (122,136) -> (122,84) -> (398,84) -> (398,136), total length = 52 + 276 + 52 = 380
+  const d = cycle * 380
+  let vx = 122
+  let vy = 136
+  if (d <= 52) {
+    vy = 136 - d
+  } else if (d <= 328) {
+    vx = 122 + (d - 52)
+    vy = 84
+  } else {
+    vx = 398
+    vy = 84 + (d - 328)
+  }
+
   return (
     <g>
       <rect x={8} y={ZONE_Y} width={W - 16} height={292} rx={12} fill={PANEL} stroke={LINE} strokeWidth={1.5} />
@@ -265,6 +340,7 @@ function NickelPurificationStep() {
       {/* Connecting vapour tube behind vessels */}
       <path d="M122 136 V84 H398 V136" fill="none" stroke="var(--glass-wall)" strokeWidth={18} strokeLinejoin="round" />
       <path d="M122 136 V84 H398 V136" fill="none" stroke="var(--vapour)" strokeWidth={13} strokeLinejoin="round" />
+      {!reducedMotion && <circle cx={vx} cy={vy} r={5} fill={ACCENT} stroke={SURFACE} strokeWidth={1.2} />}
 
       {/* Vapour [Ni(CO)4] pill centered on tube */}
       <rect x={198} y={ZONE_Y + 14} width={124} height={32} rx={8} fill={SURFACE} stroke={ACCENT} strokeWidth={1.5} />
@@ -305,7 +381,7 @@ function NickelPurificationStep() {
       <circle cx={154} cy={254} r={4} fill="var(--neutron)" />
 
       {/* Gentle flame under left vessel */}
-      <path d="M112 298 Q122 278 132 298 Q122 292 112 298 Z" fill="var(--flame)" />
+      <path d="M112 298 Q122 278 132 298 Q122 292 112 298 Z" fill="var(--flame)" opacity={0.7 + 0.3 * pulse} />
       <text x={122} y={ZONE_Y + 268} textAnchor="middle" fontSize={15} fill={MUTED}>
         Impurities stay
       </text>
@@ -317,8 +393,8 @@ function NickelPurificationStep() {
       </text>
 
       {/* Bright pure Ni layer on inner wall */}
-      <rect x={332} y={ZONE_Y + 118} width={13} height={92} rx={4} fill="var(--metal-ni)" stroke={INK} strokeWidth={1.2} />
-      <rect x={451} y={ZONE_Y + 118} width={13} height={92} rx={4} fill="var(--metal-ni)" stroke={INK} strokeWidth={1.2} />
+      <rect x={332} y={ZONE_Y + 118} width={13 * wallGrow} height={92} rx={4} fill="var(--metal-ni)" stroke={INK} strokeWidth={1.2} />
+      <rect x={451 + 13 * (1 - wallGrow)} y={ZONE_Y + 118} width={13 * wallGrow} height={92} rx={4} fill="var(--metal-ni)" stroke={INK} strokeWidth={1.2} />
       <text x={398} y={ZONE_Y + 162} textAnchor="middle" fontSize={16} fontWeight={700} fill={INK}>
         Pure Ni
       </text>
@@ -334,8 +410,8 @@ function NickelPurificationStep() {
       </text>
 
       {/* Stronger flames under right vessel */}
-      <path d="M374 298 Q386 274 398 298 Q386 290 374 298 Z" fill="var(--heat)" />
-      <path d="M398 298 Q410 274 422 298 Q410 290 398 298 Z" fill="var(--heat)" />
+      <path d="M374 298 Q386 274 398 298 Q386 290 374 298 Z" fill="var(--heat)" opacity={0.7 + 0.3 * pulse} />
+      <path d="M398 298 Q410 274 422 298 Q410 290 398 298 Z" fill="var(--heat)" opacity={1 - 0.25 * pulse} />
       <text x={398} y={ZONE_Y + 268} textAnchor="middle" fontSize={15} fill={MUTED}>
         Stronger heat
       </text>
@@ -344,7 +420,8 @@ function NickelPurificationStep() {
 }
 
 /** Step 4: Biological pigments (Chlorophyll Mg, Haemoglobin Fe, Vitamin B12 Co) + two enzymes. */
-function LivingSystemsStep() {
+function LivingSystemsStep({ play, cycle, reducedMotion }: StepMotionProps) {
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
   const cards = [
     { x: 8, title: 'Chlorophyll', metal: 'Mg', tone: 'var(--spec-green)', ring: 'var(--spec-green)', motif: 'leaf' as const },
     { x: 178, title: 'Haemoglobin', metal: 'Fe', tone: 'var(--blood-red)', ring: 'var(--blood-red)', motif: 'drop' as const },
@@ -352,18 +429,28 @@ function LivingSystemsStep() {
   ]
   return (
     <g>
-      {cards.map((c) => {
+      {cards.map((c, idx) => {
         const cx = c.x + 82
         const cy = ZONE_Y + 92
+        const cardAlpha = reducedMotion ? 1 : smooth01(segmentProgress(play, idx * 0.14, idx * 0.14 + 0.5))
         return (
-          <g key={c.title}>
+          <g key={c.title} opacity={cardAlpha}>
             <rect x={c.x} y={ZONE_Y} width={164} height={206} rx={12} fill={PANEL} stroke={LINE} strokeWidth={1.5} />
             <text x={cx} y={ZONE_Y + 26} textAnchor="middle" fontSize={16} fontWeight={700} fill={INK}>
               {c.title}
             </text>
 
-            {/* Macrocyclic ligand ring with 4 donor N atoms */}
-            <circle cx={cx} cy={cy} r={34} fill="none" stroke={c.ring} strokeWidth={3} opacity={0.6} />
+            {/* Macrocyclic ligand ring pulse (Chlorophyll Mg ring pulse, Haemoglobin O2 wave, B12 corrin pulse) */}
+            <circle
+              cx={cx}
+              cy={cy}
+              r={34 + 2.5 * pulse}
+              fill="none"
+              stroke={c.ring}
+              strokeWidth={1.6}
+              opacity={0.2 + 0.45 * pulse}
+            />
+            <circle cx={cx} cy={cy} r={34} fill="none" stroke={c.ring} strokeWidth={3} opacity={0.65} />
             {[0, 90, 180, 270].map((deg) => {
               const rad = (deg * Math.PI) / 180
               const nx = cx + 34 * SMath.cos(rad)
@@ -375,6 +462,21 @@ function LivingSystemsStep() {
                 </g>
               )
             })}
+
+            {/* Haemoglobin O2 wave orbiter */}
+            {c.motif === 'drop' && (
+              <g>
+                <circle
+                  cx={cx + 22 * SMath.cos(cycle * Math.PI * 2)}
+                  cy={cy + 22 * SMath.sin(cycle * Math.PI * 2)}
+                  r={4.2}
+                  fill="var(--el-O)"
+                  stroke={SURFACE}
+                  strokeWidth={1}
+                />
+              </g>
+            )}
+
             {/* Central metal sphere */}
             <circle cx={cx} cy={cy} r={16} fill={c.tone} stroke={SURFACE} strokeWidth={2} />
             <text x={cx} y={cy + 6} textAnchor="middle" fontSize={15} fontWeight={700} fill="#FFFFFF">
@@ -433,7 +535,11 @@ function LivingSystemsStep() {
 }
 
 /** Step 5: Three industrial scenes (Wilkinson catalyst, smooth electroplating, hypo fixing). */
-function IndustryStep() {
+function IndustryStep({ play, cycle, reducedMotion }: StepMotionProps) {
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const plateGrow = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.1, 0.85))
+  const agX = reducedMotion ? 256 : lerp(266, 246, cycle)
+
   return (
     <g>
       {/* Scene 1: Wilkinson catalyst */}
@@ -453,6 +559,12 @@ function IndustryStep() {
         strokeWidth={2.2}
       />
       <path d="M54 184 L44 204 Q41 210 50 210 H130 Q139 210 136 204 L126 184 Z" fill="var(--accent-soft)" />
+      {!reducedMotion && (
+        <>
+          <circle cx={74} cy={lerp(204, 186, cycle)} r={2.8} fill={ACCENT} opacity={0.75} />
+          <circle cx={104} cy={lerp(204, 186, (cycle + 0.5) % 1)} r={2.5} fill={ACCENT} opacity={0.75} />
+        </>
+      )}
       <text x={90} y={ZONE_Y + 148} textAnchor="middle" fontSize={15} fontWeight={600} fill={INK}>
         Rh catalyst
       </text>
@@ -480,7 +592,18 @@ function IndustryStep() {
       <rect x={196} y={ZONE_Y + 68} width={128} height={106} rx={8} fill="var(--liquid)" stroke="var(--glass-wall)" strokeWidth={2} />
       {/* Smooth coated bar */}
       <rect x={218} y={ZONE_Y + 86} width={22} height={74} rx={4} fill="var(--metal-cu)" />
-      <rect x={214} y={ZONE_Y + 84} width={30} height={78} rx={5} fill="none" stroke="var(--metal-ag)" strokeWidth={5} />
+      <rect
+        x={214}
+        y={ZONE_Y + 84}
+        width={30}
+        height={78}
+        rx={5}
+        fill="none"
+        stroke="var(--metal-ag)"
+        strokeWidth={5 * plateGrow}
+      />
+      {/* Drifting Ag+ ion */}
+      {!reducedMotion && <circle cx={agX} cy={ZONE_Y + 122} r={3.5} fill="var(--metal-ag)" stroke={INK} strokeWidth={0.8} />}
       {/* Faint rough coat beside it */}
       <rect x={278} y={ZONE_Y + 90} width={18} height={68} rx={3} fill="var(--metal-cu)" opacity={0.4} />
       <path
@@ -525,7 +648,7 @@ function IndustryStep() {
       ))}
       {/* Pale AgBr grains dissolving away */}
       {[448, 466].map((x) => (
-        <g key={x}>
+        <g key={x} opacity={reducedMotion ? 1 : 0.45 + 0.55 * (1 - pulse)}>
           <circle cx={x} cy={ZONE_Y + 108} r={5} fill="var(--agbr-pale-yellow)" stroke={MUTED} strokeWidth={1} strokeDasharray="2 2" />
           <circle cx={x + 4} cy={ZONE_Y + 132} r={5} fill="var(--agbr-pale-yellow)" stroke={MUTED} strokeWidth={1} strokeDasharray="2 2" />
         </g>
@@ -544,7 +667,13 @@ function IndustryStep() {
 }
 
 /** Step 6: Medicine - chelate therapy removing toxic metals + cis-platin shrinking tumour. */
-function MedicineStep() {
+function MedicineStep({ play, cycle, reducedMotion }: StepMotionProps) {
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const gripT = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.08, 0.72))
+  const leftJawShift = lerp(-5, 0, gripT)
+  const rightJawShift = lerp(5, 0, gripT)
+  const tumourShrink = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.25, 0.9))
+
   return (
     <g>
       {/* Left main panel: Chelate therapy */}
@@ -571,11 +700,29 @@ function MedicineStep() {
       <circle cx={84} cy={ZONE_Y + 174} r={7} fill="var(--blood-red)" />
 
       {/* Claw 1: D-penicillamine & desferrioxime B -> Cu, Fe */}
-      <path d="M112 168 H154" stroke="var(--spec-green)" strokeWidth={2.2} />
+      <path
+        d="M112 168 H154"
+        stroke="var(--spec-green)"
+        strokeWidth={2.2}
+        strokeDasharray="6 4"
+        className={!reducedMotion ? motionStyles.flowDash : undefined}
+      />
       <polygon points="158,168 149,163 149,173" fill="var(--spec-green)" />
       {/* Claw shape gripping Cu/Fe dot */}
-      <path d="M170 154 C162 160 162 176 170 182" fill="none" stroke="var(--spec-green)" strokeWidth={3.5} strokeLinecap="round" />
-      <path d="M188 154 C196 160 196 176 188 182" fill="none" stroke="var(--spec-green)" strokeWidth={3.5} strokeLinecap="round" />
+      <path
+        d={`M${170 + leftJawShift} 154 C${162 + leftJawShift} 160 ${162 + leftJawShift} 176 ${170 + leftJawShift} 182`}
+        fill="none"
+        stroke="var(--spec-green)"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+      />
+      <path
+        d={`M${188 + rightJawShift} 154 C${196 + rightJawShift} 160 ${196 + rightJawShift} 176 ${188 + rightJawShift} 182`}
+        fill="none"
+        stroke="var(--spec-green)"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+      />
       <circle cx={179} cy={168} r={7} fill="var(--blood-red)" />
       <text x={204} y={ZONE_Y + 100} fontSize={15} fontWeight={600} fill={INK}>
         Cu, Fe
@@ -588,10 +735,28 @@ function MedicineStep() {
       </text>
 
       {/* Claw 2: EDTA -> Pb */}
-      <path d="M112 228 H154" stroke={ACCENT} strokeWidth={2.2} />
+      <path
+        d="M112 228 H154"
+        stroke={ACCENT}
+        strokeWidth={2.2}
+        strokeDasharray="6 4"
+        className={!reducedMotion ? motionStyles.flowDash : undefined}
+      />
       <polygon points="158,228 149,223 149,233" fill={ACCENT} />
-      <path d="M170 214 C162 220 162 236 170 242" fill="none" stroke={ACCENT} strokeWidth={3.5} strokeLinecap="round" />
-      <path d="M188 214 C196 220 196 236 188 242" fill="none" stroke={ACCENT} strokeWidth={3.5} strokeLinecap="round" />
+      <path
+        d={`M${170 + leftJawShift} 214 C${162 + leftJawShift} 220 ${162 + leftJawShift} 236 ${170 + leftJawShift} 242`}
+        fill="none"
+        stroke={ACCENT}
+        strokeWidth={3.5}
+        strokeLinecap="round"
+      />
+      <path
+        d={`M${188 + rightJawShift} 214 C${196 + rightJawShift} 220 ${196 + rightJawShift} 236 ${188 + rightJawShift} 242`}
+        fill="none"
+        stroke={ACCENT}
+        strokeWidth={3.5}
+        strokeLinecap="round"
+      />
       <circle cx={179} cy={228} r={7} fill="var(--blood-red)" />
       <text x={204} y={ZONE_Y + 170} fontSize={15} fontWeight={600} fill={INK}>
         Pb (lead)
@@ -610,7 +775,16 @@ function MedicineStep() {
         cis-platin
       </text>
 
-      {/* Square-planar cis-[Pt(NH3)2Cl2] diagram */}
+      {/* Square-planar cis-[Pt(NH3)2Cl2] diagram with crosslink pulse */}
+      <circle
+        cx={428}
+        cy={ZONE_Y + 88}
+        r={24 + 3 * pulse}
+        fill="none"
+        stroke={ACCENT}
+        strokeWidth={1.4}
+        strokeOpacity={0.55 - 0.3 * pulse}
+      />
       <line x1={404} y1={ZONE_Y + 64} x2={452} y2={ZONE_Y + 112} stroke={MUTED} strokeWidth={2} />
       <line x1={452} y1={ZONE_Y + 64} x2={404} y2={ZONE_Y + 112} stroke={MUTED} strokeWidth={2} />
       <circle cx={428} cy={ZONE_Y + 88} r={14} fill="var(--metal-pt)" stroke={INK} strokeWidth={1.5} />
@@ -635,7 +809,16 @@ function MedicineStep() {
       </text>
 
       {/* Arrow to shrinking tumour */}
-      <line x1={432} y1={ZONE_Y + 136} x2={432} y2={ZONE_Y + 174} stroke={ACCENT} strokeWidth={2.5} />
+      <line
+        x1={432}
+        y1={ZONE_Y + 136}
+        x2={432}
+        y2={ZONE_Y + 174}
+        stroke={ACCENT}
+        strokeWidth={2.5}
+        strokeDasharray="6 4"
+        className={!reducedMotion ? motionStyles.flowDash : undefined}
+      />
       <polygon points="432,232 426,222 438,222" fill={ACCENT} />
 
       {/* Outer dashed original contour + smaller inner tumour */}
@@ -646,11 +829,15 @@ function MedicineStep() {
         strokeWidth={1.8}
         strokeDasharray="4 3"
       />
-      <path
-        d="M418 254 C416 246 428 244 434 248 C442 246 450 252 446 260 C446 266 436 268 428 264 C420 266 416 260 418 254 Z"
-        fill="var(--blood-red)"
-        opacity={0.7}
-      />
+      <g
+        transform={`translate(${432 * (1 - lerp(1.25, 1, tumourShrink))}, ${256 * (1 - lerp(1.25, 1, tumourShrink))}) scale(${lerp(1.25, 1, tumourShrink).toFixed(3)})`}
+      >
+        <path
+          d="M418 254 C416 246 428 244 434 248 C442 246 450 252 446 260 C446 266 436 268 428 264 C420 266 416 260 418 254 Z"
+          fill="var(--blood-red)"
+          opacity={0.7}
+        />
+      </g>
       <text x={432} y={ZONE_Y + 252} textAnchor="middle" fontSize={15} fontWeight={600} fill={INK}>
         Inhibits
       </text>
@@ -676,20 +863,39 @@ export function CoordinationApplications({ step, reducedMotion }: CoordinationAp
   const current = COORDINATION_APP_STEPS[index]
   const Drawing = DRAWINGS[index]
 
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+  const [replay, setReplay] = useState({ step: index, tick: 0 })
+
+  const play = useProgressPlay(`${index}-${replay.step === index ? replay.tick : 0}`, reducedMotion, 1.95)
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 3.8, 0.35)
+
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      role="img"
-      aria-label={`Applications of coordination compounds, step ${index + 1}: ${current.heading}`}
-      style={{
-        display: 'block',
-        transition: reducedMotion ? 'none' : 'opacity 200ms ease',
-      }}
-    >
-      <FieldStrip active={current.field} />
-      <Drawing />
-      <CaptionBox line1={current.captionLine1} line2={current.captionLine2} />
-    </svg>
+    <div ref={rootRef} className={motionStyles.scrollyWrap}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        role="img"
+        aria-label={`Applications of coordination compounds, step ${index + 1}: ${current.heading}`}
+        className={motionStyles.scrollySvg}
+      >
+        <FieldStrip active={current.field} />
+        <Drawing play={play} cycle={cycle} reducedMotion={reducedMotion} />
+        <CaptionBox line1={current.captionLine1} line2={current.captionLine2} />
+      </svg>
+
+      <div className={motionStyles.scrollyToolbar}>
+        <p className={motionStyles.scrollyHint}>{`Step ${index + 1}: ${current.heading}`}</p>
+        <div className={motionStyles.scrollyBtnGroup}>
+          <button
+            type="button"
+            className={motionStyles.scrollyBtn}
+            onClick={() => setReplay((prev) => ({ step: index, tick: prev.tick + 1 }))}
+          >
+            Replay step
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }

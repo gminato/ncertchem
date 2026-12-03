@@ -1,10 +1,21 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Segmented } from '@/components/controls'
-import { CurvedArrow, SkeletalFormula } from '@/components/organic'
+import { useMemo, useRef, useState } from 'react'
+import { Button, Segmented } from '@/components/controls'
+import { CurvedArrow, SkeletalFormula, curvedArrowGeometry } from '@/components/organic'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
 import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
 import {
   ChemArrow,
   LonePairDots,
@@ -83,6 +94,36 @@ const PHASE_OPTIONS = [
 const VB_W = 760
 const VB_H = 416
 
+function ElectronArrow({
+  from,
+  to,
+  bend,
+  progress,
+  cycle,
+  animateFlow,
+  phaseOffset = 0,
+}: {
+  from: { x: number; y: number }
+  to: { x: number; y: number }
+  bend: number
+  progress: number
+  cycle: number
+  animateFlow: boolean
+  phaseOffset?: number
+}) {
+  const geo = curvedArrowGeometry(from, to, { bend })
+  const t = progress < 0.98 ? progress : (cycle + phaseOffset) % 1
+  const pt = quadPoint(geo.start, geo.control, geo.shaftEnd, t)
+  return (
+    <g>
+      <CurvedArrow from={from} to={to} bend={bend} progress={progress} />
+      {animateFlow && progress > 0.08 && (
+        <circle cx={pt.x} cy={pt.y} r={3.6} fill="var(--e-arrow)" opacity={0.9} />
+      )}
+    </g>
+  )
+}
+
 /** Small phenyl ring icon for phenoxide / phenetole / anisole mechanisms. */
 function MiniPhenylRing({ cx, cy, r = 28 }: { cx: number; cy: number; r?: number }) {
   const pts = Array.from({ length: 6 }, (_, i) => {
@@ -97,6 +138,41 @@ function MiniPhenylRing({ cx, cy, r = 28 }: { cx: number; cy: number; r?: number
   )
 }
 
+function DehydrationTempForkBar({
+  tempK,
+  reducedMotion,
+}: {
+  tempK: DehydrationTempK
+  reducedMotion: boolean
+}) {
+  const tweened = useTween({ t: tempK }, reducedMotion, 0.5)
+  const frac = Math.min(1, Math.max(0, (tweened.t - 395) / (460 - 395)))
+  const barX = 76
+  const barW = 236
+  const fillW = Math.max(12, frac * barW)
+  const isHot = tempK >= 443
+
+  return (
+    <g>
+      <rect x={barX} y={358} width={barW} height={10} rx={5} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.2} />
+      <rect
+        x={barX}
+        y={358}
+        width={fillW}
+        height={10}
+        rx={5}
+        fill={isHot ? 'var(--caution)' : 'var(--success)'}
+      />
+      <text x={barX} y={384} textAnchor="start" fontSize={14} fontWeight={600} fontFamily="var(--font-sans)" fill={isHot ? 'var(--fg-muted)' : 'var(--success)'}>
+        413 K (Ether)
+      </text>
+      <text x={barX + barW} y={384} textAnchor="end" fontSize={14} fontWeight={600} fontFamily="var(--font-sans)" fill={isHot ? 'var(--caution)' : 'var(--fg-muted)'}>
+        443 K (Alkene)
+      </text>
+    </g>
+  )
+}
+
 function SynthesisMechanismSvg({
   route,
   alcohol,
@@ -104,6 +180,10 @@ function SynthesisMechanismSvg({
   nucleophile,
   halide,
   outcome,
+  play,
+  cycle,
+  animateFlow,
+  reducedMotion,
 }: {
   route: SynthesisRoute
   alcohol: DehydrationAlcohol
@@ -111,7 +191,16 @@ function SynthesisMechanismSvg({
   nucleophile: WilliamsonNucleophile
   halide: WilliamsonHalide
   outcome: SynthesisOutcome
+  play: number
+  cycle: number
+  animateFlow: boolean
+  reducedMotion: boolean
 }) {
+  const arrow1P = smooth01(segmentProgress(play, 0.08, 0.56))
+  const arrow2P = smooth01(segmentProgress(play, 0.24, 0.7))
+  const arrow3P = smooth01(segmentProgress(play, 0.38, 0.82))
+  const cGlow = animateFlow ? 16 + 2 * SMath.sin(cycle * Math.PI * 2) : 16
+
   if (route === 'dehydration') {
     if (alcohol === 'ethanol' && tempK === 413) {
       return (
@@ -139,7 +228,7 @@ function SynthesisMechanismSvg({
             CH₃
           </text>
           <line x1={212} y1={168} x2={228} y2={192} stroke="var(--fg)" strokeWidth={2.2} strokeLinecap="round" />
-          <circle cx={238} cy={206} r={16} fill="var(--highlight)" />
+          <circle cx={238} cy={206} r={cGlow} fill="var(--highlight)" />
           <text x={238} y={206} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
             CH₂
           </text>
@@ -151,12 +240,28 @@ function SynthesisMechanismSvg({
             ⁺OH₂
           </text>
 
-          <CurvedArrow from={{ x: 142, y: 200 }} to={{ x: 216, y: 202 }} bend={-0.35} />
-          <CurvedArrow from={{ x: 282, y: 202 }} to={{ x: 318, y: 188 }} bend={-0.38} />
+          <ElectronArrow
+            from={{ x: 142, y: 200 }}
+            to={{ x: 216, y: 202 }}
+            bend={-0.35}
+            progress={arrow1P}
+            cycle={cycle}
+            animateFlow={animateFlow}
+          />
+          <ElectronArrow
+            from={{ x: 282, y: 202 }}
+            to={{ x: 318, y: 188 }}
+            bend={-0.38}
+            progress={arrow2P}
+            cycle={cycle}
+            animateFlow={animateFlow}
+            phaseOffset={0.4}
+          />
 
-          <text x={194} y={340} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--success)">
+          <text x={194} y={336} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--success)">
             H₂O departs → oxonium loses H⁺ → ether
           </text>
+          <DehydrationTempForkBar tempK={tempK} reducedMotion={reducedMotion} />
         </g>
       )
     }
@@ -183,9 +288,10 @@ function SynthesisMechanismSvg({
           <text x={194} y={292} textAnchor="middle" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg)">
             Yields all 3 ethers (poor selectivity)
           </text>
-          <text x={194} y={342} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
+          <text x={194} y={336} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
             Use Williamson synthesis for mixed ethers
           </text>
+          <DehydrationTempForkBar tempK={tempK} reducedMotion={reducedMotion} />
         </g>
       )
     }
@@ -221,7 +327,16 @@ function SynthesisMechanismSvg({
           {betaCarbonGroup}
         </text>
         <line x1={160} y1={214} x2={216} y2={214} stroke="var(--fg)" strokeWidth={2.4} strokeLinecap="round" />
-        <line x1={164} y1={204} x2={212} y2={204} stroke="var(--accent)" strokeWidth={2.4} strokeDasharray="5 4" />
+        <line
+          x1={164}
+          y1={204}
+          x2={212}
+          y2={204}
+          stroke="var(--accent)"
+          strokeWidth={2.4}
+          strokeDasharray="5 4"
+          className={animateFlow ? motionStyles.flowDash : undefined}
+        />
 
         <text x={246} y={214} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
           {alphaCarbonGroup}
@@ -232,8 +347,23 @@ function SynthesisMechanismSvg({
           ⁺OH₂
         </text>
 
-        <CurvedArrow from={{ x: 112, y: 186 }} to={{ x: 186, y: 200 }} bend={0.35} />
-        <CurvedArrow from={{ x: 300, y: 210 }} to={{ x: 336, y: 194 }} bend={-0.38} />
+        <ElectronArrow
+          from={{ x: 112, y: 186 }}
+          to={{ x: 186, y: 200 }}
+          bend={0.35}
+          progress={arrow1P}
+          cycle={cycle}
+          animateFlow={animateFlow}
+        />
+        <ElectronArrow
+          from={{ x: 300, y: 210 }}
+          to={{ x: 336, y: 194 }}
+          bend={-0.38}
+          progress={arrow2P}
+          cycle={cycle}
+          animateFlow={animateFlow}
+          phaseOffset={0.4}
+        />
 
         <text x={194} y={288} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
           β-proton lost + H₂O departs → C=C π bond forms
@@ -241,6 +371,7 @@ function SynthesisMechanismSvg({
         <text x={194} y={336} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--caution)">
           {showCarbocationNote ? '2° / 3° substrates fail to yield ethers' : '443 K favours alkene over ether'}
         </text>
+        <DehydrationTempForkBar tempK={tempK} reducedMotion={reducedMotion} />
       </g>
     )
   }
@@ -284,7 +415,7 @@ function SynthesisMechanismSvg({
         )}
 
         {/* 1 deg halide */}
-        <circle cx={246} cy={204} r={16} fill="var(--highlight)" />
+        <circle cx={246} cy={204} r={cGlow} fill="var(--highlight)" />
         <text x={246} y={204} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
           {halide === 'CH3-Br' ? 'CH₃' : 'CH₂'}
         </text>
@@ -308,12 +439,23 @@ function SynthesisMechanismSvg({
           δ⁻
         </text>
 
-        <CurvedArrow
+        <ElectronArrow
           from={{ x: isPhenoxide ? 162 : 154, y: isPhenoxide ? 188 : 198 }}
           to={{ x: 224, y: 200 }}
           bend={-0.36}
+          progress={arrow1P}
+          cycle={cycle}
+          animateFlow={animateFlow}
         />
-        <CurvedArrow from={{ x: 300, y: 200 }} to={{ x: 344, y: 184 }} bend={-0.38} />
+        <ElectronArrow
+          from={{ x: 300, y: 200 }}
+          to={{ x: 344, y: 184 }}
+          bend={-0.38}
+          progress={arrow2P}
+          cycle={cycle}
+          animateFlow={animateFlow}
+          phaseOffset={0.4}
+        />
 
         <text x={194} y={310} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--success)">
           {`Unhindered ${halCarbon} lets SN2 proceed cleanly`}
@@ -350,7 +492,14 @@ function SynthesisMechanismSvg({
       </text>
 
       {/* Steric barrier arc */}
-      <path d="M 192 182 A 42 42 0 0 0 192 252" fill="none" stroke="var(--caution)" strokeWidth={2.2} strokeDasharray="5 4" />
+      <path
+        d="M 192 182 A 42 42 0 0 0 192 252"
+        fill="none"
+        stroke="var(--caution)"
+        strokeWidth={2.2}
+        strokeDasharray="5 4"
+        className={animateFlow ? motionStyles.flowDash : undefined}
+      />
       <text x={154} y={230} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--caution)">
         SN2
       </text>
@@ -368,7 +517,16 @@ function SynthesisMechanismSvg({
         CH₂
       </text>
       <line x1={256} y1={166} x2={256} y2={200} stroke="var(--fg)" strokeWidth={2.4} strokeLinecap="round" />
-      <line x1={264} y1={170} x2={264} y2={196} stroke="var(--accent)" strokeWidth={2.2} strokeDasharray="5 4" />
+      <line
+        x1={264}
+        y1={170}
+        x2={264}
+        y2={196}
+        stroke="var(--accent)"
+        strokeWidth={2.2}
+        strokeDasharray="5 4"
+        className={animateFlow ? motionStyles.flowDash : undefined}
+      />
 
       <text x={256} y={216} textAnchor="middle" dominantBaseline="central" fontSize={17} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
         C
@@ -387,9 +545,32 @@ function SynthesisMechanismSvg({
         Br
       </text>
 
-      <CurvedArrow from={{ x: 112, y: 202 }} to={{ x: 168, y: 146 }} bend={-0.24} />
-      <CurvedArrow from={{ x: 218, y: 150 }} to={{ x: 262, y: 184 }} bend={0.35} />
-      <CurvedArrow from={{ x: 300, y: 212 }} to={{ x: 344, y: 196 }} bend={-0.38} />
+      <ElectronArrow
+        from={{ x: 112, y: 202 }}
+        to={{ x: 168, y: 146 }}
+        bend={-0.24}
+        progress={arrow1P}
+        cycle={cycle}
+        animateFlow={animateFlow}
+      />
+      <ElectronArrow
+        from={{ x: 218, y: 150 }}
+        to={{ x: 262, y: 184 }}
+        bend={0.35}
+        progress={arrow2P}
+        cycle={cycle}
+        animateFlow={animateFlow}
+        phaseOffset={0.3}
+      />
+      <ElectronArrow
+        from={{ x: 300, y: 212 }}
+        to={{ x: 344, y: 196 }}
+        bend={-0.38}
+        progress={arrow3P}
+        cycle={cycle}
+        animateFlow={animateFlow}
+        phaseOffset={0.6}
+      />
 
       <text x={194} y={336} textAnchor="middle" fontSize={15} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--caution)">
         3 methyl groups block backside SN2 attack
@@ -398,13 +579,20 @@ function SynthesisMechanismSvg({
   )
 }
 
-function SynthesisProductsSvg({ outcome }: { outcome: SynthesisOutcome }) {
+function SynthesisProductsSvg({
+  outcome,
+  play,
+}: {
+  outcome: SynthesisOutcome
+  play: number
+}) {
   const isMixed = Boolean(outcome.mixedProducts && outcome.mixedProducts.length > 0)
   const productGraph = useMemo(() => parseSmiles(outcome.productSmiles), [outcome.productSmiles])
   const ringTone = outcome.isEtherSuccess ? 'success' : 'caution'
+  const prodReveal = smooth01(segmentProgress(play, 0.42, 0.94))
 
   return (
-    <g>
+    <g opacity={0.25 + 0.75 * prodReveal}>
       <text x={599} y={98} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--fg)">
         {isMixed ? '3 Competing Ether Products' : 'Major Product & By-Products'}
       </text>
@@ -488,7 +676,17 @@ function SynthesisProductsSvg({ outcome }: { outcome: SynthesisOutcome }) {
   )
 }
 
-function PureLiquidSvg({ selection }: { selection: CompoundSelection }) {
+function PureLiquidSvg({
+  selection,
+  play,
+  animateFlow,
+  reducedMotion,
+}: {
+  selection: CompoundSelection
+  play: number
+  animateFlow: boolean
+  reducedMotion: boolean
+}) {
   const maxK = 430
   const chartX = 468
   const chartY = 66
@@ -500,6 +698,17 @@ function PureLiquidSvg({ selection }: { selection: CompoundSelection }) {
 
   const isSelected = (id: PropertyCompoundId) => selection === 'all' || selection === id
   const single = selection === 'all' ? null : getPhysicalPropertyRecord(selection)
+
+  const tweenedBars = useTween(
+    {
+      op0: isSelected(PHYSICAL_PROPERTY_RECORDS[0].id) ? 1 : 0.32,
+      op1: isSelected(PHYSICAL_PROPERTY_RECORDS[1].id) ? 1 : 0.32,
+      op2: isSelected(PHYSICAL_PROPERTY_RECORDS[2].id) ? 1 : 0.32,
+    },
+    reducedMotion,
+    0.45,
+  )
+  const ops = [tweenedBars.op0, tweenedBars.op1, tweenedBars.op2]
 
   return (
     <g>
@@ -562,7 +771,16 @@ function PureLiquidSvg({ selection }: { selection: CompoundSelection }) {
               <text x={118} y={162} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
                 C₄H₉–O–H
               </text>
-              <line x1={170} y1={162} x2={232} y2={162} stroke="var(--success)" strokeWidth={2.8} strokeDasharray="6 4" />
+              <line
+                x1={170}
+                y1={162}
+                x2={232}
+                y2={162}
+                stroke="var(--success)"
+                strokeWidth={2.8}
+                strokeDasharray="6 4"
+                className={animateFlow ? motionStyles.flowDash : undefined}
+              />
               <text x={294} y={162} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
                 O(H)–C₄H₉
               </text>
@@ -570,7 +788,16 @@ function PureLiquidSvg({ selection }: { selection: CompoundSelection }) {
                 O–H⋯O H-bond
               </text>
 
-              <line x1={294} y1={182} x2={294} y2={232} stroke="var(--success)" strokeWidth={2.6} strokeDasharray="6 4" />
+              <line
+                x1={294}
+                y1={182}
+                x2={294}
+                y2={232}
+                stroke="var(--success)"
+                strokeWidth={2.6}
+                strokeDasharray="6 4"
+                className={animateFlow ? motionStyles.flowDash : undefined}
+              />
               <text x={294} y={252} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fontFamily="var(--font-sans)" fill="var(--fg)">
                 H–O–C₄H₉
               </text>
@@ -641,9 +868,11 @@ function PureLiquidSvg({ selection }: { selection: CompoundSelection }) {
 
       {PHYSICAL_PROPERTY_RECORDS.map((rec, i) => {
         const cx = barCenters[i]
-        const active = isSelected(rec.id)
-        const top = yOf(rec.bpK)
-        const h = chartY + chartH - top
+        const barP = smooth01(segmentProgress(play, i * 0.08, 0.72 + i * 0.08))
+        const topFull = yOf(rec.bpK)
+        const top = yOf(rec.bpK * barP)
+        const h = Math.max(0, chartY + chartH - top)
+        const labelAlpha = segmentProgress(barP, 0.6, 1)
         const fill =
           rec.id === 'butan-1-ol'
             ? 'var(--success)'
@@ -651,16 +880,17 @@ function PureLiquidSvg({ selection }: { selection: CompoundSelection }) {
               ? 'var(--accent)'
               : 'var(--fg-muted)'
         return (
-          <g key={rec.id} opacity={active ? 1 : 0.32}>
+          <g key={rec.id} opacity={ops[i]}>
             <rect x={cx - 24} y={top} width={48} height={h} rx={4} fill={fill} />
             <text
               x={cx}
-              y={top - 10}
+              y={topFull - 10}
               textAnchor="middle"
               fontSize={15}
               fontWeight={700}
               fontFamily="var(--font-sans)"
               fill="var(--fg)"
+              opacity={labelAlpha}
             >
               {`${rec.printedBp} K`}
             </text>
@@ -684,18 +914,25 @@ function WaterBeaker({
   rec,
   highlighted,
   compact = false,
+  fillScale = 1,
+  waveShift = 0,
 }: {
   cx: number
   topY: number
   rec: ReturnType<typeof getPhysicalPropertyRecord>
   highlighted: boolean
   compact?: boolean
+  fillScale?: number
+  waveShift?: number
 }) {
   const bw = compact ? 64 : 112
   const bh = compact ? 92 : 140
   const bx = cx - bw / 2
   const by = topY + 26
   const isImmiscible = rec.miscibilityGPer100Ml === null
+  const fullSolH = bh - 20
+  const solH = Math.max(6, fullSolH * fillScale)
+  const solY = by + 18 + (fullSolH - solH) + waveShift * 0.5
 
   return (
     <g opacity={highlighted ? 1 : 0.35}>
@@ -705,7 +942,15 @@ function WaterBeaker({
       <rect x={bx} y={by} width={bw} height={bh} rx={8} fill="var(--glass-fill)" stroke="var(--glass-wall)" strokeWidth={2} />
       {isImmiscible ? (
         <>
-          <rect x={bx + 2} y={by + 16} width={bw - 4} height={bh * 0.28} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={1.3} />
+          <rect
+            x={bx + 2}
+            y={by + 16 + waveShift * 0.5}
+            width={bw - 4}
+            height={bh * 0.28 * fillScale}
+            fill="var(--caution-soft)"
+            stroke="var(--caution)"
+            strokeWidth={1.3}
+          />
           <rect x={bx + 2} y={by + 16 + bh * 0.28} width={bw - 4} height={bh - 18 - bh * 0.28} rx={5} fill="var(--liquid)" />
           {!compact ? (
             <>
@@ -722,9 +967,9 @@ function WaterBeaker({
         <>
           <rect
             x={bx + 2}
-            y={by + 18}
+            y={solY}
             width={bw - 4}
-            height={bh - 20}
+            height={solH}
             rx={6}
             fill={rec.id === 'ethoxyethane' ? 'var(--accent-soft)' : 'var(--success-soft)'}
             stroke={rec.id === 'ethoxyethane' ? 'var(--accent)' : 'var(--success)'}
@@ -763,8 +1008,24 @@ function WaterBeaker({
   )
 }
 
-function WaterMiscibilitySvg({ selection }: { selection: CompoundSelection }) {
+function WaterMiscibilitySvg({
+  selection,
+  play,
+  cycle,
+  animateFlow,
+}: {
+  selection: CompoundSelection
+  play: number
+  cycle: number
+  animateFlow: boolean
+}) {
   const single = selection === 'all' ? null : getPhysicalPropertyRecord(selection)
+  const fill0 = smooth01(segmentProgress(play, 0.1, 0.65))
+  const fill1 = smooth01(segmentProgress(play, 0.2, 0.75))
+  const fill2 = smooth01(segmentProgress(play, 0.3, 0.85))
+  const w0 = animateFlow ? SMath.sin(cycle * Math.PI * 2) * 1.4 : 0
+  const w1 = animateFlow ? SMath.sin((cycle + 0.3) * Math.PI * 2) * 1.4 : 0
+  const w2 = animateFlow ? SMath.sin((cycle + 0.6) * Math.PI * 2) * 1.4 : 0
 
   return (
     <g>
@@ -811,7 +1072,16 @@ function WaterMiscibilitySvg({ selection }: { selection: CompoundSelection }) {
               <LonePairDots cx={152} cy={172} angleDeg={0} radius={18} />
               <LonePairDots cx={152} cy={172} angleDeg={-85} radius={18} />
 
-              <line x1={174} y1={172} x2={244} y2={172} stroke="var(--accent)" strokeWidth={2.6} strokeDasharray="6 4" />
+              <line
+                x1={174}
+                y1={172}
+                x2={244}
+                y2={172}
+                stroke="var(--accent)"
+                strokeWidth={2.6}
+                strokeDasharray="6 4"
+                className={animateFlow ? motionStyles.flowDash : undefined}
+              />
               <text x={209} y={154} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily="var(--font-sans)" fill="var(--accent)">
                 H-bond
               </text>
@@ -884,12 +1154,12 @@ function WaterMiscibilitySvg({ selection }: { selection: CompoundSelection }) {
       </text>
 
       {single ? (
-        <WaterBeaker cx={583} topY={82} rec={single} highlighted />
+        <WaterBeaker cx={583} topY={82} rec={single} highlighted fillScale={fill1} waveShift={w1} />
       ) : (
         <g>
-          <WaterBeaker cx={478} topY={118} rec={PHYSICAL_PROPERTY_RECORDS[0]} highlighted compact />
-          <WaterBeaker cx={583} topY={118} rec={PHYSICAL_PROPERTY_RECORDS[1]} highlighted compact />
-          <WaterBeaker cx={688} topY={118} rec={PHYSICAL_PROPERTY_RECORDS[2]} highlighted compact />
+          <WaterBeaker cx={478} topY={118} rec={PHYSICAL_PROPERTY_RECORDS[0]} highlighted compact fillScale={fill0} waveShift={w0} />
+          <WaterBeaker cx={583} topY={118} rec={PHYSICAL_PROPERTY_RECORDS[1]} highlighted compact fillScale={fill1} waveShift={w1} />
+          <WaterBeaker cx={688} topY={118} rec={PHYSICAL_PROPERTY_RECORDS[2]} highlighted compact fillScale={fill2} waveShift={w2} />
           <text x={583} y={338} textAnchor="middle" fontSize={15} fontFamily="var(--font-sans)" fill="var(--fg-muted)">
             7.5 g (ether) vs 9 g (alcohol) per 100 mL
           </text>
@@ -899,7 +1169,9 @@ function WaterMiscibilitySvg({ selection }: { selection: CompoundSelection }) {
   )
 }
 
-export function EtherSynthesisAndPropertiesLab(_props: SimulationProps) {
+export function EtherSynthesisAndPropertiesLab({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const [mode, setMode] = useState<LabMode>('synthesis')
   const [route, setRoute] = useState<SynthesisRoute>('dehydration')
   const [alcohol, setAlcohol] = useState<DehydrationAlcohol>('ethanol')
@@ -908,6 +1180,15 @@ export function EtherSynthesisAndPropertiesLab(_props: SimulationProps) {
   const [halide, setHalide] = useState<WilliamsonHalide>('CH3-Br')
   const [compound, setCompound] = useState<CompoundSelection>('ethoxyethane')
   const [phaseView, setPhaseView] = useState<PhaseView>('boiling')
+  const [runTick, setRunTick] = useState(0)
+
+  const play = useProgressPlay(
+    `${mode}-${route}-${alcohol}-${tempK}-${nucleophile}-${halide}-${compound}-${phaseView}-${runTick}`,
+    reducedMotion,
+    1.05,
+  )
+  const cycle = useAmbientCycle(isActive, reducedMotion, 3.0, 0.35)
+  const animateFlow = isActive && !reducedMotion
 
   const synthesisOutcome = useMemo(
     () =>
@@ -929,8 +1210,10 @@ export function EtherSynthesisAndPropertiesLab(_props: SimulationProps) {
     return `Comparing n-pentane (309.1 K, essentially immiscible), ethoxyethane (307.6 K, 7.5 g per 100 mL water), and butan-1-ol (390 K, 9 g per 100 mL water).`
   }, [mode, synthesisOutcome, selectedProp])
 
+  const midArrowP = smooth01(segmentProgress(play, 0.3, 0.72))
+
   return (
-    <div className={styles.sim} data-testid="ether-synthesis-and-properties-lab">
+    <div ref={rootRef} className={styles.sim} data-testid="ether-synthesis-and-properties-lab">
       <div className={styles.stage}>
         <svg
           className={styles.scene}
@@ -974,17 +1257,23 @@ export function EtherSynthesisAndPropertiesLab(_props: SimulationProps) {
                 nucleophile={nucleophile}
                 halide={halide}
                 outcome={synthesisOutcome}
+                play={play}
+                cycle={cycle}
+                animateFlow={animateFlow}
+                reducedMotion={reducedMotion}
               />
 
               {/* Middle reaction arrow */}
-              <ChemArrow
-                x1={380}
-                x2={446}
-                y={224}
-                topLabel={route === 'dehydration' ? 'H₂SO₄' : halide === '(CH3)3C-Br' ? 'Elim.' : 'SN2'}
-                bottomLabel={route === 'dehydration' ? `${tempK} K` : 'NaBr'}
-                tone={synthesisOutcome.isEtherSuccess ? 'var(--success)' : 'var(--caution)'}
-              />
+              <g opacity={0.3 + 0.7 * midArrowP}>
+                <ChemArrow
+                  x1={380}
+                  x2={lerp(395, 446, midArrowP)}
+                  y={224}
+                  topLabel={route === 'dehydration' ? 'H₂SO₄' : halide === '(CH3)3C-Br' ? 'Elim.' : 'SN2'}
+                  bottomLabel={route === 'dehydration' ? `${tempK} K` : 'NaBr'}
+                  tone={synthesisOutcome.isEtherSuccess ? 'var(--success)' : 'var(--caution)'}
+                />
+              </g>
 
               {/* Right product card */}
               <SvgCard
@@ -994,12 +1283,22 @@ export function EtherSynthesisAndPropertiesLab(_props: SimulationProps) {
                 height={328}
                 tone={synthesisOutcome.isEtherSuccess ? 'success' : 'caution'}
               />
-              <SynthesisProductsSvg outcome={synthesisOutcome} />
+              <SynthesisProductsSvg outcome={synthesisOutcome} play={play} />
             </g>
           ) : phaseView === 'boiling' ? (
-            <PureLiquidSvg selection={compound} />
+            <PureLiquidSvg
+              selection={compound}
+              play={play}
+              animateFlow={animateFlow}
+              reducedMotion={reducedMotion}
+            />
           ) : (
-            <WaterMiscibilitySvg selection={compound} />
+            <WaterMiscibilitySvg
+              selection={compound}
+              play={play}
+              cycle={cycle}
+              animateFlow={animateFlow}
+            />
           )}
         </svg>
       </div>
@@ -1085,6 +1384,11 @@ export function EtherSynthesisAndPropertiesLab(_props: SimulationProps) {
                 <Segmented label="Phase view" options={PHASE_OPTIONS} value={phaseView} onChange={setPhaseView} />
               </div>
             )}
+            <div className={styles.actionWrap}>
+              <Button variant="secondary" onClick={() => setRunTick((t) => t + 1)}>
+                Run route
+              </Button>
+            </div>
           </div>
 
           {mode === 'synthesis' ? (

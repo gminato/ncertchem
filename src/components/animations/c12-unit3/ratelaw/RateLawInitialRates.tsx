@@ -1,7 +1,7 @@
 'use client'
 
 import { useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
-import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
+import { useTweenedNumber } from '@/components/animations/c12-unit1/useSmoothTween'
 import { Particle, RateMeter, ReactionBox, Stopwatch } from '@/components/vocab'
 import { particleCount, placeParticles, getRateLawStepState, K_LABEL, PARTICLE_SLOTS, type RateLawStepState } from './ratelaw-steps'
 import { SMath } from '@/lib/stable-math'

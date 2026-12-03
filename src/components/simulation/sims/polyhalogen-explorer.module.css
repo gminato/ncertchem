@@ -42,6 +42,10 @@
   margin: 0 auto;
 }
 
+.clickable {
+  cursor: pointer;
+}
+
 .info {
   display: flex;
   flex-direction: column;

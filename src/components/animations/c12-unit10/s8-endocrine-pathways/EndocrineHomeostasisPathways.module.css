@@ -6,7 +6,7 @@
 }
 
 .enter {
-  animation: pathwayStepEnter 380ms ease-out both;
+  animation: pathwayStepEnter 780ms cubic-bezier(0.42, 0, 0.58, 1) both;
 }
 
 @keyframes pathwayStepEnter {

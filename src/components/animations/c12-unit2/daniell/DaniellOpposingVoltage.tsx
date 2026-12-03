@@ -2,7 +2,7 @@
 
 import { Fragment } from 'react'
 import { useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
-import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
+import { useTweenedNumber } from '@/components/animations/c12-unit1/useSmoothTween'
 import {
   Beaker,
   Electrode,

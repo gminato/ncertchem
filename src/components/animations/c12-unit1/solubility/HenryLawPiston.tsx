@@ -4,7 +4,7 @@ import { Label, Vessel, VocabDefs } from '@/components/vocab'
 import { Thermometer } from '@/components/vocab/Thermometer'
 import { RateBars } from '@/components/equilibrium'
 import { Sub, Sup, useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
-import { useTweenedNumber } from '@/components/animations/unit5/gibbs/useTweenedNumber'
+import { useTweenedNumber } from '@/components/animations/c12-unit1/useSmoothTween'
 import { HENRY_STEPS, clampHenryStep } from './henry-steps'
 import { SMath } from '@/lib/stable-math'
 

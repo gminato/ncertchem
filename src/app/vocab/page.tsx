@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { pageTitle } from '@/lib/brand'
 import {
@@ -240,6 +241,10 @@ export const metadata: Metadata = {
   title: pageTitle('Visual Vocabulary'),
   description:
     'Design tokens and visual vocabulary specimen sheet for Class 11 and 12 chemistry.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 }
 
 /** Formats a (negative) energy in eV as a magnitude, e.g. -13.6 -> "13.6". */
@@ -299,6 +304,10 @@ const PROPENE_SCALES = [60, 56, 52, 48] as const
 const PROPENE_LAYOUT = layoutReactionScheme(PROPENE_HBR_SCHEME, 900, PROPENE_SCALES)
 
 export default function VocabPage() {
+  if (process.env.VERCEL_ENV === 'production') {
+    notFound()
+  }
+
   // Proportional hydrogen energy levels (converted from Joules to eV), n = 1..4
   const ladderEv = [1, 2, 3, 4].map((n) => joulesToEv(energyLevel(n)))
   const ladderBounds = { top: -46, bottom: 46, eMin: ladderEv[0], eMax: ladderEv[3] }

@@ -1,8 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Segmented } from '@/components/controls'
 import { Tex } from '@/components/animations/unit6/qk/Tex'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
 import {
   COMPLEX_EFFECTS,
   EXPLORER_USES,
@@ -33,10 +42,25 @@ const METAL_TONE: Record<string, { fill: string; ink: string }> = {
   cisplatin: { fill: 'var(--metal-pt)', ink: '#1F2023' },
 }
 
-function EntityDiagram({ use, hidden }: { use: ExplorerUse; hidden: boolean }) {
+function EntityDiagram({
+  use,
+  hidden,
+  play,
+  cycle,
+  reducedMotion,
+}: {
+  use: ExplorerUse
+  hidden: boolean
+  play: number
+  cycle: number
+  reducedMotion: boolean
+}) {
   const cx = 456
   const cy = 104
   const tone = METAL_TONE[use.id] ?? { fill: 'var(--accent)', ink: '#FFFFFF' }
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const dockT = reducedMotion ? 1 : smooth01(segmentProgress(play, 0.15, 0.85))
+
   const sqDonors: readonly [number, number, string][] =
     use.id === 'wilkinson'
       ? [
@@ -56,7 +80,16 @@ function EntityDiagram({ use, hidden }: { use: ExplorerUse; hidden: boolean }) {
   if (hidden) {
     return (
       <g>
-        <circle cx={cx} cy={cy} r={34} fill="var(--surface)" stroke="var(--accent)" strokeWidth={2.5} strokeDasharray="6 4" />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={34 + 2 * pulse}
+          fill="var(--surface)"
+          stroke="var(--accent)"
+          strokeWidth={2.5}
+          strokeDasharray="6 4"
+          className={!reducedMotion ? motionStyles.flowDash : undefined}
+        />
         <text x={cx} y={cy + 8} textAnchor="middle" fontSize={24} fontWeight={700} fill="var(--accent)">
           ?
         </text>
@@ -71,38 +104,89 @@ function EntityDiagram({ use, hidden }: { use: ExplorerUse; hidden: boolean }) {
     <g>
       {use.motif === 'linear' && (
         <g>
-          <line x1={cx - 44} y1={cy} x2={cx + 44} y2={cy} stroke="var(--fg-muted)" strokeWidth={2.5} />
-          <circle cx={cx - 44} cy={cy} r={10} fill={linearDonor} />
-          <circle cx={cx + 44} cy={cy} r={10} fill={linearDonor} />
+          {(() => {
+            const reach = lerp(58, 44, dockT)
+            const pktX = lerp(cx - 44, cx + 44, cycle)
+            return (
+              <>
+                <line x1={cx - reach} y1={cy} x2={cx + reach} y2={cy} stroke="var(--fg-muted)" strokeWidth={2.5} />
+                {!reducedMotion && <circle cx={pktX} cy={cy} r={3.6} fill={tone.fill} />}
+                <circle cx={cx - reach} cy={cy} r={10} fill={linearDonor} />
+                <circle cx={cx + reach} cy={cy} r={10} fill={linearDonor} />
+              </>
+            )
+          })()}
         </g>
       )}
       {use.motif === 'tetrahedral' && (
         <g>
+          <circle
+            cx={cx}
+            cy={cy}
+            r={30 + 4 * pulse}
+            fill="none"
+            stroke={tone.fill}
+            strokeWidth={1.5}
+            strokeOpacity={0.55 - 0.35 * pulse}
+          />
           {[
             [0, -38],
             [-36, 22],
             [36, 22],
             [18, -16],
-          ].map(([dx, dy], i) => (
-            <g key={i}>
-              <line x1={cx} y1={cy} x2={cx + dx} y2={cy + dy} stroke="var(--fg-muted)" strokeWidth={2.2} />
-              <circle cx={cx + dx} cy={cy + dy} r={8.5} fill="var(--el-C)" />
-            </g>
-          ))}
+          ].map(([dx, dy], i) => {
+            const f = lerp(1.25, 1, dockT)
+            return (
+              <g key={i}>
+                <line x1={cx} y1={cy} x2={cx + dx * f} y2={cy + dy * f} stroke="var(--fg-muted)" strokeWidth={2.2} />
+                <circle cx={cx + dx * f} cy={cy + dy * f} r={8.5} fill="var(--el-C)" />
+              </g>
+            )
+          })}
         </g>
       )}
       {use.motif === 'square-planar' && (
         <g>
-          {sqDonors.map(([dx, dy, fill], i) => (
-            <g key={i}>
-              <line x1={cx} y1={cy} x2={cx + dx} y2={cy + dy} stroke="var(--fg-muted)" strokeWidth={2.2} />
-              <circle cx={cx + dx} cy={cy + dy} r={8.5} fill={fill} />
-            </g>
-          ))}
+          {use.id === 'cisplatin' && (
+            <path
+              d={`M ${cx - 34} ${cy - 28} Q ${cx - 52} ${cy} ${cx - 34} ${cy + 28}`}
+              fill="none"
+              stroke="var(--blood-red)"
+              strokeWidth={2}
+              strokeDasharray="4 3"
+              className={!reducedMotion ? motionStyles.flowDash : undefined}
+            />
+          )}
+          {use.id === 'wilkinson' && !reducedMotion && (
+            <circle
+              cx={cx + 26 * SMath.cos(cycle * Math.PI * 2)}
+              cy={cy + 26 * SMath.sin(cycle * Math.PI * 2)}
+              r={3.5}
+              fill="var(--accent)"
+            />
+          )}
+          {sqDonors.map(([dx, dy, fill], i) => {
+            const f = lerp(1.25, 1, dockT)
+            return (
+              <g key={i}>
+                <line x1={cx} y1={cy} x2={cx + dx * f} y2={cy + dy * f} stroke="var(--fg-muted)" strokeWidth={2.2} />
+                <circle cx={cx + dx * f} cy={cy + dy * f} r={8.5} fill={fill} />
+              </g>
+            )
+          })}
         </g>
       )}
       {use.motif === 'ring' && (
         <g>
+          <circle
+            cx={cx}
+            cy={cy}
+            r={34 + 2.5 * pulse}
+            fill="none"
+            stroke={tone.fill}
+            strokeWidth={1.6}
+            opacity={0.25 + 0.45 * pulse}
+          />
           <circle cx={cx} cy={cy} r={34} fill="none" stroke={tone.fill} strokeWidth={3} opacity={0.65} />
           {[0, 90, 180, 270].map((deg) => {
             const rad = (deg * Math.PI) / 180
@@ -115,28 +199,54 @@ function EntityDiagram({ use, hidden }: { use: ExplorerUse; hidden: boolean }) {
               </g>
             )
           })}
+          {use.id === 'haemoglobin' && !reducedMotion && (
+            <circle
+              cx={cx + 22 * SMath.cos(cycle * Math.PI * 2)}
+              cy={cy + 22 * SMath.sin(cycle * Math.PI * 2)}
+              r={4.2}
+              fill="var(--el-O)"
+              stroke="var(--surface)"
+              strokeWidth={1}
+            />
+          )}
         </g>
       )}
       {use.motif === 'chelate' && (
         <g>
-          <path
-            d={`M${cx - 32} ${cy - 26} C${cx - 48} ${cy - 10} ${cx - 48} ${cy + 10} ${cx - 32} ${cy + 26}`}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth={4}
-            strokeLinecap="round"
-          />
-          <path
-            d={`M${cx + 32} ${cy - 26} C${cx + 48} ${cy - 10} ${cx + 48} ${cy + 10} ${cx + 32} ${cy + 26}`}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth={4}
-            strokeLinecap="round"
-          />
-          <circle cx={cx - 32} cy={cy - 26} r={6} fill="var(--el-O)" />
-          <circle cx={cx - 32} cy={cy + 26} r={6} fill="var(--el-N)" />
-          <circle cx={cx + 32} cy={cy - 26} r={6} fill="var(--el-O)" />
-          <circle cx={cx + 32} cy={cy + 26} r={6} fill="var(--el-N)" />
+          {(() => {
+            const clampShift = lerp(8, 0, dockT)
+            return (
+              <>
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={24 + 3 * pulse}
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth={1.4}
+                  strokeOpacity={0.55 - 0.3 * pulse}
+                />
+                <path
+                  d={`M${cx - 32 - clampShift} ${cy - 26} C${cx - 48 - clampShift} ${cy - 10} ${cx - 48 - clampShift} ${cy + 10} ${cx - 32 - clampShift} ${cy + 26}`}
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth={4}
+                  strokeLinecap="round"
+                />
+                <path
+                  d={`M${cx + 32 + clampShift} ${cy - 26} C${cx + 48 + clampShift} ${cy - 10} ${cx + 48 + clampShift} ${cy + 10} ${cx + 32 + clampShift} ${cy + 26}`}
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth={4}
+                  strokeLinecap="round"
+                />
+                <circle cx={cx - 32 - clampShift} cy={cy - 26} r={6} fill="var(--el-O)" />
+                <circle cx={cx - 32 - clampShift} cy={cy + 26} r={6} fill="var(--el-N)" />
+                <circle cx={cx + 32 + clampShift} cy={cy - 26} r={6} fill="var(--el-O)" />
+                <circle cx={cx + 32 + clampShift} cy={cy + 26} r={6} fill="var(--el-N)" />
+              </>
+            )
+          })()}
         </g>
       )}
 
@@ -153,8 +263,22 @@ function EntityDiagram({ use, hidden }: { use: ExplorerUse; hidden: boolean }) {
   )
 }
 
-function ApplicationStage({ use, hidden }: { use: ExplorerUse; hidden: boolean }) {
+function ApplicationStage({
+  use,
+  hidden,
+  play,
+  cycle,
+  reducedMotion,
+}: {
+  use: ExplorerUse
+  hidden: boolean
+  play: number
+  cycle: number
+  reducedMotion: boolean
+}) {
   const tone = METAL_TONE[use.id] ?? { fill: 'var(--accent)', ink: '#FFFFFF' }
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+  const arrowPktX = lerp(338, 356, cycle)
 
   return (
     <svg
@@ -168,7 +292,7 @@ function ApplicationStage({ use, hidden }: { use: ExplorerUse; hidden: boolean }
       <text x={82} y={38} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg-muted)">
         Metal
       </text>
-      <circle cx={82} cy={104} r={26} fill={tone.fill} stroke="var(--fg)" strokeWidth={1.4} />
+      <circle cx={82} cy={104} r={26 + 1.5 * pulse} fill={tone.fill} stroke="var(--fg)" strokeWidth={1.4} />
       <text x={82} y={110} textAnchor="middle" fontSize={16} fontWeight={700} fill={tone.ink}>
         {use.app.metal.split(',')[0].trim()}
       </text>
@@ -189,15 +313,25 @@ function ApplicationStage({ use, hidden }: { use: ExplorerUse; hidden: boolean }
       {/* Donor pair visual */}
       <path d="M236 88 C224 98 224 114 236 124" fill="none" stroke="var(--accent)" strokeWidth={3.5} strokeLinecap="round" />
       <path d="M280 88 C292 98 292 114 280 124" fill="none" stroke="var(--accent)" strokeWidth={3.5} strokeLinecap="round" />
-      <circle cx={248} cy={106} r={7} fill="var(--lone-pair)" />
-      <circle cx={268} cy={106} r={7} fill="var(--lone-pair)" />
+      <circle cx={248} cy={106} r={7 + 0.8 * pulse} fill="var(--lone-pair)" />
+      <circle cx={268} cy={106} r={7 + 0.8 * pulse} fill="var(--lone-pair)" />
       <text x={258} y={178} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg)">
         {use.ligandLabel}
       </text>
 
       {/* Arrow */}
-      <line x1={338} y1={104} x2={356} y2={104} stroke="var(--accent)" strokeWidth={2.5} />
+      <line
+        x1={338}
+        y1={104}
+        x2={356}
+        y2={104}
+        stroke="var(--accent)"
+        strokeWidth={2.5}
+        strokeDasharray={!reducedMotion ? '4 3' : undefined}
+        className={!reducedMotion ? motionStyles.flowDash : undefined}
+      />
       <polygon points="362,104 352,98 352,110" fill="var(--accent)" />
+      {!reducedMotion && <circle cx={arrowPktX} cy={104} r={3.2} fill="var(--accent)" />}
 
       {/* Right card: Coordination entity */}
       <rect
@@ -213,15 +347,19 @@ function ApplicationStage({ use, hidden }: { use: ExplorerUse; hidden: boolean }
       <text x={458} y={38} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--fg-muted)">
         Coordination entity
       </text>
-      <EntityDiagram use={use} hidden={hidden} />
+      <EntityDiagram use={use} hidden={hidden} play={play} cycle={cycle} reducedMotion={reducedMotion} />
     </svg>
   )
 }
 
-export function ComplexApplicationExplorer({ reducedMotion: _reducedMotion }: SimulationProps) {
+export function ComplexApplicationExplorer({ reducedMotion }: SimulationProps) {
   const [selectedId, setSelectedId] = useState<string>(EXPLORER_USES[0].id)
   const [mode, setMode] = useState<Mode>('explore')
   const [pickedOptionId, setPickedOptionId] = useState<string | null>(null)
+  const [replayTick, setReplayTick] = useState(0)
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
 
   const current = explorerUseById(selectedId)
   const options = practiceOptionsFor(current.id)
@@ -229,6 +367,9 @@ export function ComplexApplicationExplorer({ reducedMotion: _reducedMotion }: Si
   const picked = options.find((o) => o.id === pickedOptionId) ?? null
   const isCorrect = picked?.correct ?? false
   const hideEntity = mode === 'quiz' && !answered
+
+  const play = useProgressPlay(`${current.id}-${mode}-${answered}-${replayTick}`, reducedMotion, 1.05)
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 2.6, 0.35)
 
   const selectUse = (id: string) => {
     setSelectedId(id)
@@ -257,7 +398,7 @@ export function ComplexApplicationExplorer({ reducedMotion: _reducedMotion }: Si
       : `${current.shortLabel}: ${current.entityDisplay} in ${FIELD_LABELS[current.app.field]}. Effect: ${activeEffectMeta.shortLabel}. ${current.whyNeeded}`
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <div className={styles.topBar}>
         <p className={styles.groupLabel}>Choose an application</p>
         <Segmented
@@ -292,7 +433,19 @@ export function ComplexApplicationExplorer({ reducedMotion: _reducedMotion }: Si
       </div>
 
       <div className={styles.stage}>
-        <ApplicationStage use={current} hidden={hideEntity} />
+        <div className={styles.stageActions}>
+          <Button variant="secondary" onClick={() => setReplayTick((t) => t + 1)}>
+            Replay mechanism
+          </Button>
+        </div>
+
+        <ApplicationStage
+          use={current}
+          hidden={hideEntity}
+          play={play}
+          cycle={cycle}
+          reducedMotion={reducedMotion}
+        />
       </div>
 
       <div className={styles.effectSection}>

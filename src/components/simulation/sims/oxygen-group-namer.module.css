@@ -22,6 +22,18 @@
   gap: var(--space-3) var(--space-5);
 }
 
+.topActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.traceBtn {
+  font-size: 0.9rem;
+  padding: 8px 14px;
+}
+
 .groupField {
   display: flex;
   flex-direction: column;
@@ -308,6 +320,37 @@
   gap: var(--space-2);
   font-size: 0.95rem;
   line-height: 1.5;
+}
+
+.stepPill {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--fg);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+}
+
+.stepPill:hover {
+  border-color: var(--accent);
+}
+
+.stepPill[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.stepPill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .srOnly {

@@ -8,7 +8,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-  align-items: flex-start;
+  align-items: flex-end;
+}
+
+.actionWrap {
+  display: flex;
+  align-items: center;
 }
 
 .stage {

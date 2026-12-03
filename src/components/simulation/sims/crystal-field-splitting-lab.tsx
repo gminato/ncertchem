@@ -1,7 +1,14 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import type { SimulationProps } from '../registry'
+import { Button } from '@/components/controls'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/motion'
 import {
   CFT_COLOR,
   EnergyAxis,
@@ -22,43 +29,119 @@ import {
   MIN_PAIRING_ENERGY,
   computeCftLabSnapshot,
   type CftGeometry,
+  type CftLabSnapshot,
 } from '@/lib/chem/cft-lab'
 import styles from './crystal-field-splitting-lab.module.css'
+import { SMath } from '@/lib/stable-math'
 
 const SVG_W = 640
 const SVG_H = 360
+
+/** Progressive lower/upper electron counts matching Hund's rule and Δ vs P competition. */
+function progressiveElectronCounts(
+  snap: CftLabSnapshot,
+  play: number,
+  reducedMotion: boolean,
+): { lower: number; upper: number } {
+  if (reducedMotion || play >= 0.999) {
+    return { lower: snap.lowerElectrons, upper: snap.upperElectrons }
+  }
+  const shown = Math.min(snap.d, Math.floor(play * snap.d + 0.999))
+  let lower = 0
+  let upper = 0
+  let rem = shown
+
+  // 1. Fill lower slots singly (parallel spins)
+  const lowFirst = Math.min(rem, snap.lowerSlots)
+  lower += lowFirst
+  rem -= lowFirst
+
+  if (snap.cheaperRoute === 'gap') {
+    // High spin: fill upper slots singly before pairing lower
+    const upFirst = Math.min(rem, snap.upperSlots)
+    upper += upFirst
+    rem -= upFirst
+    const lowPair = Math.min(rem, snap.lowerSlots)
+    lower += lowPair
+    rem -= lowPair
+    const upPair = Math.min(rem, snap.upperSlots)
+    upper += upPair
+  } else {
+    // Low spin: pair lower slots before entering upper
+    const lowPair = Math.min(rem, snap.lowerSlots)
+    lower += lowPair
+    rem -= lowPair
+    const upFirst = Math.min(rem, snap.upperSlots)
+    upper += upFirst
+    rem -= upFirst
+    const upPair = Math.min(rem, snap.upperSlots)
+    upper += upPair
+  }
+
+  return {
+    lower: Math.min(lower, snap.lowerElectrons),
+    upper: Math.min(upper, snap.upperElectrons),
+  }
+}
 
 export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
   const [dCount, setDCount] = useState<number>(DEFAULT_D_COUNT)
   const [geometry, setGeometry] = useState<CftGeometry>('octahedral')
   const [ligandIndex, setLigandIndex] = useState<number>(DEFAULT_LIGAND_INDEX)
   const [pairingEnergy, setPairingEnergy] = useState<number>(DEFAULT_PAIRING_ENERGY)
+  const [replayTick, setReplayTick] = useState(0)
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
 
   const snap = computeCftLabSnapshot(dCount, geometry, ligandIndex, pairingEnergy)
 
-  const tStyle: React.CSSProperties | undefined = reducedMotion
-    ? undefined
-    : { transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), all 0.4s cubic-bezier(0.22, 1, 0.36, 1)' }
+  const play = useProgressPlay(
+    `${dCount}-${geometry}-${ligandIndex}-${pairingEnergy}-${replayTick}`,
+    reducedMotion,
+    0.95,
+  )
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 2.8, 0.35)
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
 
   // Energy diagram layout on left side (x: 20..405)
   const baryY = 192
   const minGapPx = 68
   const maxGapPx = 220
   const gapPx = Math.round(minGapPx + (snap.deltaActive / MAX_ENERGY_SCALE) * (maxGapPx - minGapPx))
-  const upperY = Math.round(baryY - snap.upperShiftFraction * gapPx)
-  const lowerY = Math.round(baryY - snap.lowerShiftFraction * gapPx)
+  const targetUpperY = Math.round(baryY - snap.upperShiftFraction * gapPx)
+  const targetLowerY = Math.round(baryY - snap.lowerShiftFraction * gapPx)
   const diagCx = 216
-
-  const upperElectrons = fillSubshellSlots(snap.upperElectrons, snap.upperSlots)
-  const lowerElectrons = fillSubshellSlots(snap.lowerElectrons, snap.lowerSlots)
 
   // Δ vs P comparison bar layout on right side (x: 425..624)
   const barBaseY = 286
   const barMaxH = 200
-  const deltaBarH = Math.max(16, Math.round((snap.deltaActive / MAX_ENERGY_SCALE) * barMaxH))
-  const pairingBarH = Math.max(16, Math.round((snap.pairingEnergy / MAX_ENERGY_SCALE) * barMaxH))
+  const targetDeltaBarH = Math.max(16, Math.round((snap.deltaActive / MAX_ENERGY_SCALE) * barMaxH))
+  const targetPairingBarH = Math.max(16, Math.round((snap.pairingEnergy / MAX_ENERGY_SCALE) * barMaxH))
   const deltaSymbol = snap.geometry === 'octahedral' ? 'Δo' : 'Δt'
-  const pairingLineY = barBaseY - pairingBarH
+  const targetPairingLineY = barBaseY - targetPairingBarH
+
+  const tweened = useTween(
+    {
+      upperY: targetUpperY,
+      lowerY: targetLowerY,
+      deltaBarH: targetDeltaBarH,
+      pairingBarH: targetPairingBarH,
+      pairingLineY: targetPairingLineY,
+    },
+    reducedMotion,
+    0.55,
+  )
+
+  const upperY = tweened.upperY
+  const lowerY = tweened.lowerY
+  const deltaBarH = tweened.deltaBarH
+  const pairingBarH = tweened.pairingBarH
+  const pairingLineY = tweened.pairingLineY
+
+  const progressive = progressiveElectronCounts(snap, play, reducedMotion)
+  const upperElectrons = fillSubshellSlots(progressive.upper, snap.upperSlots)
+  const lowerElectrons = fillSubshellSlots(progressive.lower, snap.lowerSlots)
 
   const configDisplay =
     snap.geometry === 'octahedral'
@@ -74,7 +157,7 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
   const lowerShiftText = snap.geometry === 'octahedral' ? '−2/5 Δo' : '−3/5 Δt'
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <div className={styles.controls}>
         {/* d-electron count stepper + slider */}
         <div className={styles.field}>
@@ -179,6 +262,12 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
 
       {/* Main SVG stage */}
       <div className={styles.stage}>
+        <div className={styles.stageActions}>
+          <Button variant="secondary" onClick={() => setReplayTick((t) => t + 1)}>
+            Replay filling
+          </Button>
+        </div>
+
         <svg
           className={styles.scene}
           viewBox={`0 0 ${SVG_W} ${SVG_H}`}
@@ -211,7 +300,7 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
           </text>
 
           {/* Splitting double arrow */}
-          <SplitDoubleArrow x={76} yTop={upperY} yBottom={lowerY} color={CFT_COLOR.fg} transitionStyle={tStyle} />
+          <SplitDoubleArrow x={76} yTop={upperY} yBottom={lowerY} color={CFT_COLOR.fg} />
           <text x={86} y={baryY + 5} fontSize={16} fontWeight={700} fill={CFT_COLOR.fg}>
             {deltaSymbol}
           </text>
@@ -226,9 +315,8 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
             stroke={CFT_COLOR.highRepulsion}
             electrons={upperElectrons}
             arrowHeight={30}
-            transitionStyle={tStyle}
           />
-          <text x={306} y={upperY + 5} fontSize={16} fontWeight={700} fill={CFT_COLOR.highRepulsion} style={tStyle}>
+          <text x={306} y={upperY + 5} fontSize={16} fontWeight={700} fill={CFT_COLOR.highRepulsion}>
             {`${snap.upperLabel} (${upperShiftText})`}
           </text>
 
@@ -242,9 +330,8 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
             stroke={CFT_COLOR.lowRepulsion}
             electrons={lowerElectrons}
             arrowHeight={30}
-            transitionStyle={tStyle}
           />
-          <text x={306} y={lowerY + 5} fontSize={16} fontWeight={700} fill={CFT_COLOR.lowRepulsion} style={tStyle}>
+          <text x={306} y={lowerY + 5} fontSize={16} fontWeight={700} fill={CFT_COLOR.lowRepulsion}>
             {`${snap.lowerLabel} (${lowerShiftText})`}
           </text>
 
@@ -272,13 +359,12 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
             stroke={CFT_COLOR.pairing}
             strokeWidth={1.6}
             strokeDasharray="5 4"
-            style={tStyle}
           />
 
           {/* Baseline */}
           <line x1={440} y1={barBaseY} x2={614} y2={barBaseY} stroke={CFT_COLOR.subtle} strokeWidth={1.5} />
 
-          {/* Δ bar */}
+          {/* Δ bar with LFSE / cheaper-route pulse */}
           <rect
             x={462}
             y={barBaseY - deltaBarH}
@@ -286,10 +372,9 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
             height={deltaBarH}
             rx={6}
             fill={snap.cheaperRoute === 'gap' ? CFT_COLOR.success : CFT_COLOR.highRepulsion}
-            fillOpacity={0.28}
+            fillOpacity={snap.cheaperRoute === 'gap' ? 0.22 + 0.14 * pulse : 0.28}
             stroke={snap.cheaperRoute === 'gap' ? CFT_COLOR.success : CFT_COLOR.highRepulsion}
-            strokeWidth={snap.cheaperRoute === 'gap' ? 2.4 : 1.8}
-            style={tStyle}
+            strokeWidth={snap.cheaperRoute === 'gap' ? 2.4 + 0.6 * pulse : 1.8}
           />
           <text
             x={488}
@@ -302,7 +387,6 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
             strokeWidth={4}
             strokeLinejoin="round"
             paintOrder="stroke"
-            style={tStyle}
           >
             {snap.deltaActive}
           </text>
@@ -310,7 +394,7 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
             {deltaSymbol}
           </text>
 
-          {/* P bar */}
+          {/* P bar with cheaper-route pulse */}
           <rect
             x={540}
             y={barBaseY - pairingBarH}
@@ -318,10 +402,9 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
             height={pairingBarH}
             rx={6}
             fill={snap.cheaperRoute === 'pairing' ? CFT_COLOR.success : CFT_COLOR.pairing}
-            fillOpacity={0.28}
+            fillOpacity={snap.cheaperRoute === 'pairing' ? 0.22 + 0.14 * pulse : 0.28}
             stroke={snap.cheaperRoute === 'pairing' ? CFT_COLOR.success : CFT_COLOR.pairing}
-            strokeWidth={snap.cheaperRoute === 'pairing' ? 2.4 : 1.8}
-            style={tStyle}
+            strokeWidth={snap.cheaperRoute === 'pairing' ? 2.4 + 0.6 * pulse : 1.8}
           />
           <text
             x={566}
@@ -334,7 +417,6 @@ export function CrystalFieldSplittingLab({ reducedMotion }: SimulationProps) {
             strokeWidth={4}
             strokeLinejoin="round"
             paintOrder="stroke"
-            style={tStyle}
           >
             {snap.pairingEnergy}
           </text>

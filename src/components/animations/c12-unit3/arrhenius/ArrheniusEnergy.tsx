@@ -64,7 +64,7 @@ function PlotText({ at, anchor = 'start', dy = 0, children }: { at: { x: number;
 
 /** Fades a whole scene in or out; reduced motion cuts straight to the target. */
 function Scene({ on, reducedMotion, children }: { on: 0 | 1; reducedMotion: boolean; children: ReactNode }) {
-  return <g style={{ opacity: on, transition: reducedMotion ? 'none' : 'opacity 600ms ease' }}>{children}</g>
+  return <g style={{ opacity: on, transition: reducedMotion ? 'none' : 'opacity 1050ms cubic-bezier(0.42, 0, 0.58, 1)' }}>{children}</g>
 }
 
 function minusFormat(v: number, digits: number): string {
@@ -185,7 +185,7 @@ function DistributionScene({ on, reducedMotion, second }: { on: 0 | 1; reducedMo
         <PlotText at={{ x: 2.4, y: tailTop }} dy={20}>
           = {LABELS.fractionRef}
         </PlotText>
-        <g style={{ opacity: second, transition: reducedMotion ? 'none' : 'opacity 600ms ease' }}>
+        <g style={{ opacity: second, transition: reducedMotion ? 'none' : 'opacity 1050ms cubic-bezier(0.42, 0, 0.58, 1)' }}>
           <HatchTail fn={f2} from={EA_DRAWN} to={MB_X_MAX} id="arr-hatch-308" />
           <PlotCurve fn={f2} from={0} to={MB_X_MAX} samples={240} tone="product" width={3} />
           <PlotText at={{ x: THETA_2 / 2, y: peakOf(THETA_2) * 1.05 }} anchor="middle">

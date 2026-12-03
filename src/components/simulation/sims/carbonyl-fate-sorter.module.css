@@ -25,3 +25,15 @@
   text-align: center;
   text-wrap: pretty;
 }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3, 12px);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+}

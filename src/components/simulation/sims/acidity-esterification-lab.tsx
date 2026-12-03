@@ -1,8 +1,16 @@
 'use client'
 
-import { useId, useState } from 'react'
-import { Segmented, Toggle } from '@/components/controls'
-import { useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
+import { useId, useRef, useState } from 'react'
+import { Button, Segmented, Toggle } from '@/components/controls'
+import {
+  lerp,
+  quadPoint,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/motion'
 import {
   ChargeBadge,
   LonePairDots,
@@ -11,6 +19,7 @@ import {
 } from '@/components/animations/c12-unit7/acidity/PhenolicRingSvg'
 import { CleanReactionFlask } from '@/components/animations/c12-unit7/esterification/EsterificationAcetylation'
 import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
 import { Vessel } from '@/components/vocab/Vessel'
 import {
   ACIDITY_COMPOUNDS,
@@ -26,8 +35,8 @@ import {
   type ReagentTestId,
 } from '@/lib/chem/c12-u7-s7-acidity-esterification'
 import { NCERT_TABLE_7_3 } from '@/lib/chem/ncert-c12-unit7-data'
-import styles from './acidity-esterification-lab.module.css'
 import { SMath } from '@/lib/stable-math'
+import styles from './acidity-esterification-lab.module.css'
 
 type LabMode = 'acidity' | 'esterification'
 
@@ -60,11 +69,17 @@ function ConjugateBaseGlyph({
   compound,
   cx,
   cy,
+  cycle,
+  reducedMotion,
 }: {
   compound: AcidityCompound
   cx: number
   cy: number
+  cycle: number
+  reducedMotion: boolean
 }) {
+  const pulse = reducedMotion ? 0 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+
   if (compound.isAromatic) {
     const sub = compound.substituent
     const shiftedCx = sub && (sub.position === 2 || sub.position === 3) ? cx - 8 : cx
@@ -76,12 +91,35 @@ function ConjugateBaseGlyph({
           flow: (sub.group === 'NO₂' ? 'out-of-ring' : 'into-ring') as 'out-of-ring' | 'into-ring',
         }
       : null
+
+    // Resonance charge-hopping halo cycling O⁻ -> ortho -> para -> ortho
+    const r = 38
+    const verts = Array.from({ length: 6 }, (_, k) => ringVertex(shiftedCx, cy, r, k))
+    const hopSites = [
+      { x: shiftedCx, y: verts[0].y - r * 0.72 },
+      verts[1],
+      verts[3],
+      verts[5],
+    ]
+    const activeHop = hopSites[Math.floor(cycle * 4) % 4]
+
     return (
       <g>
+        {!reducedMotion && (
+          <circle
+            cx={activeHop.x}
+            cy={activeHop.y}
+            r={13 + 3 * pulse}
+            fill="var(--delta-minus)"
+            fillOpacity={0.18}
+            stroke="var(--delta-minus)"
+            strokeWidth={1.4}
+          />
+        )}
         <SubstitutedPhenoxideHybrid
           cx={shiftedCx}
           cy={cy}
-          r={38}
+          r={r}
           topGroup="O⁻"
           highlightTop
           delocalisedSites={[1, 3, 5]}
@@ -94,7 +132,7 @@ function ConjugateBaseGlyph({
   if (compound.category === 'water') {
     return (
       <g>
-        <circle cx={cx + 10} cy={cy} r={20} fill="var(--highlight)" />
+        <circle cx={cx + 10} cy={cy} r={20 + 2 * pulse} fill="var(--highlight)" />
         <text x={cx - 24} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={18} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
           H–
         </text>
@@ -112,9 +150,19 @@ function ConjugateBaseGlyph({
   // Alcohol conjugate base (1°, 2°, 3°): negative charge localised on oxygen + inductive arrows
   const degree = compound.alcoholDegree ?? '1°'
   const stem = degree === '1°' ? 'C₂H₅–' : degree === '2°' ? '(CH₃)₂CH–' : '(CH₃)₃C–'
+  const pushDotX = lerp(cx - 30, cx + 18, cycle)
+
   return (
     <g>
-      <circle cx={cx + 38} cy={cy} r={19} fill="var(--highlight)" />
+      <circle
+        cx={cx + 38}
+        cy={cy}
+        r={19 + 3.5 * pulse}
+        fill="var(--highlight)"
+        stroke={reducedMotion ? undefined : 'var(--rev)'}
+        strokeWidth={reducedMotion ? undefined : 1.2}
+        strokeOpacity={0.45}
+      />
       <text x={cx + 24} y={cy} textAnchor="end" dominantBaseline="central" fontSize={16} fontWeight={600} fontFamily={FONT} fill="var(--fg)">
         {stem}
       </text>
@@ -128,6 +176,7 @@ function ConjugateBaseGlyph({
       {/* +I inductive push indicator */}
       <line x1={cx - 32} y1={cy + 26} x2={cx + 18} y2={cy + 26} stroke="var(--rev)" strokeWidth={2.2} strokeLinecap="round" />
       <polygon points={`${cx + 24},${cy + 26} ${cx + 15},${cy + 21} ${cx + 15},${cy + 31}`} fill="var(--rev)" />
+      {!reducedMotion && <circle cx={pushDotX} cy={cy + 26} r={3} fill="var(--rev)" opacity={0.85} />}
       <text x={cx - 4} y={cy + 44} textAnchor="middle" fontSize={14} fontWeight={600} fontFamily={FONT} fill="var(--rev)">
         {degree === '1°' ? '+I (1 alkyl)' : degree === '2°' ? '+I (2 alkyl)' : '+I (3 alkyl)'}
       </text>
@@ -139,15 +188,22 @@ function AcidityResonanceSvg({
   compoundA,
   compoundB,
   stronger,
+  play,
+  cycle,
+  reducedMotion,
 }: {
   compoundA: AcidityCompound
   compoundB: AcidityCompound
   stronger: 'A' | 'B' | 'equal'
+  play: number
+  cycle: number
+  reducedMotion: boolean
 }) {
   const cols = [
     { label: 'Compound A', compound: compoundA, cx: 118, active: stronger === 'A' },
     { label: 'Compound B', compound: compoundB, cx: 342, active: stronger === 'B' },
   ]
+  const cardReveal = smooth01(segmentProgress(play, 0, 0.55))
 
   return (
     <svg
@@ -161,7 +217,7 @@ function AcidityResonanceSvg({
         const c = col.compound
         const stroke = col.active ? 'var(--fwd)' : 'var(--border)'
         return (
-          <g key={col.label}>
+          <g key={col.label} opacity={lerp(0.65, 1, cardReveal)}>
             <rect
               x={x0}
               y={10}
@@ -179,7 +235,13 @@ function AcidityResonanceSvg({
               {c.shortName}
             </text>
 
-            <ConjugateBaseGlyph compound={c} cx={col.cx} cy={176} />
+            <ConjugateBaseGlyph
+              compound={c}
+              cx={col.cx}
+              cy={176}
+              cycle={cycle}
+              reducedMotion={reducedMotion}
+            />
 
             <text x={col.cx} y={292} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--accent)">
               {c.pKa !== null ? `pKₐ = ${c.printedPka}` : 'Qualitative (no pKₐ)'}
@@ -204,12 +266,16 @@ function AcidityFlaskAndScaleSvg({
   compoundA,
   compoundB,
   reagent,
-  time,
+  play,
+  cycle,
+  reducedMotion,
 }: {
   compoundA: AcidityCompound
   compoundB: AcidityCompound
   reagent: ReagentTestId
-  time: number
+  play: number
+  cycle: number
+  reducedMotion: boolean
 }) {
   const outA = reagentTestOutcome(compoundA.id, reagent)
   const outB = reagentTestOutcome(compoundB.id, reagent)
@@ -220,17 +286,19 @@ function AcidityFlaskAndScaleSvg({
   const maxPka = 16.5
   const yFromPka = (pka: number) => scaleTop + ((pka - minPka) / (maxPka - minPka)) * (scaleBottom - scaleTop)
   const qualY = (rank: number) => {
-    // Water sits between cresols (10.2) and ethanol (15.9); 2° and 3° sit below ethanol
     if (rank === 7) return yFromPka(13.8)
     if (rank === 9) return scaleBottom + 34
     return scaleBottom + 56
   }
-  const pinY = (c: AcidityCompound) => (c.pKa !== null ? yFromPka(c.pKa) : qualY(c.acidityRank))
-  const pinAY = pinY(compoundA)
-  const pinBY = pinY(compoundB)
+  const pinTargetY = (c: AcidityCompound) => (c.pKa !== null ? yFromPka(c.pKa) : qualY(c.acidityRank))
+  const targetAY = pinTargetY(compoundA)
+  const targetBY = pinTargetY(compoundB)
 
-  // Keep both circles at their true pKa / qualitative coordinates on the scale axis;
-  // stagger only the text labels (with leader ticks) when markers sit close together.
+  // Smoothly tween pKa ladder pins whenever Compound A or B changes
+  const pins = useTween({ pinAY: targetAY, pinBY: targetBY }, reducedMotion, 0.55)
+  const pinAY = pins.pinAY
+  const pinBY = pins.pinBY
+
   const minLabelGap = 22
   let labelAY = pinAY
   let labelBY = pinBY
@@ -252,8 +320,8 @@ function AcidityFlaskAndScaleSvg({
     labelBY = aIsUpper ? lowerY : upperY
   }
   const circlesOverlap = Math.abs(pinBY - pinAY) < 5
-
-  const bubbleLift = (phase: number) => (time > 0 ? ((time * 24 + phase) % 34) : phase % 22)
+  const badgeReveal = smooth01(segmentProgress(play, 0.25, 0.85))
+  const bubbleLift = (phase: number) => (reducedMotion ? phase % 22 : ((cycle * 34 + phase) % 34))
 
   return (
     <svg
@@ -278,7 +346,7 @@ function AcidityFlaskAndScaleSvg({
           </text>
           <Vessel variant="beaker" level={0.58} width={82} height={88} x={126} y={beaker.cy} />
           {beaker.out.gasEvolved && (
-            <g>
+            <g opacity={badgeReveal}>
               <circle cx={116} cy={beaker.cy + 8 - bubbleLift(idx * 11)} r={3.5} fill="var(--bubble-fill)" stroke="var(--accent)" strokeWidth={1.2} />
               <circle cx={134} cy={beaker.cy + 14 - bubbleLift(idx * 11 + 17)} r={4} fill="var(--bubble-fill)" stroke="var(--accent)" strokeWidth={1.2} />
               <text x={178} y={beaker.cy - 14} textAnchor="start" fontSize={14} fontWeight={700} fontFamily={FONT} fill="var(--fwd)">
@@ -294,6 +362,7 @@ function AcidityFlaskAndScaleSvg({
             fontWeight={700}
             fontFamily={FONT}
             fill={beaker.out.reacts ? 'var(--fwd)' : 'var(--rev)'}
+            opacity={lerp(0.45, 1, badgeReveal)}
           >
             {beaker.out.badge}
           </text>
@@ -351,7 +420,17 @@ function AcidityFlaskAndScaleSvg({
   )
 }
 
-function EsterSubstrateGlyph({ substrate, cx, cy }: { substrate: EsterSubstrateId; cx: number; cy: number }) {
+function EsterSubstrateGlyph({
+  substrate,
+  cx,
+  cy,
+  slashP,
+}: {
+  substrate: EsterSubstrateId
+  cx: number
+  cy: number
+  slashP: number
+}) {
   if (substrate === 'ethanol') {
     return (
       <g>
@@ -362,7 +441,16 @@ function EsterSubstrateGlyph({ substrate, cx, cy }: { substrate: EsterSubstrateI
           O
         </text>
         <line x1={cx + 10} y1={cy} x2={cx + 34} y2={cy} stroke="var(--fg)" strokeWidth={2.2} />
-        <line x1={cx + 18} y1={cy + 12} x2={cx + 26} y2={cy - 12} stroke="var(--rev)" strokeWidth={2.4} strokeDasharray="3 2" />
+        <line
+          x1={cx + 22 - 4 * slashP}
+          y1={cy + 12 * slashP}
+          x2={cx + 22 + 4 * slashP}
+          y2={cy - 12 * slashP}
+          stroke="var(--rev)"
+          strokeWidth={2.4}
+          strokeDasharray="3 2"
+          opacity={slashP > 0.1 ? 1 : 0}
+        />
         <text x={cx + 44} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
           H
         </text>
@@ -386,7 +474,16 @@ function EsterSubstrateGlyph({ substrate, cx, cy }: { substrate: EsterSubstrateI
           O
         </text>
         <line x1={c1.x + 8} y1={c1.y - 28} x2={c1.x + 28} y2={c1.y - 28} stroke="var(--fg)" strokeWidth={2} />
-        <line x1={c1.x + 15} y1={c1.y - 18} x2={c1.x + 21} y2={c1.y - 38} stroke="var(--rev)" strokeWidth={2.4} strokeDasharray="3 2" />
+        <line
+          x1={c1.x + 18 - 3 * slashP}
+          y1={c1.y - 28 + 10 * slashP}
+          x2={c1.x + 18 + 3 * slashP}
+          y2={c1.y - 28 - 10 * slashP}
+          stroke="var(--rev)"
+          strokeWidth={2.4}
+          strokeDasharray="3 2"
+          opacity={slashP > 0.1 ? 1 : 0}
+        />
         <text x={c1.x + 36} y={c1.y - 28} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
           H
         </text>
@@ -408,7 +505,16 @@ function EsterSubstrateGlyph({ substrate, cx, cy }: { substrate: EsterSubstrateI
         O
       </text>
       <line x1={c2.x + 36} y1={c2.y - 12} x2={c2.x + 54} y2={c2.y - 12} stroke="var(--fg)" strokeWidth={2} />
-      <line x1={c2.x + 42} y1={c2.y - 3} x2={c2.x + 48} y2={c2.y - 21} stroke="var(--rev)" strokeWidth={2.4} strokeDasharray="3 2" />
+      <line
+        x1={c2.x + 45 - 3 * slashP}
+        y1={c2.y - 12 + 9 * slashP}
+        x2={c2.x + 45 + 3 * slashP}
+        y2={c2.y - 12 - 9 * slashP}
+        stroke="var(--rev)"
+        strokeWidth={2.4}
+        strokeDasharray="3 2"
+        opacity={slashP > 0.1 ? 1 : 0}
+      />
       <text x={c2.x + 62} y={c2.y - 12} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
         H
       </text>
@@ -483,13 +589,21 @@ function EsterCleavageAndProductSvg({
   substrate,
   acylReagent,
   trapActive,
+  play,
+  reducedMotion,
 }: {
   substrate: EsterSubstrateId
   acylReagent: AcylReagentId
   trapActive: boolean
+  play: number
+  reducedMotion: boolean
 }) {
   const out = esterificationOutcome(substrate, acylReagent, trapActive)
   const reagentDisplay = out.isAspirinSynthesis ? '(CH₃CO)₂O' : out.reagent.formula
+  const slashP = smooth01(segmentProgress(play, 0.08, 0.55))
+  const attackP = smooth01(segmentProgress(play, 0.15, 0.72))
+  const prodOpacity = lerp(0.35, 1, smooth01(segmentProgress(play, 0.42, 0.96)))
+  const acylDot = quadPoint({ x: 168, y: 90 }, { x: 230, y: 52 }, { x: 280, y: 98 }, attackP)
 
   return (
     <svg
@@ -504,7 +618,10 @@ function EsterCleavageAndProductSvg({
         O–H bond cleavage in {out.substrate.name}
       </text>
 
-      <EsterSubstrateGlyph substrate={substrate} cx={110} cy={116} />
+      <EsterSubstrateGlyph substrate={substrate} cx={110} cy={116} slashP={slashP} />
+      {!reducedMotion && attackP > 0.05 && attackP < 0.95 && (
+        <circle cx={acylDot.x} cy={acylDot.y} r={3.8} fill="var(--e-arrow)" opacity={0.85} />
+      )}
 
       <text x={242} y={116} textAnchor="middle" fontSize={18} fontFamily={FONT} fill="var(--fg-muted)">
         +
@@ -525,22 +642,24 @@ function EsterCleavageAndProductSvg({
       </text>
 
       {/* Bottom product card */}
-      <rect x={10} y={222} width={440} height={158} rx={12} fill="var(--surface-raised)" stroke={out.isAspirinSynthesis ? 'var(--accent)' : 'var(--fwd)'} strokeWidth={1.6} />
-      <text x={230} y={244} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill={out.isAspirinSynthesis ? 'var(--accent)' : 'var(--fwd)'}>
-        {out.productName}
-      </text>
+      <g opacity={prodOpacity}>
+        <rect x={10} y={222} width={440} height={158} rx={12} fill="var(--surface-raised)" stroke={out.isAspirinSynthesis ? 'var(--accent)' : 'var(--fwd)'} strokeWidth={1.6} />
+        <text x={230} y={244} textAnchor="middle" fontSize={15} fontWeight={700} fontFamily={FONT} fill={out.isAspirinSynthesis ? 'var(--accent)' : 'var(--fwd)'}>
+          {out.productName}
+        </text>
 
-      <EsterProductGlyph substrate={substrate} isAspirin={out.isAspirinSynthesis} cx={130} cy={328} />
+        <EsterProductGlyph substrate={substrate} isAspirin={out.isAspirinSynthesis} cx={130} cy={328} />
 
-      <text x={286} y={328} textAnchor="middle" fontSize={17} fontFamily={FONT} fill="var(--fg-muted)">
-        +
-      </text>
-      <text x={368} y={328} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
-        {out.byproduct.split(' ')[0]}
-      </text>
-      <text x={368} y={352} textAnchor="middle" fontSize={14} fontFamily={FONT} fill="var(--fg-muted)">
-        {out.isAspirinSynthesis ? 'Acetic acid' : 'Byproduct'}
-      </text>
+        <text x={286} y={328} textAnchor="middle" fontSize={17} fontFamily={FONT} fill="var(--fg-muted)">
+          +
+        </text>
+        <text x={368} y={328} textAnchor="middle" fontSize={16} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
+          {out.byproduct.split(' ')[0]}
+        </text>
+        <text x={368} y={352} textAnchor="middle" fontSize={14} fontFamily={FONT} fill="var(--fg-muted)">
+          {out.isAspirinSynthesis ? 'Acetic acid' : 'Byproduct'}
+        </text>
+      </g>
     </svg>
   )
 }
@@ -549,18 +668,21 @@ function EsterEquilibriumGaugeSvg({
   substrate,
   acylReagent,
   trapActive,
-  time,
+  cycle,
+  reducedMotion,
 }: {
   substrate: EsterSubstrateId
   acylReagent: AcylReagentId
   trapActive: boolean
-  time: number
+  cycle: number
+  reducedMotion: boolean
 }) {
   const out = esterificationOutcome(substrate, acylReagent, trapActive)
   const gaugeLeft = 46
   const gaugeRight = 414
-  const markerX = gaugeLeft + out.equilibriumPosition * (gaugeRight - gaugeLeft)
-  const pulse = time > 0 ? SMath.sin(time * 2.5) * 4 : 0
+  const eqTween = useTween({ pos: out.equilibriumPosition }, reducedMotion, 0.6)
+  const markerX = gaugeLeft + eqTween.pos * (gaugeRight - gaugeLeft)
+  const pulse = reducedMotion ? 0 : SMath.sin(cycle * Math.PI * 2) * 3.5
 
   return (
     <svg
@@ -575,7 +697,14 @@ function EsterEquilibriumGaugeSvg({
         Reaction Vessel &amp; Trap Status
       </text>
 
-      <CleanReactionFlask x={130} y={144} width={126} height={116} level={0.6} />
+      <CleanReactionFlask
+        x={130}
+        y={144}
+        width={126}
+        height={116}
+        level={0.6}
+        bubblePhase={reducedMotion || !trapActive ? undefined : cycle}
+      />
       <text x={130} y={176} textAnchor="middle" fontSize={14.5} fontWeight={700} fontFamily={FONT} fill="var(--fg)">
         {out.isAspirinSynthesis ? 'Aspirin' : 'Ester'}
       </text>
@@ -655,7 +784,7 @@ function EsterEquilibriumGaugeSvg({
         Reactants
       </text>
       <text x={230} y={338} textAnchor="middle" fontSize={14} fontWeight={700} fontFamily={FONT} fill={trapActive ? 'var(--fwd)' : 'var(--caution)'}>
-        {Math.round(out.equilibriumPosition * 100)}% shift right
+        {Math.round(eqTween.pos * 100)}% shift right
       </text>
       <text x={gaugeRight} y={338} textAnchor="end" fontSize={14} fontWeight={600} fontFamily={FONT} fill="var(--fg-muted)">
         Ester
@@ -676,10 +805,19 @@ export function AcidityEsterificationLab({ reducedMotion }: SimulationProps) {
   const [substrate, setSubstrate] = useState<EsterSubstrateId>('salicylic-acid')
   const [acylReagent, setAcylReagent] = useState<AcylReagentId>('anhydride')
   const [trapActive, setTrapActive] = useState(true)
+  const [replayTick, setReplayTick] = useState(0)
 
   const idA = useId()
   const idB = useId()
-  const time = useAmbientTime(reducedMotion)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
+  const play = useProgressPlay(
+    `${mode}-${compoundAId}-${compoundBId}-${reagent}-${substrate}-${acylReagent}-${trapActive}-${replayTick}`,
+    reducedMotion,
+    1.05,
+  )
+  const cycle = useAmbientCycle(isActive && !reducedMotion, reducedMotion, 2.8, 0.35)
 
   const comparison = compareAcidity(compoundAId, compoundBId)
   const testA = reagentTestOutcome(compoundAId, reagent)
@@ -693,10 +831,13 @@ export function AcidityEsterificationLab({ reducedMotion }: SimulationProps) {
       : `${esterResult.substrate.name} with ${esterResult.reagent.classLabel}, ${esterResult.trapActive ? 'trap active' : 'no trap'}. Catalyst or base: ${esterResult.catalystOrBase}. Product: ${esterResult.productName}. Byproduct: ${esterResult.byproduct}. ${esterResult.trapEffectText}`
 
   return (
-    <div className={styles.root} data-mode={mode}>
+    <div ref={rootRef} className={styles.root} data-mode={mode}>
       <div className={styles.topBar}>
         <div className={styles.controlRow}>
           <Segmented label="Workbench mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
+          <Button variant="secondary" onClick={() => setReplayTick((t) => t + 1)}>
+            Replay reaction
+          </Button>
         </div>
 
         {mode === 'acidity' ? (
@@ -766,6 +907,9 @@ export function AcidityEsterificationLab({ reducedMotion }: SimulationProps) {
                 compoundA={comparison.compoundA}
                 compoundB={comparison.compoundB}
                 stronger={comparison.stronger}
+                play={play}
+                cycle={cycle}
+                reducedMotion={reducedMotion}
               />
             </figure>
 
@@ -775,7 +919,9 @@ export function AcidityEsterificationLab({ reducedMotion }: SimulationProps) {
                 compoundA={comparison.compoundA}
                 compoundB={comparison.compoundB}
                 reagent={reagent}
-                time={time}
+                play={play}
+                cycle={cycle}
+                reducedMotion={reducedMotion}
               />
             </figure>
           </div>
@@ -823,6 +969,8 @@ export function AcidityEsterificationLab({ reducedMotion }: SimulationProps) {
                 substrate={substrate}
                 acylReagent={acylReagent}
                 trapActive={trapActive}
+                play={play}
+                reducedMotion={reducedMotion}
               />
             </figure>
 
@@ -832,7 +980,8 @@ export function AcidityEsterificationLab({ reducedMotion }: SimulationProps) {
                 substrate={substrate}
                 acylReagent={acylReagent}
                 trapActive={trapActive}
-                time={time}
+                cycle={cycle}
+                reducedMotion={reducedMotion}
               />
             </figure>
           </div>

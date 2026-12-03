@@ -16,12 +16,13 @@ import {
   radiusFallPm,
   type LnColumn,
 } from './lanthanoid-steps'
+import { easeOutCubic, staggerProgress, subProgress, useStepSweep } from '../shared/motion'
 import { SMath } from '@/lib/stable-math'
 
-/** Steps are cut, not tweened, so there is no motion to reduce: reducedMotion is not needed. */
 export interface LanthanoidContractionProps {
   /** 0-based Step index from Scrolly. */
   step: number
+  reducedMotion?: boolean
 }
 
 const W = 580
@@ -52,12 +53,13 @@ const BOX_PITCH = 27
 const BOX_TOP = 92
 const ATOM_Y = 328
 
-function Column({ col, index }: { col: LnColumn; index: number }) {
+function Column({ col, index, progress }: { col: LnColumn; index: number; progress: number }) {
   const x = COL_X0 + index * COL_DX
   const spins = hundSpins(col.f)
   const cx = x + BOX / 2
+  const p = easeOutCubic(progress)
   return (
-    <g>
+    <g opacity={p} transform={`translate(0 ${(1 - p) * 6})`}>
       <text x={cx} y={78} textAnchor="middle" fontSize={14} fill={TEXT}>
         {col.ion}
       </text>
@@ -90,10 +92,11 @@ function Column({ col, index }: { col: LnColumn; index: number }) {
 }
 
 /** The atom under each ion column: its symbol, and the 5d¹ tag where the atom has one. */
-function AtomRow({ col, index }: { col: LnColumn; index: number }) {
+function AtomRow({ col, index, progress }: { col: LnColumn; index: number; progress: number }) {
   const cx = COL_X0 + index * COL_DX + BOX / 2
+  const p = easeOutCubic(progress)
   return (
-    <g>
+    <g opacity={p}>
       <text x={cx} y={ATOM_Y} textAnchor="middle" fontSize={14} fill={TEXT}>
         {col.symbol}
       </text>
@@ -124,50 +127,76 @@ function Arrow({ x, y, up }: { x: number; y: number; up: boolean }) {
   )
 }
 
-function FillStep() {
+function FillStep({ sweep }: { sweep: number }) {
+  const noteP = easeOutCubic(subProgress(sweep, 0.55, 1))
   return (
     <g>
       {LN_COLUMNS.map((col, i) => (
-        <Column key={col.symbol} col={col} index={i} />
+        <Column
+          key={col.symbol}
+          col={col}
+          index={i}
+          progress={staggerProgress(subProgress(sweep, 0, 0.85), i, LN_COLUMNS.length, 0.28)}
+        />
       ))}
       {LN_COLUMNS.map((col, i) => (
-        <AtomRow key={`atom-${col.symbol}`} col={col} index={i} />
+        <AtomRow
+          key={`atom-${col.symbol}`}
+          col={col}
+          index={i}
+          progress={staggerProgress(subProgress(sweep, 0.12, 0.95), i, LN_COLUMNS.length, 0.28)}
+        />
       ))}
-      <text x={W / 2} y={372} textAnchor="middle" fontSize={14} fill={TEXT}>
-        Top: one Ln³⁺ ion per column, its seven 4f boxes filled by Hund’s rule.
-      </text>
-      <text x={W / 2} y={392} textAnchor="middle" fontSize={14} fill={MUTED}>
-        Bottom: the atom. The 5d¹ tag marks La, Ce, Gd and Lu.
-      </text>
-      <text x={W / 2} y={412} textAnchor="middle" fontSize={14} fill={MUTED}>
-        No Ln³⁺ ion has a 5d electron. Lu³⁺ has all fourteen 4f.
-      </text>
+      <g opacity={noteP}>
+        <text x={W / 2} y={372} textAnchor="middle" fontSize={14} fill={TEXT}>
+          Top: one Ln³⁺ ion per column, its seven 4f boxes filled by Hund’s rule.
+        </text>
+        <text x={W / 2} y={392} textAnchor="middle" fontSize={14} fill={MUTED}>
+          Bottom: the atom. The 5d¹ tag marks La, Ce, Gd and Lu.
+        </text>
+        <text x={W / 2} y={412} textAnchor="middle" fontSize={14} fill={MUTED}>
+          No Ln³⁺ ion has a 5d electron. Lu³⁺ has all fourteen 4f.
+        </text>
+      </g>
     </g>
   )
 }
 
 // ----- Step 2: radius falls on a PlotFrame -----
 
-function LnPoints() {
+function LnPoints({ sweep }: { sweep: number }) {
   const s = usePlotScale()
   return (
     <g>
-      {RADIUS_POINTS.map(([Z, r]) => (
-        <circle key={Z} cx={s.x(Z)} cy={s.y(r)} r={4.6} fill={LN} stroke="var(--surface)" strokeWidth={1.4} />
-      ))}
+      {RADIUS_POINTS.map(([Z, r], i) => {
+        const p = easeOutCubic(staggerProgress(subProgress(sweep, 0.05, 0.78), i, RADIUS_POINTS.length, 0.22))
+        return (
+          <circle
+            key={Z}
+            cx={s.x(Z)}
+            cy={s.y(r)}
+            r={4.6 * (0.35 + 0.65 * p)}
+            fill={LN}
+            stroke="var(--surface)"
+            strokeWidth={1.4}
+            opacity={p}
+          />
+        )
+      })}
     </g>
   )
 }
 
-function RadiusNotes() {
+function RadiusNotes({ sweep }: { sweep: number }) {
   const s = usePlotScale()
   const top = FALL_TOP_PM
   const bottom = FALL_BOTTOM_PM
   const bx = 71.4
   const xTop = s.x(bx)
+  const bracketP = easeOutCubic(subProgress(sweep, 0.62, 0.98))
   return (
-    <g stroke={MUTED} strokeWidth={1.4} fill="none">
-      <line x1={xTop} x2={xTop} y1={s.y(top)} y2={s.y(bottom)} />
+    <g stroke={MUTED} strokeWidth={1.4} fill="none" opacity={bracketP}>
+      <line x1={xTop} x2={xTop} y1={s.y(top)} y2={s.y(top) + (s.y(bottom) - s.y(top)) * bracketP} />
       <line x1={xTop - 5} x2={xTop + 5} y1={s.y(top)} y2={s.y(top)} />
       <line x1={xTop - 5} x2={xTop + 5} y1={s.y(bottom)} y2={s.y(bottom)} />
       <text x={s.x(bx + 0.5)} y={s.y((top + bottom) / 2) + 5} fontSize={14} fill={TEXT} stroke="none">
@@ -180,7 +209,8 @@ function RadiusNotes() {
   )
 }
 
-function RadiusStep() {
+function RadiusStep({ sweep }: { sweep: number }) {
+  const curveP = easeOutCubic(subProgress(sweep, 0, 0.72))
   return (
     <g>
       <PlotFrame
@@ -196,9 +226,16 @@ function RadiusStep() {
         xTitle="Lanthanoid (atomic number 57 to 71)"
         yTitle="r(Ln³⁺) / pm"
       >
-        <PlotCurve points={RADIUS_POINTS} stroke={LN} width={3} />
-        <LnPoints />
-        <RadiusNotes />
+        <PlotCurve
+          points={RADIUS_POINTS}
+          stroke={LN}
+          width={3}
+          pathLength={1}
+          strokeDasharray={1}
+          strokeDashoffset={1 - curveP}
+        />
+        <LnPoints sweep={sweep} />
+        <RadiusNotes sweep={sweep} />
       </PlotFrame>
     </g>
   )
@@ -206,14 +243,14 @@ function RadiusStep() {
 
 // ----- Step 3: the 4f shield, schematic -----
 
-function Pull({ cx, cy, Z }: { cx: number; cy: number; Z: number }) {
+function Pull({ cx, cy, Z, widthBoost = 1 }: { cx: number; cy: number; Z: number; widthBoost?: number }) {
   // The outer electron sits on the 6s/5d shell, at this angle from the nucleus.
   const angle = (-50 * Math.PI) / 180
   const ex = cx + 118 * SMath.cos(angle)
   const ey = cy + 118 * SMath.sin(angle)
   const nx = cx + 24 * SMath.cos(angle)
   const ny = cy + 24 * SMath.sin(angle)
-  const width = 1.6 + (Z - 57) * 0.2
+  const width = (1.6 + (Z - 57) * 0.2) * widthBoost
   const ux = nx - ex
   const uy = ny - ey
   const len = Math.hypot(ux, uy)
@@ -233,19 +270,20 @@ function Pull({ cx, cy, Z }: { cx: number; cy: number; Z: number }) {
   )
 }
 
-function ShieldPanel({ symbol, cx, cy, r }: { symbol: string; cx: number; cy: number; r: number }) {
+function ShieldPanel({ symbol, cx, cy, r, contractFrom }: { symbol: string; cx: number; cy: number; r: number; contractFrom?: number }) {
   const col = LN_COLUMNS.find((c) => c.symbol === symbol)
   if (!col) return null
   const electronAngle = (200 * Math.PI) / 180
+  const effectiveR = contractFrom ?? r
   return (
     <g>
       <text x={cx} y={44} textAnchor="middle" fontSize={15} fill={TEXT}>
         {`${col.ion} · Z = ${col.Z}`}
       </text>
       <circle cx={cx} cy={cy} r={118} fill="none" stroke={GREY_STROKE} strokeWidth={1.2} strokeDasharray="5 6" />
-      <circle cx={cx} cy={cy} r={r} fill={LN} fillOpacity={0.12} stroke={LN} strokeWidth={1.6} />
-      <circle cx={cx + r * SMath.cos(electronAngle)} cy={cy + r * SMath.sin(electronAngle)} r={5} fill={ELECTRON} />
-      <text x={cx} y={cy - r - 6} textAnchor="middle" fontSize={14} fill={MUTED}>
+      <circle cx={cx} cy={cy} r={effectiveR} fill={LN} fillOpacity={0.12} stroke={LN} strokeWidth={1.6} />
+      <circle cx={cx + effectiveR * SMath.cos(electronAngle)} cy={cy + effectiveR * SMath.sin(electronAngle)} r={5} fill={ELECTRON} />
+      <text x={cx} y={cy - effectiveR - 6} textAnchor="middle" fontSize={14} fill={MUTED}>
         4f
       </text>
       <circle cx={cx} cy={cy} r={21} fill="var(--accent)" />
@@ -257,29 +295,40 @@ function ShieldPanel({ symbol, cx, cy, r }: { symbol: string; cx: number; cy: nu
   )
 }
 
-function ShieldStep() {
+function ShieldStep({ sweep }: { sweep: number }) {
+  const leftP = easeOutCubic(subProgress(sweep, 0, 0.45))
+  const contractP = easeOutCubic(subProgress(sweep, 0.2, 0.85))
+  const ybRadius = 78 - (78 - 60) * contractP
+  const noteP = easeOutCubic(subProgress(sweep, 0.55, 1))
+
   return (
     <g>
-      <ShieldPanel symbol="La" cx={150} cy={220} r={78} />
-      <ShieldPanel symbol="Yb" cx={430} cy={220} r={60} />
-      <text x={W / 2} y={380} textAnchor="middle" fontSize={14} fill={TEXT}>
-        The pull on the outer electron grows as Z rises.
-      </text>
-      <text x={W / 2} y={402} textAnchor="middle" fontSize={14} fill={MUTED}>
-        The 4f cloud shields poorly, so the 4f shell is drawn in tighter.
-      </text>
-      <text x={W / 2} y={450} textAnchor="middle" fontSize={14} fill={MUTED}>
-        Schematic: the sizes are not to scale.
-      </text>
+      <g opacity={leftP}>
+        <ShieldPanel symbol="La" cx={150} cy={220} r={78} />
+      </g>
+      <g opacity={subProgress(sweep, 0.12, 0.5)}>
+        <ShieldPanel symbol="Yb" cx={430} cy={220} r={60} contractFrom={ybRadius} />
+      </g>
+      <g opacity={noteP}>
+        <text x={W / 2} y={380} textAnchor="middle" fontSize={14} fill={TEXT}>
+          The pull on the outer electron grows as Z rises.
+        </text>
+        <text x={W / 2} y={402} textAnchor="middle" fontSize={14} fill={MUTED}>
+          The 4f cloud shields poorly, so the 4f shell is drawn in tighter.
+        </text>
+        <text x={W / 2} y={450} textAnchor="middle" fontSize={14} fill={MUTED}>
+          Schematic: the sizes are not to scale.
+        </text>
+      </g>
     </g>
   )
 }
 
 // ----- Step 4: Zr and Hf -----
 
-function Sphere({ cx, cy, r, symbol, pm, tone }: { cx: number; cy: number; r: number; symbol: string; pm: number; tone: string }) {
+function Sphere({ cx, cy, r, symbol, pm, tone, opacity = 1 }: { cx: number; cy: number; r: number; symbol: string; pm: number; tone: string; opacity?: number }) {
   return (
-    <g>
+    <g opacity={opacity}>
       <circle cx={cx} cy={cy} r={r} fill={tone} fillOpacity={0.25} stroke={tone} strokeWidth={2.4} />
       <text x={cx} y={cy - 2} textAnchor="middle" fontSize={24} fill={TEXT}>
         {symbol}
@@ -293,38 +342,49 @@ function Sphere({ cx, cy, r, symbol, pm, tone }: { cx: number; cy: number; r: nu
 
 const LANTHANOID_TILES = LN_COLUMNS.filter((c) => c.Z >= 58)
 
-function TwinsStep() {
+function TwinsStep({ sweep }: { sweep: number }) {
   const scale = 0.7
-  const rZr = ZR_RADIUS_PM * scale
-  const rHf = HF_RADIUS_PM * scale
+  const sphereP = easeOutCubic(subProgress(sweep, 0, 0.55))
+  const rZr = ZR_RADIUS_PM * scale * (0.3 + 0.7 * sphereP)
+  const rHf = HF_RADIUS_PM * scale * (0.3 + 0.7 * sphereP)
   const zrX = 150
   const hfX = 430
   const cy = 190
+  const bridgeP = easeOutCubic(subProgress(sweep, 0.4, 0.75))
+  const noteP = easeOutCubic(subProgress(sweep, 0.6, 1))
+
   return (
     <g>
-      <Sphere cx={zrX} cy={cy} r={rZr} symbol="Zr" pm={ZR_RADIUS_PM} tone={SERIES_TONE['4d']} />
-      <Sphere cx={hfX} cy={cy} r={rHf} symbol="Hf" pm={HF_RADIUS_PM} tone={SERIES_TONE['5d']} />
-      <line x1={zrX + rZr + 6} x2={hfX - rHf - 6} y1={cy} y2={cy} stroke={MUTED} strokeWidth={1.2} />
-      <text x={(zrX + hfX) / 2} y={cy - 8} textAnchor="middle" fontSize={14} fill={TEXT}>
-        {`${ZR_RADIUS_PM - HF_RADIUS_PM} pm`}
-      </text>
-      <text x={W / 2} y={350} textAnchor="middle" fontSize={14} fill={TEXT}>
+      <Sphere cx={zrX} cy={cy} r={rZr} symbol="Zr" pm={ZR_RADIUS_PM} tone={SERIES_TONE['4d']} opacity={sphereP} />
+      <Sphere cx={hfX} cy={cy} r={rHf} symbol="Hf" pm={HF_RADIUS_PM} tone={SERIES_TONE['5d']} opacity={sphereP} />
+      <g opacity={bridgeP}>
+        <line x1={zrX + rZr + 6} x2={hfX - rHf - 6} y1={cy} y2={cy} stroke={MUTED} strokeWidth={1.2} />
+        <text x={(zrX + hfX) / 2} y={cy - 8} textAnchor="middle" fontSize={14} fill={TEXT}>
+          {`${ZR_RADIUS_PM - HF_RADIUS_PM} pm`}
+        </text>
+      </g>
+      <text x={W / 2} y={350} textAnchor="middle" fontSize={14} fill={TEXT} opacity={subProgress(sweep, 0.3, 0.7)}>
         The 14 lanthanoids, Ce to Lu, sit between La and Hf in period 6.
       </text>
-      {LANTHANOID_TILES.map((c, i) => (
-        <g key={c.symbol}>
-          <rect x={18 + i * 39} y={364} width={35} height={28} rx={4} fill={LN} fillOpacity={0.18} stroke={LN} strokeWidth={1} />
-          <text x={18 + i * 39 + 17.5} y={384} textAnchor="middle" fontSize={14} fill={TEXT}>
-            {c.symbol}
-          </text>
-        </g>
-      ))}
-      <text x={W / 2} y={432} textAnchor="middle" fontSize={14} fill={TEXT}>
-        Zr (4d) and Hf (5d) are almost the same size, so they behave alike.
-      </text>
-      <text x={W / 2} y={456} textAnchor="middle" fontSize={14} fill={MUTED}>
-        The lanthanoid contraction is why. The spheres are drawn to scale.
-      </text>
+      {LANTHANOID_TILES.map((c, i) => {
+        const tp = easeOutCubic(staggerProgress(subProgress(sweep, 0.25, 0.85), i, LANTHANOID_TILES.length, 0.3))
+        return (
+          <g key={c.symbol} opacity={tp} transform={`translate(0 ${(1 - tp) * 6})`}>
+            <rect x={18 + i * 39} y={364} width={35} height={28} rx={4} fill={LN} fillOpacity={0.18} stroke={LN} strokeWidth={1} />
+            <text x={18 + i * 39 + 17.5} y={384} textAnchor="middle" fontSize={14} fill={TEXT}>
+              {c.symbol}
+            </text>
+          </g>
+        )
+      })}
+      <g opacity={noteP}>
+        <text x={W / 2} y={432} textAnchor="middle" fontSize={14} fill={TEXT}>
+          Zr (4d) and Hf (5d) are almost the same size, so they behave alike.
+        </text>
+        <text x={W / 2} y={456} textAnchor="middle" fontSize={14} fill={MUTED}>
+          The lanthanoid contraction is why. The spheres are drawn to scale.
+        </text>
+      </g>
     </g>
   )
 }
@@ -337,16 +397,19 @@ const CELL_W = 35
 const CELL_Y = 150
 const CELL_H = 64
 
-function SpecialStep() {
+function SpecialStep({ sweep }: { sweep: number }) {
   const cells = LN_COLUMNS.filter((c) => c.Z >= 58)
+  const noteP = easeOutCubic(subProgress(sweep, 0.45, 0.95))
   return (
     <g>
       {cells.map((c, i) => {
         const special = SPECIAL_STATES.find((s) => s.symbol === c.symbol)
+        const cellP = easeOutCubic(staggerProgress(subProgress(sweep, 0, 0.65), i, cells.length, 0.35))
+        const popP = special ? easeOutCubic(subProgress(sweep, 0.35, 0.85)) : cellP
         const x = CELL_X0 + i * CELL_DX
         const cx = x + CELL_W / 2
         return (
-          <g key={c.symbol}>
+          <g key={c.symbol} opacity={cellP} transform={`translate(0 ${special ? (1 - popP) * 6 : 0})`}>
             <rect
               x={x}
               y={CELL_Y}
@@ -354,7 +417,7 @@ function SpecialStep() {
               height={CELL_H}
               rx={4}
               fill={special ? LN : 'var(--surface)'}
-              fillOpacity={special ? 0.25 : 1}
+              fillOpacity={special ? 0.25 * popP : 1}
               stroke={special ? LN : GREY_STROKE}
               strokeWidth={special ? 2.6 : 1.2}
             />
@@ -365,7 +428,7 @@ function SpecialStep() {
               {`f${sup(special ? special.fCount : c.f)}`}
             </text>
             {special && (
-              <g>
+              <g opacity={popP}>
                 <text x={cx} y={CELL_Y - 30} textAnchor="middle" fontSize={14} fill={TEXT}>
                   {special.ion}
                 </text>
@@ -377,36 +440,40 @@ function SpecialStep() {
           </g>
         )
       })}
-      <text x={20} y={250} fontSize={14} fill={MUTED}>
-        Grey cells: the Ln³⁺ f count. Outlined: the special ion’s f count.
-      </text>
-      {SPECIAL_STATES.map((s, i) => (
-        <text key={s.ion} x={20} y={288 + i * 26} fontSize={14} fill={TEXT}>
-          {`${s.ion}  ${s.reason}`}
+      <g opacity={noteP}>
+        <text x={20} y={250} fontSize={14} fill={MUTED}>
+          Grey cells: the Ln³⁺ f count. Outlined: the special ion’s f count.
         </text>
-      ))}
-      <text x={20} y={402} fontSize={14} fill={MUTED}>
-        {`E°(Ce⁴⁺/Ce³⁺) = +${CE_IV_E_VOLT.toFixed(2)} V. The other cells stay grey.`}
-      </text>
+        {SPECIAL_STATES.map((s, i) => (
+          <text key={s.ion} x={20} y={288 + i * 26} fontSize={14} fill={TEXT}>
+            {`${s.ion}  ${s.reason}`}
+          </text>
+        ))}
+        <text x={20} y={402} fontSize={14} fill={MUTED}>
+          {`E°(Ce⁴⁺/Ce³⁺) = +${CE_IV_E_VOLT.toFixed(2)} V. The other cells stay grey.`}
+        </text>
+      </g>
     </g>
   )
 }
 
-export function LanthanoidContraction({ step }: LanthanoidContractionProps) {
+export function LanthanoidContraction({ step, reducedMotion = false }: LanthanoidContractionProps) {
   const visual = lanthanoidStepVisual(step)
+  const sweep = useStepSweep(step, reducedMotion, 1.25)
+
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
       width="100%"
       role="img"
-      aria-label="Lanthanoid contraction: 4f filling, Ln³⁺ radii, the shielding picture, Zr and Hf, and special oxidation states"
-      style={{ display: 'block' }}
+      aria-label="Lanthanoid 4f filling, Ln³⁺ contraction, 4f shielding, Zr and Hf twins, and f⁰ f⁷ f¹⁴ states"
+      data-step={step}
     >
-      {visual === 'fill' && <FillStep />}
-      {visual === 'radius' && <RadiusStep />}
-      {visual === 'shield' && <ShieldStep />}
-      {visual === 'twins' && <TwinsStep />}
-      {visual === 'special' && <SpecialStep />}
+      {visual === 'fill' && <FillStep sweep={sweep} />}
+      {visual === 'radius' && <RadiusStep sweep={sweep} />}
+      {visual === 'shield' && <ShieldStep sweep={sweep} />}
+      {visual === 'twins' && <TwinsStep sweep={sweep} />}
+      {visual === 'special' && <SpecialStep sweep={sweep} />}
     </svg>
   )
 }

@@ -1,9 +1,19 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { SkeletalFormula } from '@/components/organic'
-import { useReveal, useStepTween } from '@/components/animations/unit4/vbt/useStepTween'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/scrolly-motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
+import { useIsActive } from '@/components/simulation/useIsActive'
 import { parseSmiles } from '@/lib/chem/molecule-parse'
+import { SMath } from '@/lib/stable-math'
 import {
   ETHANOL_FACTS,
   ETHANOL_SMILES,
@@ -55,13 +65,32 @@ function SugarRingPair({ splitProgress }: { splitProgress: number }) {
   )
 }
 
-function FermentationVat({ step, reveal }: { step: number; reveal: number }) {
+const VAT_BUBBLES = [
+  { x: 64, offset: 0.0, r: 4.5 },
+  { x: 96, offset: 0.27, r: 5.5 },
+  { x: 122, offset: 0.52, r: 4.2 },
+  { x: 144, offset: 0.78, r: 5 },
+] as const
+
+function FermentationVat({
+  step,
+  play,
+  cycle,
+  animateFlow,
+}: {
+  step: number
+  play: number
+  cycle: number
+  animateFlow: boolean
+}) {
   const isAirLeak = step === 3
   const isBubbling = step === 1
   const isHalted = step === 2
+  const reveal = smooth01(segmentProgress(play, 0.15, 0.85))
 
   const liquidFill = isAirLeak ? 'var(--ox)' : step === 0 ? 'var(--caution-soft)' : 'var(--liquid)'
   const liquidOpacity = isAirLeak ? 0.35 : 0.75
+  const o2Shift = animateFlow ? SMath.sin(cycle * Math.PI * 2) * 8 : 0
 
   return (
     <g>
@@ -113,8 +142,8 @@ function FermentationVat({ step, reveal }: { step: number; reveal: number }) {
       {/* O2 molecules outside when sealed, or entering when leaky */}
       {isAirLeak ? (
         <g opacity={reveal}>
-          <circle cx={86} cy={176} r={8} fill="var(--atom-o)" fillOpacity={0.85} />
-          <circle cx={100} cy={176} r={8} fill="var(--atom-o)" fillOpacity={0.85} />
+          <circle cx={86 + o2Shift} cy={176} r={8} fill="var(--atom-o)" fillOpacity={0.85} />
+          <circle cx={100 + o2Shift} cy={176} r={8} fill="var(--atom-o)" fillOpacity={0.85} />
           <text x={136} y={182} fontSize={16} fontWeight={600} fill="var(--atom-o)">
             O₂
           </text>
@@ -153,6 +182,27 @@ function FermentationVat({ step, reveal }: { step: number; reveal: number }) {
         strokeWidth={1.5}
       />
 
+      {/* Rising anaerobic CO2 bubbles inside the vat during fermentation */}
+      {isBubbling &&
+        animateFlow &&
+        VAT_BUBBLES.map((b, i) => {
+          const p = (cycle + b.offset) % 1
+          const by = lerp(366, 246, p)
+          const bx = b.x + SMath.sin(p * Math.PI * 3 + i) * 4
+          return (
+            <circle
+              key={i}
+              cx={bx}
+              cy={by}
+              r={b.r}
+              fill="var(--bubble-fill)"
+              stroke="var(--accent)"
+              strokeWidth={1.1}
+              opacity={0.3 + 0.65 * (1 - p * 0.4)}
+            />
+          )
+        })}
+
       <text x={103} y={290} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
         {step === 0 ? 'Sugar must' : isAirLeak ? 'CH₃COOH' : 'Yeast vat'}
       </text>
@@ -166,9 +216,23 @@ function FermentationVat({ step, reveal }: { step: number; reveal: number }) {
   )
 }
 
-function CentreTrack({ step, reveal }: { step: number; reveal: number }) {
+function CentreTrack({
+  step,
+  play,
+  cycle,
+  animateFlow,
+}: {
+  step: number
+  play: number
+  cycle: number
+  animateFlow: boolean
+}) {
   const etGraph = useMemo(() => parseSmiles(ETHANOL_SMILES.ethanol), [])
   const acidGraph = useMemo(() => parseSmiles(ETHANOL_SMILES.ethanoicAcid), [])
+  const reveal = smooth01(segmentProgress(play, 0.35, 0.92))
+  const splitP = smooth01(segmentProgress(play, 0.3, 0.85))
+  const gateP = smooth01(segmentProgress(play, 0.2, 0.72))
+  const warnPulse = animateFlow ? 2.4 + 0.9 * (0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)) : 2.4
 
   return (
     <g>
@@ -188,13 +252,22 @@ function CentreTrack({ step, reveal }: { step: number; reveal: number }) {
           <text x={310} y={205} textAnchor="middle" fontSize={17} fontWeight={600} fill="var(--accent)">
             Invertase
           </text>
-          <line x1={310} y1={222} x2={310} y2={244} stroke="var(--accent)" strokeWidth={2.5} />
+          <line
+            x1={310}
+            y1={222}
+            x2={310}
+            y2={244}
+            stroke="var(--accent)"
+            strokeWidth={2.5}
+            strokeDasharray={animateFlow ? '5 4' : undefined}
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
           <polygon points="310,252 303,240 317,240" fill="var(--accent)" />
 
           {/* Split sugars */}
           <g opacity={reveal}>
             <g transform="translate(294, 290)">
-              <SugarRingPair splitProgress={1} />
+              <SugarRingPair splitProgress={splitP} />
             </g>
             <text x={310} y={338} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
               Glucose + Fructose
@@ -213,7 +286,16 @@ function CentreTrack({ step, reveal }: { step: number; reveal: number }) {
             C₆H₁₂O₆ (hexoses)
           </text>
 
-          <line x1={310} y1={140} x2={310} y2={166} stroke="var(--success)" strokeWidth={2.4} />
+          <line
+            x1={310}
+            y1={140}
+            x2={310}
+            y2={166}
+            stroke="var(--success)"
+            strokeWidth={2.4}
+            strokeDasharray={animateFlow ? '5 4' : undefined}
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
           <rect x={224} y={166} width={172} height={56} rx={10} fill="var(--success-soft)" stroke="var(--success)" strokeWidth={2} />
           <text x={310} y={191} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--success)">
             Zymase (yeast)
@@ -221,7 +303,16 @@ function CentreTrack({ step, reveal }: { step: number; reveal: number }) {
           <text x={310} y={213} textAnchor="middle" fontSize={16} fill="var(--fg-muted)">
             Anaerobic
           </text>
-          <line x1={310} y1={222} x2={310} y2={244} stroke="var(--success)" strokeWidth={2.4} />
+          <line
+            x1={310}
+            y1={222}
+            x2={310}
+            y2={244}
+            stroke="var(--success)"
+            strokeWidth={2.4}
+            strokeDasharray={animateFlow ? '5 4' : undefined}
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
           <polygon points="310,252 303,240 317,240" fill="var(--success)" />
 
           <g opacity={reveal}>
@@ -247,14 +338,14 @@ function CentreTrack({ step, reveal }: { step: number; reveal: number }) {
           </text>
 
           {/* Zymase with inhibition gate */}
-          <rect x={218} y={168} width={184} height={96} rx={12} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={2.4} />
+          <rect x={218} y={168} width={184} height={96} rx={12} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={warnPulse} />
           <text x={310} y={200} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--caution)">
             Zymase inhibited
           </text>
           <text x={310} y={226} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
-            Alcohol &gt; 14%
+            {`Alcohol > ${ETHANOL_FACTS.inhibitionPercent}%`}
           </text>
-          <line x1={232} y1={246} x2={388} y2={246} stroke="var(--caution)" strokeWidth={4} strokeLinecap="round" />
+          <line x1={232} y1={246} x2={lerp(232, 388, gateP)} y2={246} stroke="var(--caution)" strokeWidth={4} strokeLinecap="round" />
 
           <g opacity={reveal}>
             <rect x={218} y={288} width={184} height={114} rx={12} fill="var(--surface)" stroke="var(--border)" strokeWidth={1.6} />
@@ -262,7 +353,7 @@ function CentreTrack({ step, reveal }: { step: number; reveal: number }) {
               Reaction halts
             </text>
             <text x={310} y={356} textAnchor="middle" fontSize={16} fill="var(--fg-muted)">
-              Max 14% directly
+              {`Max ${ETHANOL_FACTS.inhibitionPercent}% directly`}
             </text>
             <text x={310} y={382} textAnchor="middle" fontSize={16} fill="var(--fg-muted)">
               Distil to enrich
@@ -281,7 +372,16 @@ function CentreTrack({ step, reveal }: { step: number; reveal: number }) {
             Atmospheric air
           </text>
 
-          <line x1={310} y1={146} x2={310} y2={190} stroke="var(--caution)" strokeWidth={2.8} />
+          <line
+            x1={310}
+            y1={146}
+            x2={310}
+            y2={190}
+            stroke="var(--caution)"
+            strokeWidth={2.8}
+            strokeDasharray={animateFlow ? '6 4' : undefined}
+            className={animateFlow ? motionStyles.flowDash : undefined}
+          />
           <polygon points="310,200 303,187 317,187" fill="var(--caution)" />
           <text x={310} y={176} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--caution)" stroke="var(--surface-raised)" strokeWidth={4} paintOrder="stroke">
             Oxidation
@@ -306,8 +406,8 @@ function CentreTrack({ step, reveal }: { step: number; reveal: number }) {
 }
 
 function GaugeRight({ step, reducedMotion }: { step: number; reducedMotion: boolean }) {
-  const targetPct = step === 0 ? 0 : step === 1 ? 10 : step === 2 ? 14 : 5
-  const tweened = useStepTween({ pct: targetPct }, reducedMotion)
+  const targetPct = step === 0 ? 0 : step === 1 ? 10 : step === 2 ? ETHANOL_FACTS.inhibitionPercent : 5
+  const tweened = useTween({ pct: targetPct }, reducedMotion, 0.8)
   const pct = tweened.pct
 
   const barBottom = 248
@@ -322,7 +422,7 @@ function GaugeRight({ step, reducedMotion }: { step: number; reducedMotion: bool
       : step === 1
         ? 'Fresh / Wine'
         : step === 2
-          ? '14% Ceiling'
+          ? `${ETHANOL_FACTS.inhibitionPercent}% Ceiling`
           : 'Sour / Spoiled'
 
   const statusNote =
@@ -359,7 +459,7 @@ function GaugeRight({ step, reducedMotion }: { step: number; reducedMotion: bool
       {/* 14% ceiling line */}
       <line x1={452} y1={limitY} x2={526} y2={limitY} stroke="var(--caution)" strokeWidth={2.4} strokeDasharray="5 3" />
       <text x={530} y={limitY + 5} fontSize={16} fontWeight={600} fill="var(--caution)">
-        14%
+        {`${ETHANOL_FACTS.inhibitionPercent}%`}
       </text>
       <text x={530} y={barTop + 12} fontSize={16} fill="var(--fg-muted)">
         20%
@@ -395,9 +495,22 @@ function GaugeRight({ step, reducedMotion }: { step: number; reducedMotion: bool
   )
 }
 
-function StepFourDenaturation({ reveal }: { reveal: number }) {
+function StepFourDenaturation({
+  play,
+  cycle,
+  animateFlow,
+}: {
+  play: number
+  cycle: number
+  animateFlow: boolean
+}) {
   const etheneGraph = useMemo(() => parseSmiles(ETHANOL_SMILES.ethene), [])
   const pyrGraph = useMemo(() => parseSmiles(ETHANOL_SMILES.pyridine), [])
+  const reveal = smooth01(segmentProgress(play, 0.18, 0.82))
+  const tintReveal = smooth01(segmentProgress(play, 0.35, 0.92))
+  const stampReveal = smooth01(segmentProgress(play, 0.55, 1))
+  const topFeedDot = { x: lerp(190, 228, cycle), y: lerp(154, 236, cycle) }
+  const botFeedDot = { x: lerp(190, 228, (cycle + 0.5) % 1), y: lerp(330, 280, (cycle + 0.5) % 1) }
 
   return (
     <g>
@@ -434,10 +547,35 @@ function StepFourDenaturation({ reveal }: { reveal: number }) {
       <rect x={212} y={62} width={196} height={368} rx={14} fill="var(--surface-raised)" stroke="var(--border)" strokeWidth={1.5} />
 
       {/* Feed arrows into central drum (rendered above panel border) */}
-      <line x1={190} y1={154} x2={228} y2={236} stroke="var(--accent)" strokeWidth={2.6} />
+      <line
+        x1={190}
+        y1={154}
+        x2={228}
+        y2={236}
+        stroke="var(--accent)"
+        strokeWidth={2.6}
+        strokeDasharray={animateFlow ? '6 4' : undefined}
+        className={animateFlow ? motionStyles.flowDash : undefined}
+      />
       <polygon points="234,244 222,237 232,228" fill="var(--accent)" />
-      <line x1={190} y1={330} x2={228} y2={280} stroke="var(--accent)" strokeWidth={2.6} />
+      <line
+        x1={190}
+        y1={330}
+        x2={228}
+        y2={280}
+        stroke="var(--accent)"
+        strokeWidth={2.6}
+        strokeDasharray={animateFlow ? '6 4' : undefined}
+        className={animateFlow ? motionStyles.flowDash : undefined}
+      />
       <polygon points="234,272 222,277 231,286" fill="var(--accent)" />
+      {animateFlow && (
+        <>
+          <circle cx={topFeedDot.x} cy={topFeedDot.y} r={3.5} fill="var(--accent)" />
+          <circle cx={botFeedDot.x} cy={botFeedDot.y} r={3.5} fill="var(--accent)" />
+        </>
+      )}
+
       {/* CuSO4 crystals */}
       <g opacity={reveal}>
         <polygon points="244,102 258,92 270,104 256,118" fill="var(--cuso4-blue)" />
@@ -458,7 +596,7 @@ function StepFourDenaturation({ reveal }: { reveal: number }) {
 
       {/* Industrial drum */}
       <rect x={236} y={202} width={148} height={210} rx={14} fill="var(--surface)" stroke="var(--bond)" strokeWidth={2.4} />
-      <rect x={240} y={252} width={140} height={156} rx={10} fill="var(--cuso4-blue)" fillOpacity={0.32 * reveal} stroke="var(--cuso4-blue)" strokeWidth={1.5} />
+      <rect x={240} y={252} width={140} height={156} rx={10} fill="var(--cuso4-blue)" fillOpacity={0.32 * tintReveal} stroke="var(--cuso4-blue)" strokeWidth={1.5} />
       <line x1={236} y1={264} x2={384} y2={264} stroke="var(--bond)" strokeWidth={2} />
       <line x1={236} y1={356} x2={384} y2={356} stroke="var(--bond)" strokeWidth={2} />
       <text x={310} y={304} textAnchor="middle" fontSize={17} fontWeight={600} fill="var(--fg)">
@@ -472,79 +610,112 @@ function StepFourDenaturation({ reveal }: { reveal: number }) {
       </text>
 
       {/* Right: Denaturation stamp & properties */}
-      <rect x={420} y={62} width={164} height={368} rx={14} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={2} />
-      <text x={502} y={108} textAnchor="middle" fontSize={17} fontWeight={600} fill="var(--caution)">
-        Denatured
-      </text>
-      <text x={502} y={134} textAnchor="middle" fontSize={17} fontWeight={600} fill="var(--caution)">
-        Alcohol
-      </text>
-      <rect x={434} y={156} width={136} height={54} rx={8} fill="var(--surface)" stroke="var(--caution)" strokeWidth={1.6} />
-      <text x={502} y={180} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
-        Unfit for
-      </text>
-      <text x={502} y={201} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
-        Drinking
-      </text>
+      <g opacity={0.45 + 0.55 * stampReveal}>
+        <rect x={420} y={62} width={164} height={368} rx={14} fill="var(--caution-soft)" stroke="var(--caution)" strokeWidth={2} />
+        <text x={502} y={108} textAnchor="middle" fontSize={17} fontWeight={600} fill="var(--caution)">
+          Denatured
+        </text>
+        <text x={502} y={134} textAnchor="middle" fontSize={17} fontWeight={600} fill="var(--caution)">
+          Alcohol
+        </text>
+        <rect x={434} y={156} width={136} height={54} rx={8} fill="var(--surface)" stroke="var(--caution)" strokeWidth={1.6} />
+        <text x={502} y={180} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
+          Unfit for
+        </text>
+        <text x={502} y={201} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
+          Drinking
+        </text>
 
-      <text x={502} y={252} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
-        Additives:
-      </text>
-      <text x={502} y={282} textAnchor="middle" fontSize={16} fill="var(--cuso4-blue)">
-        CuSO₄: colour
-      </text>
-      <text x={502} y={312} textAnchor="middle" fontSize={16} fill="var(--atom-n)">
-        Pyridine: odour
-      </text>
+        <text x={502} y={252} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
+          Additives:
+        </text>
+        <text x={502} y={282} textAnchor="middle" fontSize={16} fill="var(--cuso4-blue)">
+          CuSO₄: colour
+        </text>
+        <text x={502} y={312} textAnchor="middle" fontSize={16} fill="var(--atom-n)">
+          Pyridine: odour
+        </text>
 
-      <text x={502} y={366} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
-        b.p. 351 K
-      </text>
-      <text x={502} y={396} textAnchor="middle" fontSize={16} fill="var(--fg-muted)">
-        Paint solvent
-      </text>
+        <text x={502} y={366} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--fg)">
+          {`b.p. ${ETHANOL_FACTS.ethanolBpK} K`}
+        </text>
+        <text x={502} y={396} textAnchor="middle" fontSize={16} fill="var(--fg-muted)">
+          Paint solvent
+        </text>
+      </g>
     </g>
   )
 }
 
 export function EthanolFermentationPathway({ step, reducedMotion }: EthanolFermentationPathwayProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const index = Math.min(ETHANOL_STEP_COUNT - 1, Math.max(0, Math.round(step)))
-  const reveal = useReveal(index, reducedMotion)
+  const [replayTick, setReplayTick] = useState(0)
+
+  const play = useProgressPlay(`${index}-${replayTick}`, reducedMotion, 1.2)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
+  const animateFlow = isActive && !reducedMotion
 
   const captions = [
     'Invertase splits sucrose into glucose and fructose (both C₆H₁₂O₆).',
     'Zymase in yeast converts hexoses anaerobically to ethanol and CO₂.',
-    'Beyond 14% alcohol, ethanol inhibits zymase and stops fermentation.',
+    `Beyond ${ETHANOL_FACTS.inhibitionPercent}% alcohol, ethanol inhibits zymase and stops fermentation.`,
     'An air leak admits O₂, oxidising ethanol into sour ethanoic acid.',
     'CuSO₄ (blue) and pyridine (foul odour) denature industrial spirit.',
   ]
 
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label={ETHANOL_STEP_LABELS[index]}
-      style={{ width: '100%', height: '100%', maxHeight: '100%', display: 'block' }}
-      data-step={index}
-      data-testid="ethanol-fermentation-visual"
-    >
-      <text x={W / 2} y={34} textAnchor="middle" fontSize={19} fontWeight={600} fill="var(--fg)">
-        {ETHANOL_STEP_TITLES[index]}
-      </text>
+    <div ref={rootRef} className={motionStyles.scrollyWrap}>
+      <svg
+        className={motionStyles.scrollySvg}
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={ETHANOL_STEP_LABELS[index]}
+        data-step={index}
+        data-testid="ethanol-fermentation-visual"
+      >
+        <text x={W / 2} y={34} textAnchor="middle" fontSize={19} fontWeight={600} fill="var(--fg)">
+          {ETHANOL_STEP_TITLES[index]}
+        </text>
 
-      {index < 4 ? (
-        <>
-          <FermentationVat step={index} reveal={reveal} />
-          <CentreTrack step={index} reveal={reveal} />
-          <GaugeRight step={index} reducedMotion={reducedMotion} />
-        </>
-      ) : (
-        <StepFourDenaturation reveal={reveal} />
-      )}
+        {index < 4 ? (
+          <>
+            <FermentationVat step={index} play={play} cycle={cycle} animateFlow={animateFlow} />
+            <CentreTrack step={index} play={play} cycle={cycle} animateFlow={animateFlow} />
+            <GaugeRight step={index} reducedMotion={reducedMotion} />
+          </>
+        ) : (
+          <StepFourDenaturation play={play} cycle={cycle} animateFlow={animateFlow} />
+        )}
 
-      <text x={W / 2} y={462} textAnchor="middle" fontSize={16} fill="var(--fg-muted)">
-        {captions[index]}
-      </text>
-    </svg>
+        <text x={W / 2} y={462} textAnchor="middle" fontSize={16} fill="var(--fg-muted)">
+          {captions[index]}
+        </text>
+      </svg>
+
+      <div className={motionStyles.scrollyToolbar}>
+        <p className={motionStyles.scrollyHint}>
+          {index === 0
+            ? 'Invertase cleaves sucrose into glucose and fructose.'
+            : index === 1
+              ? 'Watch anaerobic CO₂ bubbles rise as ethanol builds.'
+              : index === 2
+                ? 'Ethanol above 14% halts zymase activity.'
+                : index === 3
+                  ? 'Air ingress oxidises ethanol into ethanoic acid.'
+                  : 'CuSO₄ and pyridine render industrial spirit undrinkable.'}
+        </p>
+        <div className={motionStyles.scrollyBtnGroup}>
+          <button
+            type="button"
+            className={motionStyles.scrollyBtn}
+            onClick={() => setReplayTick((t) => t + 1)}
+          >
+            Replay step
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }

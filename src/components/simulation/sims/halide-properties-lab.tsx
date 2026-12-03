@@ -1,17 +1,33 @@
 'use client'
 
-import { useState } from 'react'
-import { Segmented } from '@/components/controls'
+import { useRef, useState } from 'react'
+import { Button, Segmented } from '@/components/controls'
 import { HALOGEN_TONE, halogenLabel } from '@/components/vocab/organic6/tones'
 import {
-  ALKYL_GROUPS,
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+  useTween,
+} from '@/components/animations/c12-unit6/motion'
+import {
   HALIDE_HALOGENS,
   TABLE_6_3_LIQUIDS,
   halideProperties,
   table63Liquid,
   type HalideProperties,
 } from '@/lib/chem/halide-properties'
-import { NCERT_TABLE_6_3, ROOM_TEMPERATURE_K, WATER_DENSITY_G_PER_ML, type AlkylGroup, type Halogen } from '@/lib/chem/ncert-c12-unit6-data'
+import {
+  NCERT_TABLE_6_3,
+  ROOM_TEMPERATURE_K,
+  WATER_DENSITY_G_PER_ML,
+  type AlkylGroup,
+  type Halogen,
+} from '@/lib/chem/ncert-c12-unit6-data'
+import { SMath } from '@/lib/stable-math'
+import type { SimulationProps } from '../registry'
+import { useIsActive } from '../useIsActive'
 import styles from './halide-properties-lab.module.css'
 
 const SOURCE_OPTIONS = [
@@ -39,6 +55,22 @@ const WATER_BOTTOM = 312
 const WATER_MID = (WATER_TOP + WATER_BOTTOM) / 2
 const NO_BP = "not in this lab's data"
 
+const VAPOUR_PARTICLES = [
+  { off: 0.0, x: 156, r: 2.5 },
+  { off: 0.25, x: 163, r: 3.0 },
+  { off: 0.52, x: 158, r: 2.4 },
+  { off: 0.78, x: 162, r: 2.8 },
+] as const
+
+const SHAKE_DROPLETS = [
+  { x: 336, startY: 92, frac: 0.18 },
+  { x: 362, startY: 138, frac: 0.32 },
+  { x: 382, startY: 186, frac: 0.48 },
+  { x: 342, startY: 232, frac: 0.62 },
+  { x: 374, startY: 268, frac: 0.78 },
+  { x: 354, startY: 292, frac: 0.88 },
+] as const
+
 function summary(p: HalideProperties): string {
   const boil =
     p.bpK === null || p.phase === null
@@ -48,19 +80,40 @@ function summary(p: HalideProperties): string {
   return `${boil} Its density is ${p.density.printed} g mL⁻¹, so it ${p.layer} in water (water is ${WATER_DENSITY_G_PER_ML.toFixed(2)} g mL⁻¹).`
 }
 
-export function HalidePropertiesLab() {
+export function HalidePropertiesLab({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const [source, setSource] = useState<Source>('alkyl')
   const [alkyl, setAlkyl] = useState<AlkylGroup>('n-propyl')
   const [halogen, setHalogen] = useState<Halogen>('Br')
   const [liquid, setLiquid] = useState<string>(TABLE_6_3_LIQUIDS[0])
+  const [settleCount, setSettleCount] = useState(0)
+
   const p = source === 'alkyl' ? halideProperties(alkyl, halogen) : table63Liquid(liquid)
   const tone = HALOGEN_TONE[p.halogen]
   const phaseClass = p.phase === 'gas' ? styles.gas : styles.liquid
-  const halideMid = p.layer === 'sinks' ? (WATER_MID + WATER_BOTTOM) / 2 : (WATER_TOP + WATER_MID) / 2
+
+  const targetLevelY = p.bpK !== null ? yOf(p.bpK) : 340
+  const targetHalideTop = p.layer === 'sinks' ? WATER_MID : WATER_TOP
+  const tweened = useTween(
+    { levelY: targetLevelY, halideTop: targetHalideTop },
+    reducedMotion,
+    0.7,
+    'power2.out',
+  )
+  const settleRaw = useProgressPlay(`${source}-${alkyl}-${halogen}-${liquid}-${settleCount}`, reducedMotion, 1.05)
+  const settleP = smooth01(settleRaw)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.4, 0.35)
+
+  const levelY = Math.max(TUBE_TOP, Math.min(340, tweened.levelY))
+  const halideTop = Math.max(WATER_TOP, Math.min(WATER_MID, tweened.halideTop))
+  const layerHeight = WATER_BOTTOM - WATER_MID
+  const halideMid = halideTop + layerHeight / 2
   const waterMid = p.layer === 'sinks' ? (WATER_TOP + WATER_MID) / 2 : (WATER_MID + WATER_BOTTOM) / 2
+  const dropletRadius = 4.8 * (1 - segmentProgress(settleP, 0.65, 1))
 
   return (
-    <div className={styles.sim}>
+    <div ref={rootRef} className={styles.sim}>
       <div className={styles.controls}>
         <Segmented label="Compounds" options={SOURCE_OPTIONS} value={source} onChange={setSource} />
         {source === 'alkyl' ? (
@@ -71,18 +124,47 @@ export function HalidePropertiesLab() {
         ) : (
           <Segmented label="Liquid" options={LIQUID_OPTIONS} value={liquid} onChange={setLiquid} />
         )}
+        <div className={styles.actionWrap}>
+          <Button variant="secondary" onClick={() => setSettleCount((c) => c + 1)}>
+            Shake &amp; settle
+          </Button>
+        </div>
       </div>
 
       <div className={styles.stage}>
-        <svg className={styles.scene} viewBox="0 0 520 380" role="img" aria-label={`Thermometer and test tube for ${p.unicode}: boiling point ${p.bpK === null ? NO_BP : `${p.bpK} K`}, density ${p.density ? `${p.density.printed} g mL⁻¹` : 'not in Table 6.3'}`}>
+        <svg
+          className={styles.scene}
+          viewBox="0 0 520 380"
+          role="img"
+          aria-label={`Thermometer and test tube for ${p.unicode}: boiling point ${p.bpK === null ? NO_BP : `${p.bpK} K`}, density ${p.density ? `${p.density.printed} g mL⁻¹` : 'not in Table 6.3'}`}
+        >
           {/* Thermometer: boiling point against the room-temperature line */}
           <text x={160} y={28} textAnchor="middle" className={styles.title}>boiling point / K</text>
           <line x1={20} x2={146} y1={yOf(ROOM_TEMPERATURE_K)} y2={yOf(ROOM_TEMPERATURE_K)} className={styles.roomLine} />
           <text x={20} y={yOf(ROOM_TEMPERATURE_K) - 8} className={styles.muted}>room 298 K</text>
           <rect x={150} y={TUBE_TOP} width={20} height={300} rx={10} className={styles.glass} />
           {p.bpK !== null ? (
-            <rect x={154} y={yOf(p.bpK)} width={12} height={350 - yOf(p.bpK)} className={phaseClass} />
+            <rect x={154} y={levelY} width={12} height={Math.max(0, 350 - levelY)} className={phaseClass} />
           ) : null}
+          {p.bpK !== null && p.phase === 'gas' && levelY - TUBE_TOP > 24
+            ? VAPOUR_PARTICLES.map((vp, i) => {
+                const t = (cycle + vp.off) % 1
+                const vy = lerp(levelY - 6, TUBE_TOP + 10, t)
+                const alpha = SMath.sin(t * Math.PI) * 0.85
+                return (
+                  <circle
+                    key={i}
+                    cx={vp.x}
+                    cy={vy}
+                    r={vp.r}
+                    fill="var(--vapour)"
+                    stroke="var(--fg-muted)"
+                    strokeWidth={0.9}
+                    opacity={alpha}
+                  />
+                )
+              })
+            : null}
           <circle cx={160} cy={350} r={17} className={styles.glass} />
           {p.bpK !== null ? <circle cx={160} cy={350} r={13} className={phaseClass} /> : null}
           {p.parent ? (
@@ -95,8 +177,8 @@ export function HalidePropertiesLab() {
           ) : null}
           {p.bpK !== null && p.phase !== null ? (
             <>
-              <text x={172} y={yOf(p.bpK) + 5} className={styles.value}>{p.bpK} K</text>
-              <text x={172} y={yOf(p.bpK) + 23} className={styles.phase}>{p.phase}</text>
+              <text x={172} y={levelY + 5} className={styles.value}>{p.bpK} K</text>
+              <text x={172} y={levelY + 23} className={styles.phase}>{p.phase}</text>
             </>
           ) : (
             <>
@@ -111,8 +193,30 @@ export function HalidePropertiesLab() {
           <rect x={320} y={64} width={80} height={252} rx={8} className={styles.glass} />
           {p.density && p.layer ? (
             <>
-              <rect x={324} y={p.layer === 'sinks' ? WATER_TOP : WATER_MID} width={72} height={WATER_BOTTOM - WATER_MID} className={styles.water} />
-              <rect x={324} y={p.layer === 'sinks' ? WATER_MID : WATER_TOP} width={72} height={WATER_BOTTOM - WATER_MID} style={{ fill: tone }} className={styles.halideLayer} />
+              <rect x={324} y={WATER_TOP} width={72} height={WATER_BOTTOM - WATER_TOP} className={styles.water} />
+              <rect
+                x={324}
+                y={halideTop}
+                width={72}
+                height={layerHeight}
+                style={{ fill: tone, fillOpacity: lerp(0.32, 0.85, settleP) }}
+                className={styles.halideLayer}
+              />
+              {dropletRadius > 0.05
+                ? SHAKE_DROPLETS.map((d, i) => {
+                    const targetY = halideTop + 14 + d.frac * (layerHeight - 28)
+                    return (
+                      <circle
+                        key={i}
+                        cx={d.x}
+                        cy={lerp(d.startY, targetY, settleP)}
+                        r={dropletRadius}
+                        fill={tone}
+                        opacity={0.85}
+                      />
+                    )
+                  })
+                : null}
               <text x={412} y={waterMid - 4} className={styles.label}>water</text>
               <text x={412} y={waterMid + 14} className={styles.label}>1.00</text>
               <text x={412} y={halideMid - 4} className={styles.value}>{p.density.printed}</text>

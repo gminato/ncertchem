@@ -1,0 +1,54 @@
+{
+  "sim": "vsepr-builder",
+  "slug": "vsepr-lone-pair-squeeze",
+  "ncertBadge": "NCERT CLASS 11 · UNIT 4.4",
+  "headline": "Why 109.5° shrinks to 107° and 104.5°",
+  "cta": "Explore in 3D free at ncertchem.com",
+  "theme": "dark",
+  "geminiStyle": "Speak as an engaging, clear young Indian science educator explaining a 3D chemistry simulation for a 35-second YouTube Short. Warm, curious, natural Indian English, crisp pacing.",
+  "geminiVoice": "Puck",
+  "edgeVoice": "en-IN-PrabhatNeural",
+  "edgeRate": "+12%",
+  "beats": [
+    {
+      "id": "hook",
+      "text": "Methane, ammonia, and water all have four electron pairs—yet every single one has a different bond angle. Watch why.",
+      "actions": [
+        { "type": "orbit", "dx": 90, "dy": -20, "durationMs": 1800 }
+      ]
+    },
+    {
+      "id": "nh3",
+      "text": "Start with methane at 109.5 degrees. Swap one bond for a lone pair, and you get ammonia—with a lone pair cloud sitting right on top.",
+      "actions": [
+        { "type": "clickButton", "name": "Remove one bonding pair", "delayMs": 900 },
+        { "type": "clickButton", "name": "Add one lone pair", "delayMs": 550 }
+      ]
+    },
+    {
+      "id": "nh3-squeeze",
+      "text": "A lone pair belongs only to the central atom, so it pushes harder—squeezing the three N-H bonds from 109.5 down to 107 degrees.",
+      "actions": [
+        { "type": "clickSwitch", "name": "Squeeze the bond angle", "delayMs": 1200 },
+        { "type": "orbit", "dx": -80, "dy": 15, "durationMs": 1400 }
+      ]
+    },
+    {
+      "id": "h2o",
+      "text": "Now swap a second bond for a second lone pair to build water. Two lone pairs repel each other even harder—bending H2O down to 104.5 degrees!",
+      "actions": [
+        { "type": "clickButton", "name": "Remove one bonding pair", "delayMs": 450 },
+        { "type": "clickButton", "name": "Add one lone pair", "delayMs": 550 },
+        { "type": "orbit", "dx": 100, "dy": -15, "durationMs": 1600 }
+      ]
+    },
+    {
+      "id": "cta",
+      "text": "Lone pair–lone pair repulsion always wins. Try building every NCERT shape yourself in 3D, free at ncertchem.com.",
+      "actions": [
+        { "type": "highlightCta", "delayMs": 500 },
+        { "type": "orbit", "dx": -70, "dy": 10, "durationMs": 1600 }
+      ]
+    }
+  ]
+}

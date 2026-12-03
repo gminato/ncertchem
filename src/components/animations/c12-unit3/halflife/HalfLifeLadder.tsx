@@ -100,7 +100,7 @@ function ZeroSlope({ at, dx }: { at: { x: number; y: number }; dx: number }) {
 
 /** Opacity with a CSS tween between Steps; reduced motion cuts. */
 function fade(opacity: number, reducedMotion: boolean): CSSProperties {
-  return { opacity, transition: reducedMotion ? 'none' : 'opacity 600ms ease' }
+  return { opacity, transition: reducedMotion ? 'none' : 'opacity 1050ms cubic-bezier(0.42, 0, 0.58, 1)' }
 }
 
 /** The area between the curve and the level at the start of interval n: the amount used up in that half-life. */
@@ -126,7 +126,7 @@ function FirstMarkers({ R0, count, labelled, tone, guideLabels = true }: { R0: n
         const t = firstMarkerTime(n)
         const r = R0 * fractionRemainingAfterHalfLives(n)
         return (
-          <g key={n} style={{ opacity: count >= n ? 1 : 0, transition: 'opacity 600ms ease' }}>
+          <g key={n} style={{ opacity: count >= n ? 1 : 0, transition: 'opacity 1050ms cubic-bezier(0.42, 0, 0.58, 1)' }}>
             {labelled ? (
               <Guide at={{ x: t, y: r }} xLabel={guideLabels ? TIME_LABELS[n - 1] : undefined} yLabel={guideLabels ? `${MARKER_LABELS[n - 1]} · ${fmtSig(r)}` : undefined} />
             ) : null}

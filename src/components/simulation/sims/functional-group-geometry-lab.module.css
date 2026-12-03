@@ -20,6 +20,11 @@
   gap: var(--space-3) var(--space-4);
 }
 
+.actionBtn {
+  font-size: 0.9rem;
+  padding: 8px 14px;
+}
+
 .mainGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);

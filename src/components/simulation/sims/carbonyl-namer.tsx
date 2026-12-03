@@ -1,13 +1,24 @@
 'use client'
 
-import { useState } from 'react'
-import { Segmented } from '@/components/controls'
+import { useRef, useState } from 'react'
+import { Button, Segmented } from '@/components/controls'
 import { SimulationControls } from '@/components/simulation/Simulation'
+import type { SimulationProps } from '@/components/simulation/registry'
+import { useIsActive } from '@/components/simulation/useIsActive'
 import { SkeletalFormula, drawingFrame } from '@/components/organic'
 import { ROLE_TONE } from '@/components/vocab/organic6/tones'
-import { molecularFormula, parseSmiles } from '@/lib/chem/molecule-parse'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
+import motionStyles from '@/components/animations/c12-unit6/motion.module.css'
+import { molecularFormula, neighbours, parseSmiles } from '@/lib/chem/molecule-parse'
 import { unit8Name } from '@/lib/chem/ncert-c12-unit8-data'
 import type { MolGraph } from '@/lib/chem/molecule-graph'
+import { SMath } from '@/lib/stable-math'
 import {
   CHAIN_LENGTHS,
   RING_OPTIONS,
@@ -22,6 +33,7 @@ import {
 import styles from './carbonyl-namer.module.css'
 
 type Mode = 'chain' | (typeof RING_OPTIONS)[number]['id']
+type FeatureFocus = 'all' | 'chain' | 'carbonyl' | 'substituent'
 
 const MODES: readonly { value: Mode; label: string }[] = [
   { value: 'chain', label: 'Open chain' },
@@ -45,24 +57,61 @@ function adjacency(g: MolGraph): number[][] {
   return adj
 }
 
-/** Ring numbering for the methylcyclohexane option: C1 carries CHO, and the methyl sits on C3, as the name says. */
+/** Ring/chain numbering for the three cyclic/aryl options, ordered for sequential reveal. */
 function ringLocants(g: MolGraph, carbonylAtom: number, mode: Mode): { atom: number; label: string }[] {
-  if (mode !== 'methylcyclohexane' || carbonylAtom < 0) return []
-  const neighbours = (i: number) => g.bonds.flatMap((b) => (b.a === i ? [b.b] : b.b === i ? [b.a] : []))
-  const ringC1 = neighbours(carbonylAtom).find((j) => g.atoms[j].element === 'C')
-  const methyl = g.atoms.findIndex((a, i) => a.element === 'C' && neighbours(i).length === 1 && neighbours(i)[0] !== carbonylAtom)
-  if (ringC1 === undefined || methyl < 0) return []
-  return [
-    { atom: ringC1, label: '1' },
-    { atom: neighbours(methyl)[0], label: '3' },
-  ]
+  if (mode === 'methylcyclohexane' && carbonylAtom >= 0) {
+    const ringC1 = neighbours(g, carbonylAtom).find((nb) => g.atoms[nb.atom].element === 'C')?.atom
+    const methyl = g.atoms.findIndex(
+      (a, i) => a.element === 'C' && neighbours(g, i).length === 1 && neighbours(g, i)[0].atom !== carbonylAtom,
+    )
+    const ringC3 = methyl >= 0 ? neighbours(g, methyl)[0]?.atom : undefined
+    if (ringC1 !== undefined && ringC3 !== undefined) {
+      const c1Nbrs = neighbours(g, ringC1).map((n) => n.atom)
+      const c3Nbrs = neighbours(g, ringC3).map((n) => n.atom)
+      const ringC2 = c1Nbrs.find((n) => c3Nbrs.includes(n))
+      const out = [{ atom: ringC1, label: '1' }]
+      if (ringC2 !== undefined) out.push({ atom: ringC2, label: '2' })
+      out.push({ atom: ringC3, label: '3' })
+      return out
+    }
+  }
+  if (mode === 'acetophenone' && carbonylAtom >= 0) {
+    const methylC = neighbours(g, carbonylAtom).find(
+      (nb) => g.atoms[nb.atom].element === 'C' && neighbours(g, nb.atom).length === 1,
+    )?.atom
+    return methylC !== undefined
+      ? [
+          { atom: carbonylAtom, label: '1' },
+          { atom: methylC, label: '2' },
+        ]
+      : [{ atom: carbonylAtom, label: '1' }]
+  }
+  if (mode === 'benzaldehyde' && carbonylAtom >= 0) {
+    return [{ atom: carbonylAtom, label: '1' }]
+  }
+  return []
 }
 
-/** The carbonyl carbon: the carbon double-bonded to an oxygen. */
-function carbonylCarbonOf(g: MolGraph): number {
-  const bond = g.bonds.find((b) => b.order === 2 && (g.atoms[b.a].element === 'O' || g.atoms[b.b].element === 'O'))
-  if (!bond) return -1
-  return g.atoms[bond.a].element === 'C' ? bond.a : bond.b
+/** The carbonyl carbon and oxygen atoms: the C=O double bond. */
+function carbonylBondAtoms(g: MolGraph): { c: number; o: number; bondIdx: number } {
+  const bondIdx = g.bonds.findIndex((b) => b.order === 2 && (g.atoms[b.a].element === 'O' || g.atoms[b.b].element === 'O'))
+  if (bondIdx < 0) return { c: -1, o: -1, bondIdx: -1 }
+  const bond = g.bonds[bondIdx]
+  return g.atoms[bond.a].element === 'C'
+    ? { c: bond.a, o: bond.b, bondIdx }
+    : { c: bond.b, o: bond.a, bondIdx }
+}
+
+/** Bond indices connecting sequential atoms along `atoms`. */
+function sequentialBondIndices(g: MolGraph, atoms: readonly number[]): number[] {
+  const out: number[] = []
+  for (let i = 0; i < atoms.length - 1; i++) {
+    const a = atoms[i]
+    const b = atoms[i + 1]
+    const bi = g.bonds.findIndex((bond) => (bond.a === a && bond.b === b) || (bond.a === b && bond.b === a))
+    if (bi >= 0) out.push(bi)
+  }
+  return out
 }
 
 function sentenceFor(mode: Mode, verdict: 'aldehyde' | 'ketone', carbonyl: number, n: number): string {
@@ -75,12 +124,18 @@ function sentenceFor(mode: Mode, verdict: 'aldehyde' | 'ketone', carbonyl: numbe
   return `The carbonyl carbon is C${carbonyl} and joins two carbon groups, so the name ends in -one. The chain is numbered so that the C=O gets the lowest number.`
 }
 
-export function CarbonylNamer() {
+export function CarbonylNamer({ reducedMotion = false }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
+
   const [mode, setMode] = useState<Mode>('chain')
   const [n, setN] = useState<ChainLength>(4)
   const [carbonylPick, setCarbonylPick] = useState(1)
   const [subPick, setSubPick] = useState<SubstituentKind>('none')
   const [atPick, setAtPick] = useState(2)
+  const [replayTick, setReplayTick] = useState(0)
+  const [focus, setFocus] = useState<FeatureFocus>('all')
+  const [pickedLocant, setPickedLocant] = useState<number | null>(null)
 
   const carbonylOptions = carbonylPositions(n)
   const carbonyl = carbonylOptions.includes(carbonylPick) ? carbonylPick : 1
@@ -90,12 +145,16 @@ export function CarbonylNamer() {
 
   const chain = buildChain({ n, carbonyl, substituent, at })
   const ring = RING_OPTIONS.find((r) => r.id === mode)
-  const graph = parseSmiles(ring ? ring.smiles : chain.smiles)
+  const smiles = ring ? ring.smiles : chain.smiles
+  const graph = parseSmiles(smiles)
   const name = ring ? unit8Name(ring.smiles) : chain.name
   const common = ring ? ring.common : chain.common
   const verdict = ring ? ring.verdict : chain.verdict
   const formula = molecularFormula(graph)
-  const carbonylAtom = ring ? carbonylCarbonOf(graph) : chain.carbonylCarbon
+  const coPair = carbonylBondAtoms(graph)
+  const carbonylAtom = ring ? coPair.c : chain.carbonylCarbon
+  const carbonylOxygen = ring ? coPair.o : chain.carbonylOxygen
+  const subAtom = ring ? null : chain.substituentAtom
   const sentence = sentenceFor(mode, verdict, carbonyl, n)
   const scale = Math.min(MAX_SCALE, FIT_WIDTH / drawingFrame(graph, 1).bounds.width)
   const frame = drawingFrame(graph, scale)
@@ -105,8 +164,49 @@ export function CarbonylNamer() {
   const commonText = common ?? 'NCERT gives no common name for this one'
   const summary = `${name}. ${verdictLabel}. ${commonText}. ${sentence}`
 
+  const playKey = `${mode}-${n}-${carbonyl}-${substituent}-${at ?? 'x'}-${replayTick}`
+  const numberingProgress = useProgressPlay(playKey, reducedMotion, 1.0)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
+  const pulseWave = reducedMotion ? 0.5 : 0.5 + 0.5 * SMath.sin(cycle * Math.PI * 2)
+
+  const parentAtoms = locants.map((l) => l.atom)
+  const parentBonds = sequentialBondIndices(graph, parentAtoms)
+  const revealedCount = reducedMotion
+    ? locants.length
+    : Math.max(1, Math.min(locants.length, Math.floor(segmentProgress(numberingProgress, 0.04, 0.8) * locants.length + 0.999)))
+
+  const activeChainAtoms =
+    focus === 'substituent' && subAtom !== null
+      ? [subAtom]
+      : focus === 'carbonyl' && carbonylAtom >= 0
+        ? [carbonylAtom]
+        : parentAtoms.slice(0, revealedCount)
+
+  const activeChainBonds =
+    focus === 'carbonyl' && coPair.bondIdx >= 0
+      ? [coPair.bondIdx]
+      : focus === 'substituent'
+        ? []
+        : parentBonds.slice(0, Math.max(0, revealedCount - 1))
+
+  const cPt = carbonylAtom >= 0 ? frame.points[carbonylAtom] : null
+  const oPt = carbonylOxygen >= 0 ? frame.points[carbonylOxygen] : null
+  const dipoleTracer =
+    cPt && oPt
+      ? {
+          x: lerp(cPt.x, oPt.x, 0.15 + 0.7 * cycle),
+          y: lerp(cPt.y, oPt.y, 0.15 + 0.7 * cycle),
+        }
+      : null
+
+  const triggerTrace = () => {
+    setPickedLocant(null)
+    setFocus('chain')
+    setReplayTick((t) => t + 1)
+  }
+
   return (
-    <div className={styles.root} data-testid="carbonyl-namer">
+    <div ref={rootRef} className={styles.root} data-testid="carbonyl-namer">
       <div className={styles.layout}>
         <figure className={styles.stage}>
           <svg viewBox="0 0 560 470" role="img" aria-label={summary} className={styles.drawing} data-testid="namer-drawing">
@@ -121,17 +221,90 @@ export function CarbonylNamer() {
               scale={scale}
               x={280}
               y={240}
+              showLonePairs
+              highlightAtoms={activeChainAtoms}
+              highlightBonds={activeChainBonds}
               overlay={
                 <g>
-                  {carbonylAtom >= 0 ? (
-                    <circle cx={frame.points[carbonylAtom].x} cy={frame.points[carbonylAtom].y} r={0.2 * scale} fill={ROLE_TONE.electrophilicCarbon} />
+                  {cPt ? (
+                    <circle
+                      cx={cPt.x}
+                      cy={cPt.y}
+                      r={(focus === 'carbonyl' ? 0.27 : 0.2) * scale + (reducedMotion ? 0 : 2.5 * pulseWave)}
+                      fill={ROLE_TONE.electrophilicCarbon}
+                      fillOpacity={focus === 'carbonyl' ? 0.65 : 0.42 - (reducedMotion ? 0 : 0.1 * pulseWave)}
+                    />
                   ) : null}
-                  {locants.map((l) => {
-                    const p = locantPosition(l.atom, frame.points, adj[l.atom])
+                  {oPt ? (
+                    <circle
+                      cx={oPt.x}
+                      cy={oPt.y}
+                      r={0.18 * scale + (reducedMotion ? 0 : 2 * pulseWave)}
+                      fill="var(--delta-minus)"
+                      fillOpacity={focus === 'carbonyl' ? 0.35 : 0.16 + (reducedMotion ? 0 : 0.08 * pulseWave)}
+                    />
+                  ) : null}
+                  {!reducedMotion && dipoleTracer ? (
+                    <circle cx={dipoleTracer.x} cy={dipoleTracer.y} r={3.6} fill="var(--accent)" opacity={0.85} />
+                  ) : null}
+                  {locants.map((l, idx) => {
+                    const count = Math.max(1, locants.length)
+                    const start = (idx / count) * 0.72
+                    const end = Math.min(1, start + 0.28)
+                    const p = reducedMotion ? 1 : smooth01(segmentProgress(numberingProgress, start, end))
+                    if (p <= 0.02) return null
+
+                    const raw = locantPosition(l.atom, frame.points, adj[l.atom])
+                    // Clamp strictly inside [26, 534] x [94, 376] around (280, 240).
+                    const lx = Math.max(-254, Math.min(254, raw.x))
+                    const ly = Math.max(-146, Math.min(136, raw.y))
+                    const isSpotlight =
+                      pickedLocant === l.atom ||
+                      (focus === 'carbonyl' && l.atom === carbonylAtom) ||
+                      (focus === 'chain' && idx === 0)
+                    const pop = reducedMotion ? 1 : lerp(0.65, 1, p)
+                    const activePulse = isSpotlight && !reducedMotion ? 1 + 0.08 * pulseWave : 1
+
                     return (
-                      <text key={l.atom} x={p.x} y={p.y} fontSize={15} fontWeight={700} textAnchor="middle" dominantBaseline="central" fill="var(--fg)">
-                        {l.label}
-                      </text>
+                      <g
+                        key={l.atom}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Highlight carbon ${l.label}`}
+                        className={motionStyles.clickable}
+                        opacity={p * (pickedLocant !== null && pickedLocant !== l.atom ? 0.38 : 1)}
+                        transform={`translate(${lx}, ${ly}) scale(${pop * activePulse})`}
+                        onClick={() => setPickedLocant((prev) => (prev === l.atom ? null : l.atom))}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            setPickedLocant((prev) => (prev === l.atom ? null : l.atom))
+                          }
+                        }}
+                      >
+                        {isSpotlight && (
+                          <circle
+                            cx={0}
+                            cy={0}
+                            r={12}
+                            fill="var(--accent-soft)"
+                            stroke="var(--accent)"
+                            strokeWidth={1.5}
+                          />
+                        )}
+                        <text
+                          x={0}
+                          y={0}
+                          fontSize={15}
+                          fontWeight={isSpotlight ? 700 : 600}
+                          fontFamily="var(--font-sans)"
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fill={isSpotlight ? 'var(--accent)' : 'var(--fg)'}
+                        >
+                          {l.label}
+                        </text>
+                      </g>
                     )
                   })}
                 </g>
@@ -144,12 +317,68 @@ export function CarbonylNamer() {
               {subscript(formula)}
             </text>
           </svg>
+          <figcaption className={styles.caption}>
+            Click any carbon number to spotlight it, or press Trace numbering to watch 1…N build.
+          </figcaption>
         </figure>
 
         <div className={styles.panel}>
-          <p className={styles.heading}>{name}</p>
+          <div className={styles.panelHeader}>
+            <p className={styles.heading}>{name}</p>
+            <Button variant="secondary" onClick={triggerTrace} className={styles.traceButton}>
+              Trace numbering
+            </Button>
+          </div>
           <p className={styles.verdict} data-testid="namer-verdict">{verdictLabel}</p>
           <p className={styles.summary}>{sentence}</p>
+          <div className={styles.focusRow} role="group" aria-label="Feature focus">
+            <button
+              type="button"
+              className={styles.focusPill}
+              aria-pressed={focus === 'all'}
+              onClick={() => {
+                setPickedLocant(null)
+                setFocus('all')
+              }}
+            >
+              All features
+            </button>
+            <button
+              type="button"
+              className={styles.focusPill}
+              aria-pressed={focus === 'carbonyl'}
+              onClick={() => {
+                setPickedLocant(null)
+                setFocus((f) => (f === 'carbonyl' ? 'all' : 'carbonyl'))
+              }}
+            >
+              C=O dipole (δ⁺/δ⁻)
+            </button>
+            <button
+              type="button"
+              className={styles.focusPill}
+              aria-pressed={focus === 'chain'}
+              onClick={() => {
+                setPickedLocant(null)
+                setFocus((f) => (f === 'chain' ? 'all' : 'chain'))
+              }}
+            >
+              Parent numbering
+            </button>
+            {subAtom !== null && (
+              <button
+                type="button"
+                className={styles.focusPill}
+                aria-pressed={focus === 'substituent'}
+                onClick={() => {
+                  setPickedLocant(null)
+                  setFocus((f) => (f === 'substituent' ? 'all' : 'substituent'))
+                }}
+              >
+                Substituent ({SUBSTITUENTS.find((s) => s.id === substituent)?.label})
+              </button>
+            )}
+          </div>
           <p className={styles.srOnly} aria-live="polite" data-testid="namer-live">
             {summary}
           </p>
@@ -158,33 +387,54 @@ export function CarbonylNamer() {
 
       <SimulationControls>
         <div className={styles.controls}>
-          <Segmented label="Molecule" options={MODES} value={mode} onChange={setMode} />
+          <Segmented
+            label="Molecule"
+            options={MODES}
+            value={mode}
+            onChange={(next) => {
+              setPickedLocant(null)
+              setFocus('all')
+              setMode(next)
+            }}
+          />
           {mode === 'chain' && (
             <>
               <Segmented
                 label="Chain length"
                 options={CHAIN_LENGTHS.map((c) => ({ value: String(c), label: `${c} carbons` }))}
                 value={String(n)}
-                onChange={(v) => setN(Number(v) as ChainLength)}
+                onChange={(v) => {
+                  setPickedLocant(null)
+                  setN(Number(v) as ChainLength)
+                }}
               />
               <Segmented
                 label="C=O position"
                 options={carbonylOptions.map((p) => ({ value: String(p), label: p === 1 ? 'C1 (CHO)' : `C${p} (ketone)` }))}
                 value={String(carbonyl)}
-                onChange={(v) => setCarbonylPick(Number(v))}
+                onChange={(v) => {
+                  setPickedLocant(null)
+                  setCarbonylPick(Number(v))
+                }}
               />
               <Segmented
                 label="Substituent"
                 options={SUBSTITUENTS.map((s) => ({ value: s.id, label: s.label }))}
                 value={substituent}
-                onChange={(v) => setSubPick(v as SubstituentKind)}
+                onChange={(v) => {
+                  setPickedLocant(null)
+                  setSubPick(v as SubstituentKind)
+                }}
               />
               {substituent !== 'none' && (
                 <Segmented
                   label="Substituent on"
                   options={subOptions.map((p) => ({ value: String(p), label: `C${p}` }))}
                   value={String(at)}
-                  onChange={(v) => setAtPick(Number(v))}
+                  onChange={(v) => {
+                    setPickedLocant(null)
+                    setAtPick(Number(v))
+                  }}
                 />
               )}
             </>

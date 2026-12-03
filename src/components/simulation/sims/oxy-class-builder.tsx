@@ -1,11 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Segmented, Toggle } from '@/components/controls'
+import { drawingFrame } from '@/components/organic'
 import { SimulationControls } from '@/components/simulation/Simulation'
 import type { SimulationProps } from '@/components/simulation/registry'
-import { OxyDiagram } from '@/components/animations/c12-unit7/classes/OxyDiagram'
-import { parseSmiles } from '@/lib/chem/molecule-parse'
+import { useIsActive } from '@/components/simulation/useIsActive'
+import {
+  lerp,
+  segmentProgress,
+  smooth01,
+  useAmbientCycle,
+  useProgressPlay,
+} from '@/components/animations/c12-unit6/motion'
+import { OxyDiagram, fitOxyScale } from '@/components/animations/c12-unit7/classes/OxyDiagram'
+import { neighbours, parseSmiles } from '@/lib/chem/molecule-parse'
 import {
   DEFAULT_OXY_SPEC,
   OXY_PRESETS,
@@ -16,6 +25,7 @@ import {
   type OxyBuilderSpec,
   type SimFamilyMode,
 } from '@/lib/chem/c12-u7-s1-classification'
+import { SMath } from '@/lib/stable-math'
 import styles from './oxy-class-builder.module.css'
 
 const VIEW = { width: 560, height: 340 }
@@ -74,12 +84,35 @@ function stageHint(built: ReturnType<typeof buildOxyMolecule>): string {
   return `sp³ C–OH carbon with ${c.degree} substitution`
 }
 
-export function OxyClassBuilder(_props: SimulationProps) {
+export function OxyClassBuilder({ reducedMotion }: SimulationProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const isActive = useIsActive(rootRef)
   const [spec, setSpec] = useState<OxyBuilderSpec>(DEFAULT_OXY_SPEC)
+  const [replayTick, setReplayTick] = useState(0)
+
   const built = buildOxyMolecule(spec)
   const c = built.classification
   const graph = parseSmiles(built.smiles)
   const hasSpacerWarning = c.spacerAtoms.length > 0
+
+  const play = useProgressPlay(`${built.smiles}-${replayTick}`, reducedMotion, 0.95)
+  const cycle = useAmbientCycle(isActive, reducedMotion, 2.8, 0.35)
+  const pulseWave = reducedMotion ? 0 : SMath.sin(cycle * Math.PI * 2)
+
+  const enterP = reducedMotion ? 1 : smooth01(segmentProgress(play, 0, 0.45))
+  const molDy = reducedMotion ? 0 : lerp(5, 0, enterP)
+
+  const scale = fitOxyScale(graph, 480, 198, 44, 80)
+  const frame = drawingFrame(graph, scale)
+  const isSp2 = c.carbonHybridisation === 'sp²'
+  const orbitalTone = isSp2 ? 'var(--ox)' : 'var(--orbital-neg)'
+  const showNumberCarbons = c.family === 'alcohol' && c.hydroxylCount === 1 && c.carbonHybridisation === 'sp³'
+  const directCarbons =
+    showNumberCarbons && c.carbonIndices.length === 1
+      ? neighbours(graph, c.carbonIndices[0])
+          .filter((nb) => graph.atoms[nb.atom].element === 'C')
+          .map((nb) => nb.atom)
+      : []
 
   const supportsPoly = spec.env === 'aliphatic' || spec.env === 'aromatic'
   const showDegree =
@@ -106,7 +139,7 @@ export function OxyClassBuilder(_props: SimulationProps) {
   const liveSummary = `${built.iupac}, ${built.formula}: ${c.subclassLabel}. ${c.ruleTrace}`
 
   return (
-    <div className={styles.builder} data-testid="oxy-class-builder">
+    <div ref={rootRef} className={styles.builder} data-testid="oxy-class-builder">
       <div className={styles.layout}>
         <figure className={styles.stage}>
           <svg
@@ -116,23 +149,136 @@ export function OxyClassBuilder(_props: SimulationProps) {
             className={styles.drawing}
             data-testid="oxy-drawing"
           >
-            <OxyDiagram
-              graph={graph}
-              classification={c}
-              cx={VIEW.width / 2}
-              cy={136}
-              maxW={480}
-              maxH={198}
-              minScale={44}
-              maxScale={80}
-              highlightOh={c.family !== 'ether'}
-              numberCarbons={c.family === 'alcohol' && c.hydroxylCount === 1 && c.carbonHybridisation === 'sp³'}
-              labelRingAlkyl={c.family === 'phenol'}
-              showPlanarAngle={c.subclassKind === 'vinylic'}
-              showLonePairs={c.family === 'ether'}
-              etherOverlay={c.family === 'ether' ? { symmetrical: c.etherSymmetry === 'simple' } : undefined}
-              surfaceFill="var(--surface)"
-            />
+            <g opacity={enterP} transform={`translate(0, ${molDy})`}>
+              {!reducedMotion && (
+                <g transform={`translate(${VIEW.width / 2}, 136)`}>
+                  {/* Pulsing sp³ / sp² C–O orbital highlight rings */}
+                  {c.family !== 'ether' &&
+                    c.carbonIndices.map((idx) => {
+                      const pt = frame.points[idx]
+                      return (
+                        <g key={`orb-${idx}`}>
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={0.34 * scale * (1.2 + 0.16 * pulseWave)}
+                            fill={orbitalTone}
+                            fillOpacity={0.11}
+                            stroke={orbitalTone}
+                            strokeWidth={2}
+                            strokeOpacity={0.62 - 0.18 * pulseWave}
+                          />
+                          {play > 0.04 && play < 0.96 && (
+                            <circle
+                              cx={pt.x}
+                              cy={pt.y}
+                              r={lerp(0.28 * scale, 0.56 * scale, smooth01(play))}
+                              fill="none"
+                              stroke={orbitalTone}
+                              strokeWidth={2.2}
+                              opacity={SMath.sin(play * Math.PI) * 0.75}
+                            />
+                          )}
+                        </g>
+                      )
+                    })}
+
+                  {/* Ether oxygen & C–O–C bridge pulses */}
+                  {c.family === 'ether' &&
+                    c.oxygenIndices.map((oIdx) => {
+                      const pt = frame.points[oIdx]
+                      const nbs = neighbours(graph, oIdx).map((nb) => nb.atom)
+                      return (
+                        <g key={`eth-o-${oIdx}`}>
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={0.32 * scale * (1.18 + 0.15 * pulseWave)}
+                            fill="var(--atom-o)"
+                            fillOpacity={0.12}
+                            stroke="var(--atom-o)"
+                            strokeWidth={1.8}
+                            strokeOpacity={0.58 - 0.16 * pulseWave}
+                          />
+                          {nbs.map((cIdx) => {
+                            const cpt = frame.points[cIdx]
+                            return (
+                              <circle
+                                key={`eth-nb-${cIdx}`}
+                                cx={cpt.x}
+                                cy={cpt.y}
+                                r={0.3 * scale * (1.12 + 0.12 * pulseWave)}
+                                fill="none"
+                                stroke="var(--accent)"
+                                strokeWidth={1.8}
+                                strokeDasharray="4 3"
+                                strokeOpacity={0.68}
+                              />
+                            )
+                          })}
+                        </g>
+                      )
+                    })}
+
+                  {/* Sequential direct carbon neighbour glow pulses (1°, 2°, 3°) */}
+                  {directCarbons.map((nbIdx, k) => {
+                    const nbP = smooth01(segmentProgress(play, 0.1 + k * 0.16, 0.46 + k * 0.16))
+                    if (nbP <= 0.02) return null
+                    const pt = frame.points[nbIdx]
+                    return (
+                      <circle
+                        key={`nb-glow-${nbIdx}`}
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={0.3 * scale * (1.06 + 0.1 * pulseWave)}
+                        fill="var(--accent)"
+                        fillOpacity={0.1 * nbP}
+                        stroke="var(--accent)"
+                        strokeWidth={1.6}
+                        strokeOpacity={0.55 * nbP}
+                      />
+                    )
+                  })}
+
+                  {/* Spacer warning pulse */}
+                  {c.spacerAtoms.map((sp) => {
+                    const pt = frame.points[sp]
+                    return (
+                      <circle
+                        key={`sp-pulse-${sp}`}
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={0.38 * scale * (1.08 + 0.12 * pulseWave)}
+                        fill="none"
+                        stroke="var(--caution)"
+                        strokeWidth={2}
+                        strokeDasharray="4 3"
+                        strokeOpacity={0.75 - 0.2 * pulseWave}
+                      />
+                    )
+                  })}
+                </g>
+              )}
+
+              <OxyDiagram
+                graph={graph}
+                classification={c}
+                cx={VIEW.width / 2}
+                cy={136}
+                maxW={480}
+                maxH={198}
+                minScale={44}
+                maxScale={80}
+                highlightOh={c.family !== 'ether'}
+                numberCarbons={showNumberCarbons}
+                labelRingAlkyl={c.family === 'phenol'}
+                showPlanarAngle={c.subclassKind === 'vinylic'}
+                showLonePairs={c.family === 'ether'}
+                etherOverlay={c.family === 'ether' ? { symmetrical: c.etherSymmetry === 'simple' } : undefined}
+                surfaceFill="var(--surface)"
+              />
+            </g>
+
             <text
               x={VIEW.width / 2}
               y={290}
@@ -156,9 +302,18 @@ export function OxyClassBuilder(_props: SimulationProps) {
               {hint}
             </text>
           </svg>
-          <figcaption className={styles.caption}>
-            Pick any preset or modify the carbon framework and oxygen attachment below.
-          </figcaption>
+          <div className={styles.stageFooter}>
+            <figcaption className={styles.caption}>
+              Pick any preset or modify the carbon framework and oxygen attachment below.
+            </figcaption>
+            <Button
+              variant="secondary"
+              className={styles.replayBtn}
+              onClick={() => setReplayTick((t) => t + 1)}
+            >
+              Replay highlight
+            </Button>
+          </div>
         </figure>
 
         <div className={styles.panel}>
