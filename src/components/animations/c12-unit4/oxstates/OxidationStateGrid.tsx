@@ -16,6 +16,7 @@ import {
   stateCounts,
 } from './oxstates-steps'
 import { easeOutCubic, staggerProgress, subProgress, useStepSweep } from '../shared/motion'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface OxidationStateGridProps {
   /** 0-based Step index from Scrolly. */
@@ -392,7 +393,7 @@ export function OxidationStateGrid({ step, reducedMotion = false }: OxidationSta
   const animateFill = s.fill && !s.ends && !s.mnLadder && !s.tinLadder && !s.group6
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Oxidation states of the first-row d-block metals" data-step={step}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Oxidation states of the first-row d-block metals" data-step={step} className={stageStyles.svg}>
       {s.mnLadder ? (
         <MnLadder sweep={sweep} />
       ) : s.tinLadder ? (

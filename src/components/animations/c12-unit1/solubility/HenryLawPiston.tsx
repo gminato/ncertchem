@@ -7,6 +7,7 @@ import { Sub, Sup, useAmbientTime } from '@/components/animations/c12-unit1/Chem
 import { useTweenedNumber } from '@/components/animations/c12-unit1/useSmoothTween'
 import { HENRY_STEPS, clampHenryStep } from './henry-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface HenryLawPistonProps {
   step: number
@@ -124,8 +125,8 @@ export function HenryLawPiston({ step, reducedMotion }: HenryLawPistonProps) {
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox="0 0 580 540"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label={current.ariaLabel}
       data-testid="henry-law-piston"

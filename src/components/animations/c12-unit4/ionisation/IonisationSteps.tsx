@@ -13,6 +13,7 @@ import {
   type RowSpec,
 } from './ionisation-steps'
 import { easeOutCubic, staggerProgress, subProgress, useStepSweep, useTweenedValues } from '../shared/motion'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface IonisationStepsProps {
   /** 0-based Step index from Scrolly. */
@@ -232,7 +233,7 @@ export function IonisationSteps({ step, reducedMotion = false }: IonisationSteps
       width="100%"
       role="img"
       aria-label="Ionisation enthalpies across the 3d row, with the configurations of the ions in the highlighted step"
-      style={{ display: 'block', maxWidth: '100%', height: 'auto' }}
+      className={stageStyles.svg}
       data-step={step}
     >
       <Legend opacities={opacities} />

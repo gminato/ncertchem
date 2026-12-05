@@ -8,6 +8,7 @@ import {
   STEP_2_OLIGOMER_SERIES,
   STEP_3_SCALE_LADDER,
 } from './peptide-bond-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 const W = 600
 const H = 448
@@ -487,11 +488,11 @@ export function PeptideBondAssembly({
   const View = VIEWS[index]
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={`${PEPTIDE_BOND_STEP_ALTS[index]}, Step ${index + 1} of ${PEPTIDE_BOND_STEP_COUNT}`}
       data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
     >
       <View />
     </svg>

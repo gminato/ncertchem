@@ -2,6 +2,7 @@
 
 import { CurvedArrow } from '@/components/organic'
 import { getAlkylationAcylationStep, HALIDE_ORDER } from './alkylation-acylation-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface AmineAlkylationAcylationProps {
   step: number
@@ -558,10 +559,11 @@ export function AmineAlkylationAcylation({ step }: AmineAlkylationAcylationProps
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={current.ariaLabel}
-      style={{ width: '100%', height: 'auto', display: 'block', fontFamily: 'var(--font-sans)' }}
+      style={{ fontFamily: 'var(--font-sans)' }}
     >
       <rect x={0} y={0} width={W} height={H} rx={14} fill={SURFACE} />
       {current.stepIndex === 0 && <StepAlkylation />}

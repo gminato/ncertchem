@@ -22,6 +22,7 @@ import {
   type TrendPoint,
 } from './physical-steps'
 import { clamp01, easeOutCubic, staggerProgress, subProgress, useStepSweep } from '../shared/motion'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface PhysicalTrendsProps {
   /** 0-based Step index from Scrolly. */
@@ -568,7 +569,7 @@ export function PhysicalTrends({ step, reducedMotion = false }: PhysicalTrendsPr
   const sweep = useStepSweep(step, reducedMotion, 1.2)
   const View = VIEW_COMPONENTS[view]
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={ARIA[view]} data-step={step}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={ARIA[view]} data-step={step} className={stageStyles.svg}>
       <View sweep={sweep} />
     </svg>
   )

@@ -6,6 +6,7 @@ import { Vessel, VocabDefs } from '@/components/vocab'
 import { NCERT_VANT_HOFF_SALTS } from '@/lib/chem/ncert-c12-unit1-tables'
 import { VANT_HOFF_STEPS, clampVantHoffStep } from './vanthoff-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface VantHoffParticlesProps {
   step: number
@@ -93,8 +94,8 @@ export function VantHoffParticles({ step, reducedMotion }: VantHoffParticlesProp
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox="0 0 580 540"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label={cfg.ariaSummary}
       data-testid="vant-hoff-particles"

@@ -10,6 +10,7 @@ import {
   STEP_3_SIMPLE_MIXED_AND_TRAP,
   STEP_4_ARYL_AND_BIO,
 } from './amine-pyramidal-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 const W = 600
 const H = 440
@@ -667,11 +668,11 @@ export function AminePyramidalClassification({ step }: { step: number }) {
   const View = VIEWS[index]
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={`${PYRAMIDAL_STEP_ALTS[index]}, Step ${index + 1} of ${PYRAMIDAL_STEP_COUNT}`}
       data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
     >
       <View />
     </svg>

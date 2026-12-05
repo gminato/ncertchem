@@ -34,6 +34,7 @@ import {
   type DilutionScene,
 } from './dilution-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface DilutionConductivityProps {
   step: number
@@ -171,11 +172,12 @@ export function DilutionConductivity({ step, reducedMotion }: DilutionConductivi
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       role="img"
       aria-label={spec.ariaLabel}
       width="100%"
-      style={{ display: 'block', maxWidth: 480 }}
+      style={{ maxWidth: 480 }}
       fontFamily="var(--font-sans)"
       fill="var(--fg)"
       fontSize={LABEL}

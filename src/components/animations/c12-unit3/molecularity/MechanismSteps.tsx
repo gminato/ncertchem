@@ -9,6 +9,7 @@ import {
   mechanismFrame,
   mechanismStepIndex,
 } from './mechanism-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface MechanismStepsProps {
   step: number
@@ -69,7 +70,7 @@ export function MechanismSteps({ step, reducedMotion }: MechanismStepsProps) {
   return (
     <svg
       viewBox={`0 0 580 ${svgH}`}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
+      className={stageStyles.svg}
       role="img"
       aria-label={spec.ariaLabel}
     >

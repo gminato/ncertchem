@@ -36,6 +36,7 @@ import {
   type FirstOrderMode,
 } from './firstorder-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface FirstOrderPlotsProps {
   /** 0-based Step index from Scrolly. */
@@ -249,7 +250,7 @@ export function FirstOrderPlots({ step, reducedMotion }: FirstOrderPlotsProps) {
   const flaskTime = useTweenedNumber(state.flaskTime, reducedMotion, 2.4)
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="First order reaction: plots of [R], ln[R] and log([R]₀/[R]) against time, and a sealed flask with a pressure gauge">
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="First order reaction: plots of [R], ln[R] and log([R]₀/[R]) against time, and a sealed flask with a pressure gauge" className={stageStyles.svg}>
       {state.mode === 'flask' ? (
         <Flask time={flaskTime} />
       ) : (

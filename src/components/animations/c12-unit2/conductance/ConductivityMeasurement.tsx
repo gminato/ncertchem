@@ -21,6 +21,7 @@ import {
 } from './conductivity-steps'
 import { ConductivityCell, Galvanometer, GasBubbles, Ion, Wire, type Point } from '@/components/vocab/electrochem'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface ConductivityMeasurementProps {
   step: number
@@ -327,12 +328,12 @@ export function ConductivityMeasurement({ step, reducedMotion }: ConductivityMea
   }
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       width="100%"
       role="img"
       aria-label={state.ariaLabel}
       data-scene={state.scene}
-      style={{ display: 'block' }}
     >
       {scene}
     </svg>

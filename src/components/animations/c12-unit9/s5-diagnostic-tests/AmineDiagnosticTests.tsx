@@ -1,6 +1,7 @@
 'use client'
 
 import { getDiagnosticTestsStep } from './diagnostic-tests-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface AmineDiagnosticTestsProps {
   step: number
@@ -500,10 +501,11 @@ export function AmineDiagnosticTests({ step }: AmineDiagnosticTestsProps) {
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={current.ariaLabel}
-      style={{ width: '100%', height: 'auto', display: 'block', fontFamily: 'var(--font-sans)' }}
+      style={{ fontFamily: 'var(--font-sans)' }}
     >
       <rect x={0} y={0} width={W} height={H} rx={14} fill={SURFACE} />
       {current.stepIndex === 0 && <StepCarbylamine />}

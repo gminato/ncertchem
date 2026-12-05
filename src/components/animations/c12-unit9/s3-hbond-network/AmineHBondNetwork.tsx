@@ -11,6 +11,7 @@ import {
   HBOND_SECONDARY_AMINE,
   HBOND_TERTIARY_AMINE,
 } from './amine-hbond-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface AmineHBondNetworkProps {
   step: number
@@ -520,12 +521,12 @@ export function AmineHBondNetwork({ step, reducedMotion }: AmineHBondNetworkProp
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       width="100%"
       role="img"
       aria-label={AMINE_HBOND_STEP_TITLES[index]}
       data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
     >
       {scene}
     </svg>

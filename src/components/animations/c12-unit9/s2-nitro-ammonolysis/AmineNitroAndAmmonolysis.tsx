@@ -18,6 +18,7 @@ import {
   NITRO_AMMONOLYSIS_VIEW_HEIGHT,
   NITRO_AMMONOLYSIS_VIEW_WIDTH,
 } from './nitro-ammonolysis-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface AmineNitroAndAmmonolysisProps {
   step: number
@@ -801,10 +802,10 @@ export function AmineNitroAndAmmonolysis({ step, reducedMotion }: AmineNitroAndA
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={meta.ariaLabel}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
     >
       <title>{meta.title}</title>
       <SvgHeader width={W} title={meta.title} subtitle={meta.subtitle} />

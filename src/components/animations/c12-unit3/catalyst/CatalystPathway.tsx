@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react'
 import { Sub, Sup } from '@/components/animations/c12-unit1/ChemSvg'
 import { PlotFrame, PlotLine, PlotCurve, PlotPoint, PlotShade, maxwellBoltzmann, smoothThrough } from '@/components/vocab'
 import { DH_KJ, EA_CAT_KJ, EA_UNCAT_KJ, CAT_FIRST_HUMP_KJ, CAT_VALLEY_KJ, T_K, UNCAT_FAINT_OPACITY, UPHILL_PRODUCTS_KJ, catalystNumbers, catalystStep, type CatalystStep } from './catalyst-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface CatalystPathwayProps {
   /** 0-based Step index from Scrolly. */
@@ -239,7 +240,7 @@ function BoltzmannScene({ on, reducedMotion }: { on: boolean; reducedMotion: boo
 export function CatalystPathway({ step, reducedMotion }: CatalystPathwayProps) {
   const s = catalystStep(step)
   return (
-    <svg viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-label={s.ariaLabel} style={{ width: '100%', height: 'auto', display: 'block' }}>
+    <svg viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-label={s.ariaLabel} className={stageStyles.svg}>
       <g style={fade(s.scene === 'downhill', reducedMotion)}>
         <EnergyScene step={s} products={DH_KJ} reducedMotion={reducedMotion} />
       </g>

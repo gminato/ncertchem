@@ -21,6 +21,7 @@ import {
   type RateStepState,
 } from './rate-steps'
 import { useTweenedNumber } from './useTweenedNumber'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface RateTangentProps {
   step: number
@@ -224,7 +225,7 @@ export function RateTangent({ step, reducedMotion }: RateTangentProps) {
   return (
     <svg
       viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
+      className={stageStyles.svg}
       role="img"
       aria-label={state.ariaLabel}
     >

@@ -15,6 +15,7 @@ import { VocabDefs } from '@/components/vocab'
 import { colourStepState, type ColourStep } from './colour-steps'
 import { easeOutCubic, staggerProgress, subProgress, useAmbientLoop, useStepSweep } from '../shared/motion'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface DdColourScrollyProps {
   /** 0-based Step index from Scrolly. */
@@ -381,7 +382,7 @@ export function DdColourScrolly({ step, reducedMotion = false }: DdColourScrolly
   const phase = useAmbientLoop(s.kind === 'absorb' || s.kind === 'ladder' || s.kind === 'loop', reducedMotion, 2.8, 0)
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={describe(s)} data-step={step}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={describe(s)} data-step={step} className={stageStyles.svg}>
       <VocabDefs idPrefix="ddc" />
       <Arrowhead />
       {s.kind === 'absorb' && <AbsorbScene s={s} sweep={sweep} phase={phase} ambientOn={!reducedMotion} />}

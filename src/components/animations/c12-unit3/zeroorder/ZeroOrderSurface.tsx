@@ -24,6 +24,7 @@ import {
   realConc,
 } from './zeroorder-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface ZeroOrderSurfaceProps {
   step: number
@@ -103,7 +104,7 @@ export function ZeroOrderSurface({ step, reducedMotion }: ZeroOrderSurfaceProps)
   return (
     <svg
       viewBox={`0 0 580 ${SVG_H}`}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
+      className={stageStyles.svg}
       role="img"
       aria-label={state.ariaLabel}
     >

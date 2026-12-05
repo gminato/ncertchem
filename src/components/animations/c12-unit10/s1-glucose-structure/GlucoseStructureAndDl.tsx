@@ -12,6 +12,7 @@ import {
   GLUCOSE_STRUCTURE_STEP_COUNT,
   clampGlucoseStructureStep,
 } from './glucose-structure-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 const W = 600
 const H = 450
@@ -579,11 +580,12 @@ export function GlucoseStructureAndDl({
   const View = VIEWS[index]
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={`${GLUCOSE_STRUCTURE_STEP_ALTS[index]}, Step ${index + 1} of ${GLUCOSE_STRUCTURE_STEP_COUNT}`}
       data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto', fontFamily: BIO_FONT }}
+      style={{ fontFamily: BIO_FONT }}
     >
       <rect x={0} y={0} width={W} height={H} rx={14} fill={BIO_COLORS.surface} />
       <View />

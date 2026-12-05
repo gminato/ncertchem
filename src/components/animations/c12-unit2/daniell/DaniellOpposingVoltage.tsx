@@ -15,6 +15,7 @@ import {
   type Point,
 } from '@/components/vocab'
 import { getDaniellStepState } from './daniell-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface DaniellOpposingVoltageProps {
   step: number
@@ -70,13 +71,13 @@ export function DaniellOpposingVoltage({ step, reducedMotion }: DaniellOpposingV
   if (s.mode === 'direct') {
     return (
       <svg
+        className={stageStyles.svg}
         viewBox="0 0 580 480"
         role="img"
         aria-label={s.ariaLabel}
         data-testid="daniell-svg"
         data-step={s.index}
         width="100%"
-        style={{ display: 'block', height: 'auto' }}
       >
         <VocabDefs />
         <Beaker x={80} y={180} width={420} height={240} level={0.82} tint="blue" label="CuSO₄(aq)" />
@@ -106,13 +107,13 @@ export function DaniellOpposingVoltage({ step, reducedMotion }: DaniellOpposingV
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox="0 0 580 480"
       role="img"
       aria-label={s.ariaLabel}
       data-testid="daniell-svg"
       data-step={s.index}
       width="100%"
-      style={{ display: 'block', height: 'auto' }}
     >
       <VocabDefs />
 

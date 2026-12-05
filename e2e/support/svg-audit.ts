@@ -12,7 +12,12 @@ export function watchErrors(page: Page): string[] {
   page.on('console', (msg) => {
     if (msg.type() !== 'error') return
     const text = msg.text()
-    if (text.includes('Failed to load resource: the server responded with a status of 404')) return
+    if (
+      text.includes('Failed to load resource: the server responded with a status of 404') ||
+      text.includes('/_vercel/insights/script.js')
+    ) {
+      return
+    }
     errors.push(text)
   })
   return errors

@@ -22,6 +22,7 @@ import {
 } from './oxoanion-steps'
 import { easeOutCubic, staggerProgress, subProgress, useAmbientLoop, useStepSweep } from '../shared/motion'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface OxoanionChemistryProps {
   /** 0-based Step index from Scrolly. */
@@ -326,7 +327,7 @@ export function OxoanionChemistry({ step, reducedMotion = false }: OxoanionChemi
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label="Chromate, dichromate and permanganate drawings for this Step"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
+      className={stageStyles.svg}
       data-step={index}
     >
       <Scene step={index} sweep={sweep} phase={phase} ambientOn={!reducedMotion} />

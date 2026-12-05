@@ -13,6 +13,7 @@ import {
   getDeviationStep,
 } from './deviations-steps';
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface RaoultDeviationsProps {
   step: number;
@@ -273,8 +274,8 @@ export function RaoultDeviations({
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label={current.ariaDescription}
       data-testid="raoult-deviations"

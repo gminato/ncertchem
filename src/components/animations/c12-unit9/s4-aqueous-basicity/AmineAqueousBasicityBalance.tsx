@@ -5,6 +5,7 @@ import {
   getAqueousBasicityStep,
   strengthBarWidth,
 } from './aqueous-basicity-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface AmineAqueousBasicityBalanceProps {
   step: number
@@ -739,10 +740,10 @@ export function AmineAqueousBasicityBalance({ step }: AmineAqueousBasicityBalanc
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={active.alt}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
     >
       <defs>
         <marker

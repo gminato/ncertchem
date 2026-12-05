@@ -76,7 +76,7 @@
   overflow-y: hidden;
 }
 
-.stepText :global(.katex) {
+.scrolly .stepText :global(.katex) {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -114,6 +114,10 @@
     height: 100%;
     max-height: none;
     aspect-ratio: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
   }
 
   .steps {

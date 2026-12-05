@@ -16,6 +16,7 @@ import {
   STEP_3_TABLE_10_1,
   clampClassificationStep,
 } from './classification-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 const W = 600
 const H = 450
@@ -475,11 +476,12 @@ export function CarbohydrateClassificationMatrix({
   const View = VIEWS[index]
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={`${CLASSIFICATION_STEP_ALTS[index]}, Step ${index + 1} of ${CLASSIFICATION_STEP_COUNT}`}
       data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto', fontFamily: BIO_FONT }}
+      style={{ fontFamily: BIO_FONT }}
     >
       <rect x={0} y={0} width={W} height={H} rx={14} fill={BIO_COLORS.surface} />
       <View />

@@ -17,6 +17,7 @@ import {
   type Point,
 } from './collision-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface CollisionOrientationProps {
   /** 0-based Step index from the Scrolly. */
@@ -330,7 +331,7 @@ export function CollisionOrientation({ step, reducedMotion }: CollisionOrientati
       scene = <RateFactor t={t} />
   }
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label={ARIA[k]}>
+    <svg viewBox={`0 0 ${W} ${H}`} className={stageStyles.svg} role="img" aria-label={ARIA[k]}>
       {scene}
     </svg>
   )

@@ -25,6 +25,7 @@ import {
   AG_MOLAR_MASS,
   CU_MOLAR_MASS,
 } from './faraday-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface FaradayElectrolysisProps {
   step: number
@@ -183,11 +184,12 @@ export function FaradayElectrolysis({ step, reducedMotion }: FaradayElectrolysis
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       width="100%"
       role="img"
       aria-label={state.ariaLabel}
-      style={{ display: 'block', overflow: 'visible' }}
+      style={{ overflow: 'visible' }}
     >
       <VocabDefs idPrefix="faraday" />
 

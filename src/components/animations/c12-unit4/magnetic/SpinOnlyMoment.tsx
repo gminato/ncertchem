@@ -20,6 +20,7 @@ import {
 } from './magnetic-steps'
 import { easeOutCubic, staggerProgress, subProgress, useAmbientLoop, useStepSweep } from '../shared/motion'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface SpinOnlyMomentProps {
   /** 0-based Step index from Scrolly. */
@@ -387,7 +388,7 @@ export function SpinOnlyMoment({ step, reducedMotion = false }: SpinOnlyMomentPr
   const phase = useAmbientLoop(s === 0 || s === 2, reducedMotion, 3.0, 0)
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={STEP_ARIA[s]} data-step={s}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={STEP_ARIA[s]} data-step={s} className={stageStyles.svg}>
       {s === 0 && <BalanceScene sweep={sweep} phase={phase} ambientOn={!reducedMotion} />}
       {s === 1 && <ResponsesScene sweep={sweep} />}
       {s === 2 && <PairScene sweep={sweep} phase={phase} ambientOn={!reducedMotion} />}

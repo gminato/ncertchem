@@ -17,6 +17,7 @@ import {
   reactionText,
 } from './battery-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface BatteryCutawaysProps {
   step: number
@@ -253,7 +254,7 @@ export function BatteryCutaways({ step, reducedMotion }: BatteryCutawaysProps) {
   }
 
   return (
-    <svg viewBox={`0 ${VIEW_Y} ${VIEW_W} ${VIEW_H}`} role="img" aria-label={target.ariaLabel} style={{ width: '100%', height: 'auto', display: 'block' }}>
+    <svg className={stageStyles.svg} viewBox={`0 ${VIEW_Y} ${VIEW_W} ${VIEW_H}`} role="img" aria-label={target.ariaLabel}>
       {scene}
       {captions}
     </svg>

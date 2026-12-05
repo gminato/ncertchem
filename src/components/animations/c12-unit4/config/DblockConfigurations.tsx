@@ -35,6 +35,7 @@ import {
   plainOrder,
 } from './dblock-configurations-steps'
 import { easeOutCubic, staggerProgress, subProgress, useStepSweep } from '../shared/motion'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface DblockConfigurationsProps {
   /** 0-based Step index from Scrolly. */
@@ -342,8 +343,7 @@ export function DblockConfigurations({ step, reducedMotion = false }: DblockConf
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label="Position and configurations of the d- and f-block"
-      className="dblock-config"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
+      className={`dblock-config ${stageStyles.svg}`}
       data-step={step}
     >
       {/* The strip's 4f and 5f row labels are 13 units in the shared vocab; 14 keeps them at 13 px or more on screen. */}

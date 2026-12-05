@@ -18,6 +18,7 @@ import {
 } from './applications-steps'
 import { easeOutCubic, staggerProgress, subProgress, useAmbientLoop, useStepSweep } from '../shared/motion'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface DBlockApplicationsProps {
   /** 0-based Step index from Scrolly. */
@@ -514,7 +515,7 @@ export function DBlockApplications({ step, reducedMotion = false }: DBlockApplic
   const phase = useAmbientLoop(index >= 1 && index <= 4, reducedMotion, 2.8, 0)
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={current.property} data-step={index}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={current.property} data-step={index} className={stageStyles.svg}>
       <DBlockStrip x={84} y={STRIP_Y} highlight={current.highlight} />
       <g transform={`translate(0 ${ZONE_Y})`}>
         {index === 0 && <AlloyStep sweep={sweep} />}

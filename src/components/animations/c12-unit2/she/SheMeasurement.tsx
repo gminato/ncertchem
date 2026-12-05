@@ -22,6 +22,7 @@ import {
   type SheScene,
 } from './she-steps'
 import styles from './SheMeasurement.module.css'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface SheMeasurementProps {
   step: number
@@ -220,6 +221,7 @@ export function SheMeasurement({ step, reducedMotion }: SheMeasurementProps) {
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       role="img"
       aria-label={state.ariaLabel}

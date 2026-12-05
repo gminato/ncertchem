@@ -15,6 +15,7 @@ import {
   getRundownStepState,
   sciText,
 } from './cell-runs-down-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface CellRunsDownProps {
   step: number
@@ -121,8 +122,8 @@ export function CellRunsDown({ step, reducedMotion }: CellRunsDownProps) {
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox="0 0 580 560"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label={state.ariaLabel}
       data-testid="cell-runs-down"

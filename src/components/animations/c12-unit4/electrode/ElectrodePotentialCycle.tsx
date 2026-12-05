@@ -17,6 +17,7 @@ import {
 } from './electrode-steps'
 import { easeOutCubic, staggerProgress, subProgress, useAmbientLoop, useStepSweep } from '../shared/motion'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface ElectrodePotentialCycleProps {
   /** 0-based Step index from Scrolly. */
@@ -446,7 +447,7 @@ export function ElectrodePotentialCycle({ step, reducedMotion = false }: Electro
     'Highest oxidation states in halides and in the oxide Mn₂O₇',
   ]
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={labels[index]} data-step={index}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={labels[index]} data-step={index} className={stageStyles.svg}>
       {index === 0 && <ZincStep sweep={sweep} />}
       {index === 1 && <CopperStep sweep={sweep} />}
       {index === 2 && <CurveStep sweep={sweep} pulse={pulse} />}

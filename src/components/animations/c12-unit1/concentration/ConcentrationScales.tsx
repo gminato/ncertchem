@@ -10,6 +10,7 @@ import {
   getConcentrationStep,
 } from './concentration-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface ConcentrationScalesProps {
   step: number
@@ -152,8 +153,8 @@ export function ConcentrationScales({
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox="0 0 580 540"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label={meta.ariaLabel}
       data-testid="concentration-scales"

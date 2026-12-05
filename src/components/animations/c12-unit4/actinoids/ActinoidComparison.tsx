@@ -18,6 +18,7 @@ import {
 } from './actinoid-steps'
 import { easeOutCubic, staggerProgress, subProgress, useAmbientLoop, useStepSweep } from '../shared/motion'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface ActinoidComparisonProps {
   /** 0-based Step index from Scrolly. */
@@ -358,7 +359,7 @@ export function ActinoidComparison({ step, reducedMotion = false }: ActinoidComp
   const phase = useAmbientLoop(index === 0, reducedMotion, 3.0, 0)
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={STEP_LABELS[index]} data-step={index}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={STEP_LABELS[index]} data-step={index} className={stageStyles.svg}>
       {index === 0 && <RadioactivityStep sweep={sweep} phase={phase} ambientOn={!reducedMotion} />}
       {index === 1 && <ConfigurationsStep sweep={sweep} />}
       {index === 2 && <RadiiStep sweep={sweep} />}

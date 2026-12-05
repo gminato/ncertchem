@@ -6,6 +6,7 @@ import { Sub, useAmbientTime } from '@/components/animations/c12-unit1/ChemSvg'
 import { useTweenedNumber } from '@/components/animations/c12-unit1/useSmoothTween'
 import { clampTypesStep, getTypesStepSpec } from './types-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface SolutionsNineTypesProps {
   step: number
@@ -991,8 +992,8 @@ export function SolutionsNineTypes({ step, reducedMotion }: SolutionsNineTypesPr
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox="0 0 580 540"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label={spec.ariaLabel}
       data-testid="solutions-nine-types"

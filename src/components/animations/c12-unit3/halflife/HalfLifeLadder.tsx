@@ -23,6 +23,7 @@ import {
   zeroCurve,
   type HalfLifeStepState,
 } from './half-life-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface HalfLifeLadderProps {
   /** 0-based Step index from the Scrolly. */
@@ -380,7 +381,7 @@ export function HalfLifeLadder({ step, reducedMotion }: HalfLifeLadderProps) {
       role="img"
       aria-label={state.ariaLabel}
       data-step={state.index}
-      style={{ display: 'block', maxWidth: '100%', height: 'auto' }}
+      className={stageStyles.svg}
     >
       <Caption step={state} />
       <PlotLayer step={state} reducedMotion={reducedMotion} />

@@ -5,6 +5,7 @@ import { useTweenedNumber } from '@/components/animations/c12-unit1/useSmoothTwe
 import { VocabDefs } from '@/components/vocab'
 import { clampOsmosisStep, getOsmosisStepState } from './osmosis-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface OsmosisMembraneProps {
   step: number
@@ -112,8 +113,8 @@ export function OsmosisMembrane({ step, reducedMotion }: OsmosisMembraneProps) {
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox="0 0 580 540"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label={state.ariaLabel}
       data-testid="osmosis-membrane"

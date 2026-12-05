@@ -17,6 +17,7 @@ import {
   CARBON_ROUTES_VIEW_HEIGHT,
   CARBON_ROUTES_VIEW_WIDTH,
 } from './carbon-routes-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface AmineCarbonChainRoutesProps {
   step: number
@@ -1034,10 +1035,10 @@ export function AmineCarbonChainRoutes({ step }: AmineCarbonChainRoutesProps) {
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={meta.ariaLabel}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
     >
       <title>{meta.title}</title>
       <SvgHeader width={W} title={meta.title} subtitle={meta.subtitle} />

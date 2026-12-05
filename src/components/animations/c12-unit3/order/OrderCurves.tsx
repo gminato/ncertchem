@@ -19,6 +19,7 @@ import {
   type OrderId,
   type Run,
 } from './order-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface OrderCurvesProps {
   step: number
@@ -119,7 +120,7 @@ export function OrderCurves({ step, reducedMotion }: OrderCurvesProps) {
       width="100%"
       role="img"
       aria-label={state.ariaLabel}
-      style={{ display: 'block', maxWidth: '100%', height: 'auto' }}
+      className={stageStyles.svg}
     >
       <text x={24} y={34} fontSize={22} fontWeight={600} fill="var(--fg)" fontFamily="var(--font-sans)">
         <RunText runs={state.headerLaw} />

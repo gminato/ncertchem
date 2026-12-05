@@ -13,6 +13,7 @@ import {
   SOLUBILITY_EN_O,
 } from './amine-bp-solubility-steps'
 import type { Table92Compound } from '@/lib/chem/c12-u9-s3-physical'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface AmineBpSolubilityTrendsProps {
   step: number
@@ -497,12 +498,12 @@ export function AmineBpSolubilityTrends({ step, reducedMotion }: AmineBpSolubili
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       width="100%"
       role="img"
       aria-label={AMINE_BP_SOLUBILITY_STEP_TITLES[index]}
       data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
     >
       {scene}
     </svg>

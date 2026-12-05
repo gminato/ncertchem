@@ -32,6 +32,7 @@ import {
   lnKPoint,
 } from './arrhenius-steps'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface ArrheniusEnergyProps {
   step: number
@@ -249,7 +250,7 @@ export function ArrheniusEnergy({ step, reducedMotion }: ArrheniusEnergyProps) {
       width="100%"
       role="img"
       aria-label="Arrhenius scene: molecules colliding, the energy barrier, the Maxwell–Boltzmann curve at two temperatures, and the ln k line against 1/T"
-      style={{ display: 'block', height: 'auto' }}
+      className={stageStyles.svg}
     >
       <VocabDefs />
       <MoleculeScene t={reducedMotion ? 0 : t} on={s.box} reducedMotion={reducedMotion} />

@@ -8,6 +8,7 @@ import {
   STEP_3_N_LOCANTS,
   STEP_4_ARYLAMINES,
 } from './amine-nomenclature-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 const W = 600
 const H = 440
@@ -552,11 +553,11 @@ export function AmineNomenclatureRules({ step }: { step: number }) {
   const View = VIEWS[index]
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={`${NOMENCLATURE_STEP_ALTS[index]}, Step ${index + 1} of ${NOMENCLATURE_STEP_COUNT}`}
       data-step={index}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
     >
       <View />
     </svg>

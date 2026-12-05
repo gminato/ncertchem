@@ -21,6 +21,7 @@ import {
   type RedoxCard,
   type RowTone,
 } from './electrolysis-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface ElectrolysisProductsProps {
   step: number
@@ -160,8 +161,8 @@ export function ElectrolysisProducts({ step, reducedMotion }: ElectrolysisProduc
 
   return (
     <svg
+      className={stageStyles.svg}
       viewBox="0 0 580 480"
-      style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label={state.ariaLabel}
       data-testid="electrolysis-products"

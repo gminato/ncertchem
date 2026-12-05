@@ -12,6 +12,7 @@ import {
   fmtSignedVolts,
   getFuelRustStep,
 } from './fuel-rust-steps'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface FuelRustProps {
   step: number
@@ -327,11 +328,11 @@ export function FuelRust({ step, reducedMotion }: FuelRustProps) {
   const moving = !reducedMotion
   return (
     <svg
+      className={stageStyles.svg}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       role="img"
       aria-label={state.ariaLabel}
       data-step={state.index}
-      style={{ display: 'block', width: '100%', height: 'auto' }}
     >
       <VocabDefs />
       {state.scene === 'cell' && <FuelCell active={state.active} t={t} />}

@@ -18,6 +18,7 @@ import {
 } from './lanthanoid-steps'
 import { easeOutCubic, staggerProgress, subProgress, useStepSweep } from '../shared/motion'
 import { SMath } from '@/lib/stable-math'
+import stageStyles from '@/components/animations/c12-stage.module.css'
 
 export interface LanthanoidContractionProps {
   /** 0-based Step index from Scrolly. */
@@ -468,6 +469,7 @@ export function LanthanoidContraction({ step, reducedMotion = false }: Lanthanoi
       role="img"
       aria-label="Lanthanoid 4f filling, Ln³⁺ contraction, 4f shielding, Zr and Hf twins, and f⁰ f⁷ f¹⁴ states"
       data-step={step}
+      className={stageStyles.svg}
     >
       {visual === 'fill' && <FillStep sweep={sweep} />}
       {visual === 'radius' && <RadiusStep sweep={sweep} />}
