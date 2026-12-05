@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Newsreader, Inter, JetBrains_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AccountStart } from '@/components/account/AccountStart'
+import { NavigationProgress } from '@/components/ui/NavigationProgress'
 import { ThemeScript } from '@/components/ui/ThemeScript'
 import { BRAND, SITE_URL } from '@/lib/brand'
 import { HOME_DESCRIPTION, HOME_TITLE } from '@/lib/seo'
@@ -71,6 +72,7 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning>
         <ThemeScript />
+        <NavigationProgress />
         <AccountStart />
         {children}
         <Analytics />
